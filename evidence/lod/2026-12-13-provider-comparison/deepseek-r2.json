@@ -1,0 +1,410 @@
+{
+  "provider": "deepseek",
+  "trial": 2,
+  "requested_model": "deepseek-flash",
+  "returned_model": "deepseek-flash",
+  "status": "ok",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "warnings": [],
+  "fallback_region_ids": [],
+  "rows": [
+    {
+      "region_id": "part:00",
+      "expected": "torso",
+      "expected_side": "center",
+      "purity": 0.6010479041916168,
+      "semantic": {
+        "label": "central core body",
+        "category": "body",
+        "side": "center",
+        "confidence": 0.55,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.9,
+          "silhouette_importance": 0.9,
+          "deformation_importance": 0.8,
+          "texture_importance": 0.8,
+          "gameplay_importance": 0.8
+        },
+        "protection_policy": "preserve_shape",
+        "rationale": "Largest region (48.7% area), centered, parent of all other parts; clearly the main body/core and must retain shape at all LODs."
+      },
+      "effective": "body",
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:01",
+      "expected": "leg",
+      "expected_side": "left",
+      "purity": 1.0,
+      "semantic": {
+        "label": "elongated protrusion (unidentified)",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.25,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Highly elongated (5.24) protrusion with no symmetry pair; could be a limb, tail, or appendage, but without visual evidence its identity is uncertain. Silhouette should be preserved."
+      },
+      "effective": "unknown",
+      "outcome": "unknown",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:02",
+      "expected": "leg",
+      "expected_side": "right",
+      "purity": 1.0,
+      "semantic": {
+        "label": "segmented protrusion with child (unidentified)",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.25,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Elongated segment (4.54) with a small child protrusion; no symmetry pair. Likely a limb or appendage but unconfirmed; preserve outline."
+      },
+      "effective": "unknown",
+      "outcome": "unknown",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:03",
+      "expected": "arm",
+      "expected_side": "left",
+      "purity": 0.6088709677419355,
+      "semantic": {
+        "label": "symmetric segment (positive side)",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.3,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Paired with part:04, elongated segment with a child protrusion; likely a limb or appendage but identity unclear. Preserve silhouette."
+      },
+      "effective": "unknown",
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:04",
+      "expected": "arm",
+      "expected_side": "right",
+      "purity": 0.5806878306878307,
+      "semantic": {
+        "label": "symmetric segment (negative side)",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.3,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Mirror of part:03; elongated segment with child protrusion. Identity uncertain; preserve silhouette."
+      },
+      "effective": "unknown",
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:05",
+      "expected": "face",
+      "expected_side": "center",
+      "purity": 0.5746951219512195,
+      "semantic": {
+        "label": "central protrusion (unidentified)",
+        "category": "unknown",
+        "side": "center",
+        "confidence": 0.25,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.6,
+          "deformation_importance": 0.4,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "balanced",
+        "rationale": "Moderately sized protrusion on the symmetry plane, less elongated (1.41); could be a head, tail, or other feature but no visual evidence. Balanced protection."
+      },
+      "effective": "unknown",
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:06",
+      "expected": "leg",
+      "expected_side": "right",
+      "purity": 1.0,
+      "semantic": {
+        "label": "small distal protrusion",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.2,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.3,
+          "silhouette_importance": 0.5,
+          "deformation_importance": 0.3,
+          "texture_importance": 0.3,
+          "gameplay_importance": 0.3
+        },
+        "protection_policy": "balanced",
+        "rationale": "Small child of part:02, low area (1.2%); likely a detail such as a hand or foot but unconfirmed. Balanced reduction acceptable."
+      },
+      "effective": "unknown",
+      "outcome": "unknown",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:07",
+      "expected": "hand",
+      "expected_side": "left",
+      "purity": 1.0,
+      "semantic": {
+        "label": "small symmetric distal protrusion (positive side)",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.2,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.3,
+          "silhouette_importance": 0.5,
+          "deformation_importance": 0.3,
+          "texture_importance": 0.3,
+          "gameplay_importance": 0.3
+        },
+        "protection_policy": "balanced",
+        "rationale": "Small paired child of part:03; likely a distal detail (hand/foot) but identity unclear. Balanced protection."
+      },
+      "effective": "unknown",
+      "outcome": "unknown",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:08",
+      "expected": "hand",
+      "expected_side": "right",
+      "purity": 1.0,
+      "semantic": {
+        "label": "small symmetric distal protrusion (negative side)",
+        "category": "unknown",
+        "side": "unknown",
+        "confidence": 0.2,
+        "label_source": "llm",
+        "importance": {
+          "semantic_importance": 0.3,
+          "silhouette_importance": 0.5,
+          "deformation_importance": 0.3,
+          "texture_importance": 0.3,
+          "gameplay_importance": 0.3
+        },
+        "protection_policy": "balanced",
+        "rationale": "Mirror of part:07; small distal detail. Balanced protection."
+      },
+      "effective": "unknown",
+      "outcome": "unknown",
+      "joint_correct": false
+    }
+  ],
+  "outcomes": {
+    "mixed": 4,
+    "unknown": 5
+  },
+  "category_and_side_correct": 0,
+  "all_face_category_accuracy": 0.0,
+  "all_face_joint_accuracy": 0.0,
+  "seconds": 4.629004599992186,
+  "response_json": {
+    "asset_summary": "Single connected mesh with a large central core and eight protruding/segmented parts arranged with bilateral symmetry; likely a stylized character or creature, but no image or landmarks are available, so labels are conservative and several parts remain unknown.",
+    "regions": [
+      {
+        "region_id": "part:00",
+        "category": "body",
+        "label": "central core body",
+        "side": "center",
+        "confidence": 0.55,
+        "importance": {
+          "semantic_importance": 0.9,
+          "silhouette_importance": 0.9,
+          "deformation_importance": 0.8,
+          "texture_importance": 0.8,
+          "gameplay_importance": 0.8
+        },
+        "protection_policy": "preserve_shape",
+        "rationale": "Largest region (48.7% area), centered, parent of all other parts; clearly the main body/core and must retain shape at all LODs."
+      },
+      {
+        "region_id": "part:01",
+        "category": "unknown",
+        "label": "elongated protrusion (unidentified)",
+        "side": "unknown",
+        "confidence": 0.25,
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Highly elongated (5.24) protrusion with no symmetry pair; could be a limb, tail, or appendage, but without visual evidence its identity is uncertain. Silhouette should be preserved."
+      },
+      {
+        "region_id": "part:02",
+        "category": "unknown",
+        "label": "segmented protrusion with child (unidentified)",
+        "side": "unknown",
+        "confidence": 0.25,
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Elongated segment (4.54) with a small child protrusion; no symmetry pair. Likely a limb or appendage but unconfirmed; preserve outline."
+      },
+      {
+        "region_id": "part:03",
+        "category": "unknown",
+        "label": "symmetric segment (positive side)",
+        "side": "unknown",
+        "confidence": 0.3,
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Paired with part:04, elongated segment with a child protrusion; likely a limb or appendage but identity unclear. Preserve silhouette."
+      },
+      {
+        "region_id": "part:04",
+        "category": "unknown",
+        "label": "symmetric segment (negative side)",
+        "side": "unknown",
+        "confidence": 0.3,
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.7,
+          "deformation_importance": 0.5,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Mirror of part:03; elongated segment with child protrusion. Identity uncertain; preserve silhouette."
+      },
+      {
+        "region_id": "part:05",
+        "category": "unknown",
+        "label": "central protrusion (unidentified)",
+        "side": "center",
+        "confidence": 0.25,
+        "importance": {
+          "semantic_importance": 0.5,
+          "silhouette_importance": 0.6,
+          "deformation_importance": 0.4,
+          "texture_importance": 0.4,
+          "gameplay_importance": 0.4
+        },
+        "protection_policy": "balanced",
+        "rationale": "Moderately sized protrusion on the symmetry plane, less elongated (1.41); could be a head, tail, or other feature but no visual evidence. Balanced protection."
+      },
+      {
+        "region_id": "part:06",
+        "category": "unknown",
+        "label": "small distal protrusion",
+        "side": "unknown",
+        "confidence": 0.2,
+        "importance": {
+          "semantic_importance": 0.3,
+          "silhouette_importance": 0.5,
+          "deformation_importance": 0.3,
+          "texture_importance": 0.3,
+          "gameplay_importance": 0.3
+        },
+        "protection_policy": "balanced",
+        "rationale": "Small child of part:02, low area (1.2%); likely a detail such as a hand or foot but unconfirmed. Balanced reduction acceptable."
+      },
+      {
+        "region_id": "part:07",
+        "category": "unknown",
+        "label": "small symmetric distal protrusion (positive side)",
+        "side": "unknown",
+        "confidence": 0.2,
+        "importance": {
+          "semantic_importance": 0.3,
+          "silhouette_importance": 0.5,
+          "deformation_importance": 0.3,
+          "texture_importance": 0.3,
+          "gameplay_importance": 0.3
+        },
+        "protection_policy": "balanced",
+        "rationale": "Small paired child of part:03; likely a distal detail (hand/foot) but identity unclear. Balanced protection."
+      },
+      {
+        "region_id": "part:08",
+        "category": "unknown",
+        "label": "small symmetric distal protrusion (negative side)",
+        "side": "unknown",
+        "confidence": 0.2,
+        "importance": {
+          "semantic_importance": 0.3,
+          "silhouette_importance": 0.5,
+          "deformation_importance": 0.3,
+          "texture_importance": 0.3,
+          "gameplay_importance": 0.3
+        },
+        "protection_policy": "balanced",
+        "rationale": "Mirror of part:07; small distal detail. Balanced protection."
+      }
+    ],
+    "uncertain_region_ids": [
+      "part:01",
+      "part:02",
+      "part:03",
+      "part:04",
+      "part:05",
+      "part:06",
+      "part:07",
+      "part:08"
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 2910,
+    "completion_tokens": 1597,
+    "total_tokens": 4507
+  }
+}

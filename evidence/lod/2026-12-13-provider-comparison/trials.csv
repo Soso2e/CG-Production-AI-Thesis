@@ -1,0 +1,7 @@
+provider,trial,requested_model,returned_model,status,finish_reason,scoreable_regions,correct,incorrect,unknown,mixed,fallback_regions,category_and_side_correct,all_face_category_accuracy,seconds,prompt_tokens,completion_tokens,trial_log
+deepseek,1,deepseek-flash,deepseek-flash,ok,stop,5,0,0,5,4,0,0,0.0,4.6868,2910,1624,deepseek-r1.json
+deepseek,2,deepseek-flash,deepseek-flash,ok,stop,5,0,0,5,4,0,0,0.0,4.629,2910,1597,deepseek-r2.json
+deepseek,3,deepseek-flash,deepseek-flash,ok,stop,5,0,0,5,4,0,0,0.0,4.4091,2910,1614,deepseek-r3.json
+qwen,1,Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M,Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M,ok,stop,5,0,0,5,4,0,0,0.0,19.1263,2750,1490,qwen-r1.json
+qwen,2,Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M,Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M,ok,stop,5,0,0,5,4,0,0,0.0,16.1889,2750,1490,qwen-r2.json
+qwen,3,Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M,Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M,ok,stop,5,0,0,5,4,0,0,0.0,18.2458,2750,1490,qwen-r3.json
