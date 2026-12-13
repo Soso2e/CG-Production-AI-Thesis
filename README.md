@@ -1,6 +1,6 @@
 # CG制作における要求ベースのAI支援の設計
 
-卒業研究の3つのMayaツールと検証資料を収録した公開候補。基準となる実装は研究用リポジトリのスナップショットから切り出した。論文中の旧版試行、追加検証の版、ここに収録した検証用コードの版には違いがある。
+卒業研究の3つのMayaツールと検証資料を収録した公開版。基準となる実装は研究用リポジトリのスナップショットから切り出した。論文中の旧版試行、追加検証の版、ここに収録した検証用コードの版には違いがある。
 
 | ツール | このスナップショット | 確認する内容 |
 |---|---|---|
@@ -10,7 +10,7 @@
 
 ## Mayaで閲覧・起動する
 
-検証対象はWindowsのMaya 2026系。Mayaの新しい評価用プロファイルで `maya/install.py` をドラッグ＆ドロップし、3ツールを選択する。インストーラーは共通モジュールを配置し、MayaAgentの依存ライブラリをセットアップする。MayaAgentはPython 3.11以降とpydantic／jsonschemaを使用する。既存の作業環境とインストール先が重なる場合は、評価用プロファイルで先に確認する。
+検証対象はWindowsのMaya 2026系。評価用のOSユーザー環境で `maya/install.py` をドラッグ＆ドロップし、3ツールを選択する。インストーラーは共通モジュールを配置し、MayaAgentの依存ライブラリをセットアップする。MayaAgentはPython 3.11以降とpydantic／jsonschemaを使用する。Windowsではインストール先がユーザーの `Documents/maya/modules` になる。 `MAYA_APP_DIR` を変えるだけではこのインストール先は切り替わらない。
 
 Maya Script EditorのPythonタブから、展開したディレクトリを読み込んでコードを確認することもできる。下記のモジュール名はソースの起動入口。MayaAgentをソースから起動する際は、`maya/_capability_host/vendor/src` をPythonの検索パスに加え、pydantic／jsonschemaをMaya Pythonに用意する。
 
@@ -18,7 +18,7 @@ Maya Script EditorのPythonタブから、展開したディレクトリを読�
 from pathlib import Path
 import sys
 
-root = Path(r"C:\path\to\CG-Production-AI-Thesis-preview")
+root = Path(r"C:\path\to\CG-Production-AI-Thesis")
 sys.path.insert(0, str(root / "maya"))
 sys.path.insert(0, str(root / "maya/_capability_host/vendor/src"))
 
@@ -37,6 +37,8 @@ run_lod()  # 表示したいツールの起動関数に変更する
 
 ## 利用条件
 
-このフォルダは公開内容を確認するための候補。各実装と共通Coreの著作権・公開時の利用条件は公開前に確認する。この文書による追加ライセンスの付与は行わない。Maya及びMayaの使用権は別途必要。
+卒業研究の閲覧と非商用の再現検証を認める[利用条件](LICENSE.md)を参照。Autodesk Mayaの使用権は別途必要。
 
 ローカルの確認結果は[確認記録](VERIFY.md)を参照。
+
+論文から参照するときは、鈴木颯太「CG制作における要求ベースのAI支援の設計」研究公開資料、タグ [thesis-v3.2](https://github.com/Soso2e/CG-Production-AI-Thesis/tree/thesis-v3.2) を用いる。
