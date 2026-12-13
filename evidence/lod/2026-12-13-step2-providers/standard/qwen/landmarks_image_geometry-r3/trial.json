@@ -1,0 +1,874 @@
+{
+  "provider": "qwen",
+  "mode": "landmarks_image_geometry",
+  "trial": 3,
+  "requested_model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+  "image_sha256": "98e3aa21c5a1bd07f4d562d32a7c25d59bed2503a4a9fbbc018271b9744ff671",
+  "source_unchanged": true,
+  "seconds": 27.03086080000503,
+  "map_sha256": "23f7f77fba99ff5e87f66dd5d77e90feed5ca255da230131b3112ce7d23468b3",
+  "multipliers": {
+    "torso": {
+      "semantic_importance": 1.2,
+      "silhouette_importance": 1.3,
+      "deformation_importance": 1.0,
+      "texture_importance": 0.8,
+      "gameplay_importance": 1.1
+    },
+    "leg": {
+      "semantic_importance": 1.3,
+      "silhouette_importance": 1.4,
+      "deformation_importance": 1.2,
+      "texture_importance": 0.7,
+      "gameplay_importance": 1.1
+    },
+    "head": {
+      "semantic_importance": 1.0,
+      "silhouette_importance": 1.2,
+      "deformation_importance": 0.9,
+      "texture_importance": 0.9,
+      "gameplay_importance": 0.8
+    },
+    "hand": {
+      "semantic_importance": 1.1,
+      "silhouette_importance": 1.0,
+      "deformation_importance": 0.8,
+      "texture_importance": 0.7,
+      "gameplay_importance": 1.0
+    },
+    "arm": {
+      "semantic_importance": 1.1,
+      "silhouette_importance": 1.0,
+      "deformation_importance": 1.2,
+      "texture_importance": 0.6,
+      "gameplay_importance": 1.0
+    },
+    "foot": {
+      "semantic_importance": 1.2,
+      "silhouette_importance": 1.1,
+      "deformation_importance": 1.1,
+      "texture_importance": 0.6,
+      "gameplay_importance": 0.9
+    }
+  },
+  "channel_mix": {
+    "semantic_importance": 0.4,
+    "silhouette_importance": 0.3,
+    "deformation_importance": 0.2,
+    "texture_importance": 0.05,
+    "gameplay_importance": 0.05
+  },
+  "rows": [
+    {
+      "region_id": "part:00",
+      "expected": "torso",
+      "expected_side": "center",
+      "purity": 0.6010479041916168,
+      "anchored": false,
+      "effective": "torso",
+      "semantic": {
+        "label": "body core",
+        "category": "torso",
+        "side": "unknown",
+        "confidence": 0.98,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.95,
+          "silhouette_importance": 0.95,
+          "deformation_importance": 0.95,
+          "texture_importance": 0.95,
+          "gameplay_importance": 0.95
+        },
+        "protection_policy": "preserve_shape",
+        "rationale": "Central core with high area ratio and low elongation, anchors all limbs. Must preserve shape for silhouette and gameplay."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:01",
+      "expected": "leg",
+      "expected_side": "left",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "arm",
+      "semantic": {
+        "label": "right shoulder",
+        "category": "arm",
+        "side": "right",
+        "confidence": 0.95,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Protrusion with high elongation, likely shoulder. Silhouette important for character recognition."
+      },
+      "outcome": "incorrect",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:02",
+      "expected": "leg",
+      "expected_side": "right",
+      "purity": 1.0,
+      "anchored": true,
+      "effective": "leg",
+      "semantic": {
+        "label": "right thigh",
+        "category": "leg",
+        "side": "right",
+        "confidence": 0.98,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "User landmark 'right knee' anchors this region. Must preserve silhouette for leg articulation."
+      },
+      "outcome": "correct",
+      "joint_correct": true
+    },
+    {
+      "region_id": "part:03",
+      "expected": "arm",
+      "expected_side": "left",
+      "purity": 0.6088709677419355,
+      "anchored": true,
+      "effective": "hand",
+      "semantic": {
+        "label": "left hand",
+        "category": "hand",
+        "side": "left",
+        "confidence": 0.95,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "User landmark 'left thumb' anchors this region. Must preserve silhouette for hand interaction."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:04",
+      "expected": "arm",
+      "expected_side": "right",
+      "purity": 0.5806878306878307,
+      "anchored": false,
+      "effective": "leg",
+      "semantic": {
+        "label": "left thigh",
+        "category": "leg",
+        "side": "left",
+        "confidence": 0.98,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Symmetric to part:02, user landmark 'right knee' implies left is mirrored. Must preserve silhouette for leg articulation."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:05",
+      "expected": "face",
+      "expected_side": "center",
+      "purity": 0.5746951219512195,
+      "anchored": true,
+      "effective": "head",
+      "semantic": {
+        "label": "head",
+        "category": "head",
+        "side": "center",
+        "confidence": 0.98,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.95,
+          "silhouette_importance": 0.95,
+          "deformation_importance": 0.95,
+          "texture_importance": 0.95,
+          "gameplay_importance": 0.95
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "User landmark 'nose' anchors this region. Must preserve silhouette for facial recognition."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:06",
+      "expected": "leg",
+      "expected_side": "right",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "leg",
+      "semantic": {
+        "label": "right foot",
+        "category": "foot",
+        "side": "right",
+        "confidence": 0.95,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Protrusion at end of leg, user landmark 'right knee' implies this is the foot. Must preserve silhouette for foot articulation."
+      },
+      "outcome": "correct",
+      "joint_correct": true
+    },
+    {
+      "region_id": "part:07",
+      "expected": "hand",
+      "expected_side": "left",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "hand",
+      "semantic": {
+        "label": "right hand",
+        "category": "hand",
+        "side": "right",
+        "confidence": 0.95,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Symmetric to part:03, user landmark 'left thumb' implies this is the right hand. Must preserve silhouette for hand interaction."
+      },
+      "outcome": "correct",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:08",
+      "expected": "hand",
+      "expected_side": "right",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "leg",
+      "semantic": {
+        "label": "left foot",
+        "category": "foot",
+        "side": "left",
+        "confidence": 0.95,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.85
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Symmetric to part:06, user landmark 'right knee' implies this is the left foot. Must preserve silhouette for foot articulation."
+      },
+      "outcome": "incorrect",
+      "joint_correct": false
+    }
+  ],
+  "outcomes": {
+    "mixed": 4,
+    "incorrect": 2,
+    "correct": 3
+  },
+  "category_and_side_correct": 2,
+  "unanchored_correct": 2,
+  "all_face_category_accuracy": 0.46518375241779497,
+  "all_face_joint_accuracy": 0.40933268858800775,
+  "part_ai": {
+    "mode": "vlm",
+    "status": "ok",
+    "model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+    "reason": "",
+    "warnings": []
+  },
+  "part_fallback_regions": 0,
+  "importance_ai": {
+    "mode": "ai",
+    "model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+    "policy_reason": "",
+    "notes": "シルエットと変形の重要性を高め、テクスチャとゲームプレイの重要性を抑える。"
+  },
+  "http_completions": [
+    {
+      "operation": "part_labeling",
+      "request": {
+        "model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+        "temperature": 0.0,
+        "max_tokens": 4000,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a senior technical artist labelling parts of ONE game mesh for LOD reduction. Parts were found by geometry only (geodesic level sets, thickness, symmetry); they are numbered in the image and listed as JSON. Views are oriented upright along the scene up-axis (front, back, and two side views). Use only the given region IDs and answer every region exactly once. If user_landmarks are provided, treat them as high-priority ground-truth anchors placed by the artist on the orthographic views: honour their labels/categories/importance for the anchored regions and use them to disambiguate neighbouring and symmetric parts. If the evidence does not clearly identify a part, use category 'unknown' with low confidence - a wrong confident label is worse than 'unknown'. Do not assume the asset is a humanoid unless user_landmarks or geometry clearly show it. 'side' is from the asset's own point of view only when you can tell; otherwise 'unknown'. Importance channels are 0..1. protection_policy: preserve_shape (keep nearly all detail), preserve_silhouette (keep outline and cross-section, simplify interior), balanced, reduce_aggressively (barely visible). Thin elongated parts must keep their silhouette at low LODs: never choose reduce_aggressively for a visible limb, tail, weapon or handle just to protect another part. Follow the user's production intent when it names priorities. Output JSON only."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Label each region. Image: 2x2 views (front/back along the thinnest axis, two side views), colours and numbers = number_in_image.\n{\n \"preset\": \"third_person_character\",\n \"production_intent\": \"\",\n \"regions\": [\n  {\n   \"area_ratio\": 0.486619,\n   \"children_ids\": [\n    \"part:01\",\n    \"part:02\",\n    \"part:03\",\n    \"part:04\",\n    \"part:05\"\n   ],\n   \"depth_from_core\": 0,\n   \"diameter_ratio_to_core\": 1.0,\n   \"distance_from_center_ratio\": 0.0,\n   \"elongation\": 2.967,\n   \"extent_pca\": [\n    0.5956,\n    0.5529,\n    0.8857\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 0,\n   \"parent_id\": null,\n   \"position_pca\": [\n    0.2311,\n    -0.0058,\n    -0.0558\n   ],\n   \"region_id\": \"part:00\",\n   \"role\": \"core\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"on_plane\",\n   \"triangles\": 5344\n  },\n  {\n   \"area_ratio\": 0.148681,\n   \"children_ids\": [],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4809,\n   \"distance_from_center_ratio\": 0.1829,\n   \"elongation\": 5.236,\n   \"extent_pca\": [\n    0.4534,\n    0.1971,\n    0.8256\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 1,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    -0.611,\n    0.2949,\n    0.1072\n   ],\n   \"region_id\": \"part:01\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"none\",\n   \"triangles\": 1918\n  },\n  {\n   \"area_ratio\": 0.127837,\n   \"children_ids\": [\n    \"part:06\"\n   ],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4779,\n   \"distance_from_center_ratio\": 0.2268,\n   \"elongation\": 4.539,\n   \"extent_pca\": [\n    0.4268,\n    0.1771,\n    0.6698\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 2,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    -0.6041,\n    -0.2912,\n    0.179\n   ],\n   \"region_id\": \"part:02\",\n   \"role\": \"segment\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"none\",\n   \"triangles\": 1562\n  },\n  {\n   \"area_ratio\": 0.068957,\n   \"children_ids\": [\n    \"part:07\"\n   ],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4091,\n   \"distance_from_center_ratio\": 0.5142,\n   \"elongation\": 4.296,\n   \"extent_pca\": [\n    0.3051,\n    0.2787,\n    0.6071\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 3,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    0.186,\n    0.7172,\n    0.0305\n   ],\n   \"region_id\": \"part:03\",\n   \"role\": \"segment\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:04\",\n   \"symmetry_side\": \"positive\",\n   \"triangles\": 1488\n  },\n  {\n   \"area_ratio\": 0.068465,\n   \"children_ids\": [\n    \"part:08\"\n   ],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4103,\n   \"distance_from_center_ratio\": 0.5584,\n   \"elongation\": 4.202,\n   \"extent_pca\": [\n    0.3036,\n    0.2761,\n    0.6071\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 4,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    0.1722,\n    -0.7304,\n    0.022\n   ],\n   \"region_id\": \"part:04\",\n   \"role\": \"segment\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:03\",\n   \"symmetry_side\": \"negative\",\n   \"triangles\": 1512\n  },\n  {\n   \"area_ratio\": 0.055382,\n   \"children_ids\": [],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.5751,\n   \"distance_from_center_ratio\": 0.622,\n   \"elongation\": 1.406,\n   \"extent_pca\": [\n    0.1319,\n    0.1902,\n    0.6607\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 5,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    0.8435,\n    -0.0085,\n    0.0254\n   ],\n   \"region_id\": \"part:05\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"on_plane\",\n   \"triangles\": 2624\n  },\n  {\n   \"area_ratio\": 0.011663,\n   \"children_ids\": [],\n   \"depth_from_core\": 2,\n   \"diameter_ratio_to_core\": 0.299,\n   \"distance_from_center_ratio\": 0.684,\n   \"elongation\": 1.139,\n   \"extent_pca\": [\n    0.0249,\n    0.108,\n    0.4838\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 6,\n   \"parent_id\": \"part:02\",\n   \"position_pca\": [\n    -0.9841,\n    -0.3807,\n    -0.613\n   ],\n   \"region_id\": \"part:06\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"none\",\n   \"triangles\": 300\n  },\n  {\n   \"area_ratio\": 0.017085,\n   \"children_ids\": [],\n   \"depth_from_core\": 2,\n   \"diameter_ratio_to_core\": 0.2627,\n   \"distance_from_center_ratio\": 0.8665,\n   \"elongation\": 1.654,\n   \"extent_pca\": [\n    0.0931,\n    0.0653,\n    0.3687\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 7,\n   \"parent_id\": \"part:03\",\n   \"position_pca\": [\n    -0.1271,\n    0.9486,\n    -0.2894\n   ],\n   \"region_id\": \"part:07\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:08\",\n   \"symmetry_side\": \"positive\",\n   \"triangles\": 924\n  },\n  {\n   \"area_ratio\": 0.015311,\n   \"children_ids\": [],\n   \"depth_from_core\": 2,\n   \"diameter_ratio_to_core\": 0.3208,\n   \"distance_from_center_ratio\": 0.9106,\n   \"elongation\": 1.249,\n   \"extent_pca\": [\n    0.0813,\n    0.0653,\n    0.3613\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 8,\n   \"parent_id\": \"part:04\",\n   \"position_pca\": [\n    -0.1343,\n    -0.9493,\n    -0.3015\n   ],\n   \"region_id\": \"part:08\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:07\",\n   \"symmetry_side\": \"negative\",\n   \"triangles\": 872\n  }\n ],\n \"source\": {\n  \"component_count\": 1,\n  \"face_count\": 8272,\n  \"triangle_count\": 16544\n },\n \"user_landmarks\": [\n  {\n   \"category\": \"face\",\n   \"importance\": 0.85,\n   \"label\": \"nose\",\n   \"pin_number\": 1,\n   \"protection_policy\": \"preserve_silhouette\",\n   \"region_id\": \"part:05\",\n   \"region_number_in_image\": 5,\n   \"side\": \"center\"\n  },\n  {\n   \"category\": \"hand\",\n   \"importance\": 0.85,\n   \"label\": \"left thumb\",\n   \"pin_number\": 2,\n   \"protection_policy\": \"preserve_silhouette\",\n   \"region_id\": \"part:03\",\n   \"region_number_in_image\": 3,\n   \"side\": \"left\"\n  },\n  {\n   \"category\": \"leg\",\n   \"importance\": 0.85,\n   \"label\": \"right knee\",\n   \"pin_number\": 3,\n   \"protection_policy\": \"preserve_silhouette\",\n   \"region_id\": \"part:02\",\n   \"region_number_in_image\": 2,\n   \"side\": \"right\"\n  }\n ]\n}"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "region-sheet.png"
+                }
+              }
+            ]
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "semantic_part_labels",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "asset_summary": {
+                  "type": "string"
+                },
+                "regions": {
+                  "type": "array",
+                  "maxItems": 9,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "region_id": {
+                        "type": "string",
+                        "enum": [
+                          "part:00",
+                          "part:01",
+                          "part:02",
+                          "part:03",
+                          "part:04",
+                          "part:05",
+                          "part:06",
+                          "part:07",
+                          "part:08"
+                        ]
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "head",
+                          "face",
+                          "neck",
+                          "torso",
+                          "pelvis",
+                          "arm",
+                          "hand",
+                          "finger",
+                          "leg",
+                          "foot",
+                          "tail",
+                          "wing",
+                          "horn",
+                          "ear",
+                          "hair",
+                          "appendage",
+                          "accessory",
+                          "clothing",
+                          "weapon",
+                          "body",
+                          "panel",
+                          "mechanical_part",
+                          "wheel",
+                          "handle",
+                          "detail",
+                          "base",
+                          "unknown"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "side": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "right",
+                          "center",
+                          "none",
+                          "unknown"
+                        ]
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0.0,
+                        "maximum": 1.0
+                      },
+                      "importance": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "semantic_importance": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0
+                          },
+                          "silhouette_importance": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0
+                          },
+                          "deformation_importance": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0
+                          },
+                          "texture_importance": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0
+                          },
+                          "gameplay_importance": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0
+                          }
+                        },
+                        "required": [
+                          "semantic_importance",
+                          "silhouette_importance",
+                          "deformation_importance",
+                          "texture_importance",
+                          "gameplay_importance"
+                        ]
+                      },
+                      "protection_policy": {
+                        "type": "string",
+                        "enum": [
+                          "preserve_shape",
+                          "preserve_silhouette",
+                          "balanced",
+                          "reduce_aggressively"
+                        ]
+                      },
+                      "rationale": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "region_id",
+                      "category",
+                      "label",
+                      "side",
+                      "confidence",
+                      "importance",
+                      "protection_policy",
+                      "rationale"
+                    ]
+                  }
+                },
+                "uncertain_region_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "part:00",
+                      "part:01",
+                      "part:02",
+                      "part:03",
+                      "part:04",
+                      "part:05",
+                      "part:06",
+                      "part:07",
+                      "part:08"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "asset_summary",
+                "regions",
+                "uncertain_region_ids"
+              ]
+            }
+          }
+        }
+      },
+      "input_sha256": "1fb79b2cd3d3c560c83196902f0890ef2333b8935b8966cdc957721c928638ff",
+      "seconds": 18.333929500018712,
+      "returned_model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1581,
+        "prompt_tokens": 3058,
+        "total_tokens": 4639
+      },
+      "response_text": "{\n  \"asset_summary\": \"Humanoid character with full body, including head, torso, limbs, and hands. Geometry suggests a stylized or simplified model with clear anatomical regions. User landmarks anchor key areas: nose (part:05), left thumb (part:03), and right knee (part:02).\",\n  \"regions\": [\n    {\n      \"region_id\": \"part:00\",\n      \"category\": \"torso\",\n      \"label\": \"body core\",\n      \"side\": \"unknown\",\n      \"confidence\": 0.98,\n      \"importance\": {\n        \"semantic_importance\": 0.95,\n        \"silhouette_importance\": 0.95,\n        \"deformation_importance\": 0.95,\n        \"texture_importance\": 0.95,\n        \"gameplay_importance\": 0.95\n      },\n      \"protection_policy\": \"preserve_shape\",\n      \"rationale\": \"Central core with high area ratio and low elongation, anchors all limbs. Must preserve shape for silhouette and gameplay.\"\n    },\n    {\n      \"region_id\": \"part:01\",\n      \"category\": \"arm\",\n      \"label\": \"right shoulder\",\n      \"side\": \"right\",\n      \"confidence\": 0.95,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"Protrusion with high elongation, likely shoulder. Silhouette important for character recognition.\"\n    },\n    {\n      \"region_id\": \"part:02\",\n      \"category\": \"leg\",\n      \"label\": \"right thigh\",\n      \"side\": \"right\",\n      \"confidence\": 0.98,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"User landmark 'right knee' anchors this region. Must preserve silhouette for leg articulation.\"\n    },\n    {\n      \"region_id\": \"part:03\",\n      \"category\": \"hand\",\n      \"label\": \"left hand\",\n      \"side\": \"left\",\n      \"confidence\": 0.95,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"User landmark 'left thumb' anchors this region. Must preserve silhouette for hand interaction.\"\n    },\n    {\n      \"region_id\": \"part:04\",\n      \"category\": \"leg\",\n      \"label\": \"left thigh\",\n      \"side\": \"left\",\n      \"confidence\": 0.98,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"Symmetric to part:02, user landmark 'right knee' implies left is mirrored. Must preserve silhouette for leg articulation.\"\n    },\n    {\n      \"region_id\": \"part:05\",\n      \"category\": \"head\",\n      \"label\": \"head\",\n      \"side\": \"center\",\n      \"confidence\": 0.98,\n      \"importance\": {\n        \"semantic_importance\": 0.95,\n        \"silhouette_importance\": 0.95,\n        \"deformation_importance\": 0.95,\n        \"texture_importance\": 0.95,\n        \"gameplay_importance\": 0.95\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"User landmark 'nose' anchors this region. Must preserve silhouette for facial recognition.\"\n    },\n    {\n      \"region_id\": \"part:06\",\n      \"category\": \"foot\",\n      \"label\": \"right foot\",\n      \"side\": \"right\",\n      \"confidence\": 0.95,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"Protrusion at end of leg, user landmark 'right knee' implies this is the foot. Must preserve silhouette for foot articulation.\"\n    },\n    {\n      \"region_id\": \"part:07\",\n      \"category\": \"hand\",\n      \"label\": \"right hand\",\n      \"side\": \"right\",\n      \"confidence\": 0.95,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"Symmetric to part:03, user landmark 'left thumb' implies this is the right hand. Must preserve silhouette for hand interaction.\"\n    },\n    {\n      \"region_id\": \"part:08\",\n      \"category\": \"foot\",\n      \"label\": \"left foot\",\n      \"side\": \"left\",\n      \"confidence\": 0.95,\n      \"importance\": {\n        \"semantic_importance\": 0.85,\n        \"silhouette_importance\": 0.85,\n        \"deformation_importance\": 0.85,\n        \"texture_importance\": 0.85,\n        \"gameplay_importance\": 0.85\n      },\n      \"protection_policy\": \"preserve_silhouette\",\n      \"rationale\": \"Symmetric to part:06, user landmark 'right knee' implies this is the left foot. Must preserve silhouette for foot articulation.\"\n    }\n  ],\n  \"uncertain_region_ids\": []\n}"
+    },
+    {
+      "operation": "text_completion",
+      "request": {
+        "model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+        "temperature": 0.0,
+        "max_tokens": 3000,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a senior technical artist directing an automatic LOD reduction tool. You must NOT output per-face numbers or face indices. Answer only with category multipliers, channel mixes or label-level deltas, using exactly the categories, labels and channels given. Follow the user's production intent. Output JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Choose, for each category, a multiplier (0.5..1.5, 1.0 = neutral) per importance channel, and a 0..1 weight per channel for the combined map.\n{\"categories\": [{\"category\": \"torso\", \"faces\": 2672, \"labels\": [\"body core\"]}, {\"category\": \"leg\", \"faces\": 1537, \"labels\": [\"left thigh\", \"right thigh\"]}, {\"category\": \"head\", \"faces\": 1312, \"labels\": [\"head\"]}, {\"category\": \"hand\", \"faces\": 1206, \"labels\": [\"left hand\", \"right hand\"]}, {\"category\": \"arm\", \"faces\": 959, \"labels\": [\"right shoulder\"]}, {\"category\": \"foot\", \"faces\": 586, \"labels\": [\"right foot\", \"left foot\"]}], \"channels\": [\"semantic_importance\", \"silhouette_importance\", \"deformation_importance\", \"texture_importance\", \"gameplay_importance\"], \"preset\": \"third_person_character\", \"preset_prompt\": \"三人称アクション用。全身シルエット、武器、手足、肩・肘・膝・股関節の変形を優先する。\", \"production_intent\": \"\"}"
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "importance_policy",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "multipliers": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "torso": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "semantic_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "silhouette_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "deformation_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "texture_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "gameplay_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        }
+                      },
+                      "required": [
+                        "semantic_importance",
+                        "silhouette_importance",
+                        "deformation_importance",
+                        "texture_importance",
+                        "gameplay_importance"
+                      ]
+                    },
+                    "leg": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "semantic_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "silhouette_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "deformation_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "texture_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "gameplay_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        }
+                      },
+                      "required": [
+                        "semantic_importance",
+                        "silhouette_importance",
+                        "deformation_importance",
+                        "texture_importance",
+                        "gameplay_importance"
+                      ]
+                    },
+                    "head": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "semantic_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "silhouette_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "deformation_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "texture_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "gameplay_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        }
+                      },
+                      "required": [
+                        "semantic_importance",
+                        "silhouette_importance",
+                        "deformation_importance",
+                        "texture_importance",
+                        "gameplay_importance"
+                      ]
+                    },
+                    "hand": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "semantic_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "silhouette_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "deformation_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "texture_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "gameplay_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        }
+                      },
+                      "required": [
+                        "semantic_importance",
+                        "silhouette_importance",
+                        "deformation_importance",
+                        "texture_importance",
+                        "gameplay_importance"
+                      ]
+                    },
+                    "arm": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "semantic_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "silhouette_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "deformation_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "texture_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "gameplay_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        }
+                      },
+                      "required": [
+                        "semantic_importance",
+                        "silhouette_importance",
+                        "deformation_importance",
+                        "texture_importance",
+                        "gameplay_importance"
+                      ]
+                    },
+                    "foot": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "semantic_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "silhouette_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "deformation_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "texture_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        },
+                        "gameplay_importance": {
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 1.5
+                        }
+                      },
+                      "required": [
+                        "semantic_importance",
+                        "silhouette_importance",
+                        "deformation_importance",
+                        "texture_importance",
+                        "gameplay_importance"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "torso",
+                    "leg",
+                    "head",
+                    "hand",
+                    "arm",
+                    "foot"
+                  ]
+                },
+                "channel_mix": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "semantic_importance": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "silhouette_importance": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "deformation_importance": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "texture_importance": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "gameplay_importance": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    }
+                  },
+                  "required": [
+                    "semantic_importance",
+                    "silhouette_importance",
+                    "deformation_importance",
+                    "texture_importance",
+                    "gameplay_importance"
+                  ]
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "multipliers",
+                "channel_mix",
+                "notes"
+              ]
+            }
+          }
+        }
+      },
+      "input_sha256": "2aac1de466be34d42867b307d9656aaecd7f8a90a871a1e01a1b091f26b7241b",
+      "seconds": 5.385452999995323,
+      "returned_model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 505,
+        "prompt_tokens": 350,
+        "total_tokens": 855
+      },
+      "response_text": "{\n  \"multipliers\": {\n    \"torso\": {\n      \"semantic_importance\": 1.2,\n      \"silhouette_importance\": 1.3,\n      \"deformation_importance\": 1.0,\n      \"texture_importance\": 0.8,\n      \"gameplay_importance\": 1.1\n    },\n    \"leg\": {\n      \"semantic_importance\": 1.3,\n      \"silhouette_importance\": 1.4,\n      \"deformation_importance\": 1.2,\n      \"texture_importance\": 0.7,\n      \"gameplay_importance\": 1.1\n    },\n    \"head\": {\n      \"semantic_importance\": 1.0,\n      \"silhouette_importance\": 1.2,\n      \"deformation_importance\": 0.9,\n      \"texture_importance\": 0.9,\n      \"gameplay_importance\": 0.8\n    },\n    \"hand\": {\n      \"semantic_importance\": 1.1,\n      \"silhouette_importance\": 1.0,\n      \"deformation_importance\": 0.8,\n      \"texture_importance\": 0.7,\n      \"gameplay_importance\": 1.0\n    },\n    \"arm\": {\n      \"semantic_importance\": 1.1,\n      \"silhouette_importance\": 1.0,\n      \"deformation_importance\": 1.2,\n      \"texture_importance\": 0.6,\n      \"gameplay_importance\": 1.0\n    },\n    \"foot\": {\n      \"semantic_importance\": 1.2,\n      \"silhouette_importance\": 1.1,\n      \"deformation_importance\": 1.1,\n      \"texture_importance\": 0.6,\n      \"gameplay_importance\": 0.9\n    }\n  },\n  \"channel_mix\": {\n    \"semantic_importance\": 0.4,\n    \"silhouette_importance\": 0.3,\n    \"deformation_importance\": 0.2,\n    \"texture_importance\": 0.05,\n    \"gameplay_importance\": 0.05\n  },\n  \"notes\": \"シルエットと変形の重要性を高め、テクスチャとゲームプレイの重要性を抑える。\"\n}"
+    }
+  ],
+  "model_list_requests": [
+    {
+      "ok": true,
+      "seconds": 0.011280600010650232,
+      "error_kind": null
+    },
+    {
+      "ok": true,
+      "seconds": 0.01131639999221079,
+      "error_kind": null
+    }
+  ]
+}

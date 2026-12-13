@@ -1,0 +1,254 @@
+{
+  "experiment_id": "lod-step2-provider-20261213",
+  "date_jst": "2026-12-13",
+  "execution": "Maya Standalone: semantic.workflow.generate_semantic_map",
+  "annotation_status": "user-approved evaluation reference from the earlier human model study",
+  "comparison_input_sha256": [
+    {
+      "suite": "standard",
+      "mode": "image_geometry",
+      "part_request_sha256": "1b1b3e5bd0d89b294d207d59146b108d1fbeeaa541933cca61688037eb3c2f70",
+      "image_sha256": "2d1e3c1c39cc12219ee6826b5cb7724b501e23cae0f943392618fab5d6cebb57"
+    },
+    {
+      "suite": "standard",
+      "mode": "landmarks_image_geometry",
+      "part_request_sha256": "1fb79b2cd3d3c560c83196902f0890ef2333b8935b8966cdc957721c928638ff",
+      "image_sha256": "98e3aa21c5a1bd07f4d562d32a7c25d59bed2503a4a9fbbc018271b9744ff671"
+    },
+    {
+      "suite": "common-json-object",
+      "mode": "image_geometry",
+      "part_request_sha256": "0e910490837bc2bd3d9b5318115350209d2874d3df13a7faed4bf8dab8f4b505",
+      "image_sha256": "2d1e3c1c39cc12219ee6826b5cb7724b501e23cae0f943392618fab5d6cebb57"
+    },
+    {
+      "suite": "common-json-object",
+      "mode": "landmarks_image_geometry",
+      "part_request_sha256": "398e445cfe210f32da25ae6ad68884657be93814d15e61fcfa43510ff47f5be2",
+      "image_sha256": "98e3aa21c5a1bd07f4d562d32a7c25d59bed2503a4a9fbbc018271b9744ff671"
+    }
+  ],
+  "runs": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "maya": "Autodesk MAYA 2026.2",
+      "tool_version": "0.13.0",
+      "git": "2c8fe93d1f2536ed981c3934eda8fa6cb81ffff0",
+      "source_triangle_count": 16544,
+      "mesh_sha256": "2b0401eed2a4492d279bbb3e996ea9bdd91dc1d8b1d3ca13b398d43cb27ebafa",
+      "partition_sha256": "346d8b43e02fa7aeef3f3143f7af2a8c58c7ff32535a6522e9fe1c8252916edd",
+      "reference_image_sha256": "ec1599149245b4a652a4580ad294d0d2d9d6330049226515b7a19dccd15bab58",
+      "preset": "third_person_character",
+      "temperature": 0,
+      "intent": "",
+      "max_tiles": 4,
+      "tile_size": 256,
+      "pins": [
+        {
+          "label": "nose",
+          "category": "face",
+          "side": "center",
+          "region_id": "part:05",
+          "x": 128,
+          "y": 29
+        },
+        {
+          "label": "left thumb",
+          "category": "hand",
+          "side": "left",
+          "region_id": "part:03",
+          "x": 180,
+          "y": 134
+        },
+        {
+          "label": "right knee",
+          "category": "leg",
+          "side": "right",
+          "region_id": "part:02",
+          "x": 113,
+          "y": 173
+        }
+      ],
+      "response_format": "native",
+      "suite": "standard"
+    },
+    {
+      "provider": "qwen",
+      "model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+      "maya": "Autodesk MAYA 2026.2",
+      "tool_version": "0.13.0",
+      "git": "2c8fe93d1f2536ed981c3934eda8fa6cb81ffff0",
+      "source_triangle_count": 16544,
+      "mesh_sha256": "2b0401eed2a4492d279bbb3e996ea9bdd91dc1d8b1d3ca13b398d43cb27ebafa",
+      "partition_sha256": "346d8b43e02fa7aeef3f3143f7af2a8c58c7ff32535a6522e9fe1c8252916edd",
+      "reference_image_sha256": "ec1599149245b4a652a4580ad294d0d2d9d6330049226515b7a19dccd15bab58",
+      "preset": "third_person_character",
+      "temperature": 0,
+      "intent": "",
+      "max_tiles": 4,
+      "tile_size": 256,
+      "pins": [
+        {
+          "label": "nose",
+          "category": "face",
+          "side": "center",
+          "region_id": "part:05",
+          "x": 128,
+          "y": 29
+        },
+        {
+          "label": "left thumb",
+          "category": "hand",
+          "side": "left",
+          "region_id": "part:03",
+          "x": 180,
+          "y": 134
+        },
+        {
+          "label": "right knee",
+          "category": "leg",
+          "side": "right",
+          "region_id": "part:02",
+          "x": 113,
+          "y": 173
+        }
+      ],
+      "response_format": "native",
+      "suite": "standard"
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "maya": "Autodesk MAYA 2026.2",
+      "tool_version": "0.13.0",
+      "git": "2c8fe93d1f2536ed981c3934eda8fa6cb81ffff0",
+      "source_triangle_count": 16544,
+      "mesh_sha256": "2b0401eed2a4492d279bbb3e996ea9bdd91dc1d8b1d3ca13b398d43cb27ebafa",
+      "partition_sha256": "346d8b43e02fa7aeef3f3143f7af2a8c58c7ff32535a6522e9fe1c8252916edd",
+      "reference_image_sha256": "ec1599149245b4a652a4580ad294d0d2d9d6330049226515b7a19dccd15bab58",
+      "preset": "third_person_character",
+      "temperature": 0,
+      "intent": "",
+      "max_tiles": 4,
+      "tile_size": 256,
+      "pins": [
+        {
+          "label": "nose",
+          "category": "face",
+          "side": "center",
+          "region_id": "part:05",
+          "x": 128,
+          "y": 29
+        },
+        {
+          "label": "left thumb",
+          "category": "hand",
+          "side": "left",
+          "region_id": "part:03",
+          "x": 180,
+          "y": 134
+        },
+        {
+          "label": "right knee",
+          "category": "leg",
+          "side": "right",
+          "region_id": "part:02",
+          "x": 113,
+          "y": 173
+        }
+      ],
+      "response_format": "common JSON Object",
+      "suite": "common-json-object"
+    },
+    {
+      "provider": "qwen",
+      "model": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
+      "maya": "Autodesk MAYA 2026.2",
+      "tool_version": "0.13.0",
+      "git": "2c8fe93d1f2536ed981c3934eda8fa6cb81ffff0",
+      "source_triangle_count": 16544,
+      "mesh_sha256": "2b0401eed2a4492d279bbb3e996ea9bdd91dc1d8b1d3ca13b398d43cb27ebafa",
+      "partition_sha256": "346d8b43e02fa7aeef3f3143f7af2a8c58c7ff32535a6522e9fe1c8252916edd",
+      "reference_image_sha256": "ec1599149245b4a652a4580ad294d0d2d9d6330049226515b7a19dccd15bab58",
+      "preset": "third_person_character",
+      "temperature": 0,
+      "intent": "",
+      "max_tiles": 4,
+      "tile_size": 256,
+      "pins": [
+        {
+          "label": "nose",
+          "category": "face",
+          "side": "center",
+          "region_id": "part:05",
+          "x": 128,
+          "y": 29
+        },
+        {
+          "label": "left thumb",
+          "category": "hand",
+          "side": "left",
+          "region_id": "part:03",
+          "x": 180,
+          "y": 134
+        },
+        {
+          "label": "right knee",
+          "category": "leg",
+          "side": "right",
+          "region_id": "part:02",
+          "x": 113,
+          "y": 173
+        }
+      ],
+      "response_format": "common JSON Object",
+      "suite": "common-json-object"
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "maya": "Autodesk MAYA 2026.2",
+      "tool_version": "0.13.0",
+      "git": "2c8fe93d1f2536ed981c3934eda8fa6cb81ffff0",
+      "source_triangle_count": 16544,
+      "mesh_sha256": "2b0401eed2a4492d279bbb3e996ea9bdd91dc1d8b1d3ca13b398d43cb27ebafa",
+      "partition_sha256": "346d8b43e02fa7aeef3f3143f7af2a8c58c7ff32535a6522e9fe1c8252916edd",
+      "reference_image_sha256": "ec1599149245b4a652a4580ad294d0d2d9d6330049226515b7a19dccd15bab58",
+      "preset": "third_person_character",
+      "temperature": 0,
+      "intent": "",
+      "max_tiles": 4,
+      "tile_size": 256,
+      "pins": [
+        {
+          "label": "nose",
+          "category": "face",
+          "side": "center",
+          "region_id": "part:05",
+          "x": 128,
+          "y": 29
+        },
+        {
+          "label": "left thumb",
+          "category": "hand",
+          "side": "left",
+          "region_id": "part:03",
+          "x": 180,
+          "y": 134
+        },
+        {
+          "label": "right knee",
+          "category": "leg",
+          "side": "right",
+          "region_id": "part:02",
+          "x": 113,
+          "y": 173
+        }
+      ],
+      "response_format": "native",
+      "suite": "smoke"
+    }
+  ]
+}

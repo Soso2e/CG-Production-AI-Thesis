@@ -1,0 +1,431 @@
+{
+  "provider": "deepseek",
+  "mode": "landmarks_image_geometry",
+  "trial": 1,
+  "requested_model": "deepseek-flash",
+  "image_sha256": "98e3aa21c5a1bd07f4d562d32a7c25d59bed2503a4a9fbbc018271b9744ff671",
+  "source_unchanged": true,
+  "seconds": 14.155993000022136,
+  "map_sha256": "5928ea7aa5b27a5cedc8842c7f4af7f6496ae48fe9c4835f8cc067afc1e0bcd1",
+  "multipliers": {
+    "torso": {
+      "semantic_importance": 1.1,
+      "silhouette_importance": 1.2,
+      "deformation_importance": 1.1,
+      "texture_importance": 1.0,
+      "gameplay_importance": 1.1
+    },
+    "leg": {
+      "semantic_importance": 1.1,
+      "silhouette_importance": 1.2,
+      "deformation_importance": 1.3,
+      "texture_importance": 0.9,
+      "gameplay_importance": 1.2
+    },
+    "face": {
+      "semantic_importance": 1.2,
+      "silhouette_importance": 0.9,
+      "deformation_importance": 0.8,
+      "texture_importance": 1.3,
+      "gameplay_importance": 0.8
+    },
+    "arm": {
+      "semantic_importance": 1.1,
+      "silhouette_importance": 1.2,
+      "deformation_importance": 1.3,
+      "texture_importance": 0.9,
+      "gameplay_importance": 1.2
+    },
+    "foot": {
+      "semantic_importance": 1.0,
+      "silhouette_importance": 1.1,
+      "deformation_importance": 1.1,
+      "texture_importance": 0.9,
+      "gameplay_importance": 1.1
+    },
+    "hand": {
+      "semantic_importance": 1.2,
+      "silhouette_importance": 1.1,
+      "deformation_importance": 1.2,
+      "texture_importance": 0.9,
+      "gameplay_importance": 1.3
+    },
+    "unknown": {
+      "semantic_importance": 1.1,
+      "silhouette_importance": 1.0,
+      "deformation_importance": 1.1,
+      "texture_importance": 0.9,
+      "gameplay_importance": 1.2
+    }
+  },
+  "channel_mix": {
+    "semantic_importance": 0.15,
+    "silhouette_importance": 0.3,
+    "deformation_importance": 0.3,
+    "texture_importance": 0.1,
+    "gameplay_importance": 0.15
+  },
+  "rows": [
+    {
+      "region_id": "part:00",
+      "expected": "torso",
+      "expected_side": "center",
+      "purity": 0.6010479041916168,
+      "anchored": false,
+      "effective": "torso",
+      "semantic": {
+        "label": "torso and head core",
+        "category": "torso",
+        "side": "center",
+        "confidence": 0.9,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.95,
+          "silhouette_importance": 0.9,
+          "deformation_importance": 0.9,
+          "texture_importance": 0.85,
+          "gameplay_importance": 0.9
+        },
+        "protection_policy": "preserve_shape",
+        "rationale": "Largest region (48.7% area) forming the body core; carries most silhouette and deformation, so keep nearly all detail."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:01",
+      "expected": "leg",
+      "expected_side": "left",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "arm",
+      "semantic": {
+        "label": "right arm",
+        "category": "arm",
+        "side": "right",
+        "confidence": 0.8,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.8,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.8,
+          "texture_importance": 0.7,
+          "gameplay_importance": 0.75
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Elongated limb (elongation 5.2) protruding from core; thin limbs must retain outline at low LOD."
+      },
+      "outcome": "incorrect",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:02",
+      "expected": "leg",
+      "expected_side": "right",
+      "purity": 1.0,
+      "anchored": true,
+      "effective": "leg",
+      "semantic": {
+        "label": "right leg",
+        "category": "leg",
+        "side": "right",
+        "confidence": 0.85,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.7,
+          "gameplay_importance": 0.8
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Landmark anchors right knee here; elongated leg segment with high deformation importance."
+      },
+      "outcome": "correct",
+      "joint_correct": true
+    },
+    {
+      "region_id": "part:03",
+      "expected": "arm",
+      "expected_side": "left",
+      "purity": 0.6088709677419355,
+      "anchored": true,
+      "effective": "hand",
+      "semantic": {
+        "label": "left hand/thumb",
+        "category": "hand",
+        "side": "left",
+        "confidence": 0.85,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.8,
+          "texture_importance": 0.7,
+          "gameplay_importance": 0.8
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Landmark anchors left thumb; small but visible extremity needing silhouette preservation."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:04",
+      "expected": "arm",
+      "expected_side": "right",
+      "purity": 0.5806878306878307,
+      "anchored": false,
+      "effective": "leg",
+      "semantic": {
+        "label": "left leg",
+        "category": "leg",
+        "side": "left",
+        "confidence": 0.8,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.85,
+          "texture_importance": 0.7,
+          "gameplay_importance": 0.8
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Symmetric pair of part:02 (right leg); elongated limb with high deformation importance."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:05",
+      "expected": "face",
+      "expected_side": "center",
+      "purity": 0.5746951219512195,
+      "anchored": true,
+      "effective": "face",
+      "semantic": {
+        "label": "nose",
+        "category": "face",
+        "side": "center",
+        "confidence": 0.95,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.85,
+          "silhouette_importance": 0.85,
+          "deformation_importance": 0.6,
+          "texture_importance": 0.6,
+          "gameplay_importance": 0.7
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Landmark explicitly labels this central protrusion as the nose; preserve its profile silhouette."
+      },
+      "outcome": "mixed",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:06",
+      "expected": "leg",
+      "expected_side": "right",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "unknown",
+      "semantic": {
+        "label": "right hand",
+        "category": "hand",
+        "side": "right",
+        "confidence": 0.49,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.7,
+          "silhouette_importance": 0.75,
+          "deformation_importance": 0.7,
+          "texture_importance": 0.6,
+          "gameplay_importance": 0.65
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "[low confidence: treated as unknown] Small protrusion at end of right arm (part:01); likely hand, symmetric to left thumb region."
+      },
+      "outcome": "unknown",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:07",
+      "expected": "hand",
+      "expected_side": "left",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "leg",
+      "semantic": {
+        "label": "left foot",
+        "category": "foot",
+        "side": "left",
+        "confidence": 0.7,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.75,
+          "silhouette_importance": 0.8,
+          "deformation_importance": 0.7,
+          "texture_importance": 0.6,
+          "gameplay_importance": 0.7
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Terminal protrusion of left leg (part:03); foot shape contributes to ground-contact silhouette."
+      },
+      "outcome": "incorrect",
+      "joint_correct": false
+    },
+    {
+      "region_id": "part:08",
+      "expected": "hand",
+      "expected_side": "right",
+      "purity": 1.0,
+      "anchored": false,
+      "effective": "leg",
+      "semantic": {
+        "label": "right foot",
+        "category": "foot",
+        "side": "right",
+        "confidence": 0.7,
+        "label_source": "vlm",
+        "importance": {
+          "semantic_importance": 0.75,
+          "silhouette_importance": 0.8,
+          "deformation_importance": 0.7,
+          "texture_importance": 0.6,
+          "gameplay_importance": 0.7
+        },
+        "protection_policy": "preserve_silhouette",
+        "rationale": "Symmetric pair of part:07; terminal foot protrusion of right leg, keep outline."
+      },
+      "outcome": "incorrect",
+      "joint_correct": false
+    }
+  ],
+  "outcomes": {
+    "mixed": 4,
+    "incorrect": 3,
+    "correct": 1,
+    "unknown": 1
+  },
+  "category_and_side_correct": 1,
+  "unanchored_correct": 0,
+  "all_face_category_accuracy": 0.4148936170212766,
+  "all_face_joint_accuracy": 0.4148936170212766,
+  "part_ai": {
+    "mode": "vlm",
+    "status": "ok",
+    "model": "deepseek-flash",
+    "reason": "",
+    "warnings": []
+  },
+  "part_fallback_regions": 0,
+  "importance_ai": {
+    "mode": "ai",
+    "model": "deepseek-flash",
+    "policy_reason": "",
+    "notes": "Third-person action preset: prioritize full-body silhouette and joint deformation (shoulder/elbow/knee/hip). Legs and arms get higher deformation and gameplay weight; hands (weapon grip) boosted for gameplay/deformation; face kept for texture/semantic identity but lower silhouette/deformation; feet moderate for grounding and silhouette. Unknown/right-hand treated as hand-like. Channel mix emphasiz"
+  },
+  "http_completions": [
+    {
+      "operation": "part_labeling",
+      "request": {
+        "model": "deepseek-flash",
+        "temperature": 0.0,
+        "max_tokens": 4000,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return one valid JSON object only. It must match this JSON Schema exactly: {\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"asset_summary\":{\"type\":\"string\"},\"regions\":{\"type\":\"array\",\"maxItems\":9,\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"region_id\":{\"type\":\"string\",\"enum\":[\"part:00\",\"part:01\",\"part:02\",\"part:03\",\"part:04\",\"part:05\",\"part:06\",\"part:07\",\"part:08\"]},\"category\":{\"type\":\"string\",\"enum\":[\"head\",\"face\",\"neck\",\"torso\",\"pelvis\",\"arm\",\"hand\",\"finger\",\"leg\",\"foot\",\"tail\",\"wing\",\"horn\",\"ear\",\"hair\",\"appendage\",\"accessory\",\"clothing\",\"weapon\",\"body\",\"panel\",\"mechanical_part\",\"wheel\",\"handle\",\"detail\",\"base\",\"unknown\"]},\"label\":{\"type\":\"string\"},\"side\":{\"type\":\"string\",\"enum\":[\"left\",\"right\",\"center\",\"none\",\"unknown\"]},\"confidence\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"importance\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"protection_policy\":{\"type\":\"string\",\"enum\":[\"preserve_shape\",\"preserve_silhouette\",\"balanced\",\"reduce_aggressively\"]},\"rationale\":{\"type\":\"string\"}},\"required\":[\"region_id\",\"category\",\"label\",\"side\",\"confidence\",\"importance\",\"protection_policy\",\"rationale\"]}},\"uncertain_region_ids\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"part:00\",\"part:01\",\"part:02\",\"part:03\",\"part:04\",\"part:05\",\"part:06\",\"part:07\",\"part:08\"]}}},\"required\":[\"asset_summary\",\"regions\",\"uncertain_region_ids\"]}"
+          },
+          {
+            "role": "system",
+            "content": "You are a senior technical artist labelling parts of ONE game mesh for LOD reduction. Parts were found by geometry only (geodesic level sets, thickness, symmetry); they are numbered in the image and listed as JSON. Views are oriented upright along the scene up-axis (front, back, and two side views). Use only the given region IDs and answer every region exactly once. If user_landmarks are provided, treat them as high-priority ground-truth anchors placed by the artist on the orthographic views: honour their labels/categories/importance for the anchored regions and use them to disambiguate neighbouring and symmetric parts. If the evidence does not clearly identify a part, use category 'unknown' with low confidence - a wrong confident label is worse than 'unknown'. Do not assume the asset is a humanoid unless user_landmarks or geometry clearly show it. 'side' is from the asset's own point of view only when you can tell; otherwise 'unknown'. Importance channels are 0..1. protection_policy: preserve_shape (keep nearly all detail), preserve_silhouette (keep outline and cross-section, simplify interior), balanced, reduce_aggressively (barely visible). Thin elongated parts must keep their silhouette at low LODs: never choose reduce_aggressively for a visible limb, tail, weapon or handle just to protect another part. Follow the user's production intent when it names priorities. Output JSON only."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Label each region. Image: 2x2 views (front/back along the thinnest axis, two side views), colours and numbers = number_in_image.\n{\n \"preset\": \"third_person_character\",\n \"production_intent\": \"\",\n \"regions\": [\n  {\n   \"area_ratio\": 0.486619,\n   \"children_ids\": [\n    \"part:01\",\n    \"part:02\",\n    \"part:03\",\n    \"part:04\",\n    \"part:05\"\n   ],\n   \"depth_from_core\": 0,\n   \"diameter_ratio_to_core\": 1.0,\n   \"distance_from_center_ratio\": 0.0,\n   \"elongation\": 2.967,\n   \"extent_pca\": [\n    0.5956,\n    0.5529,\n    0.8857\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 0,\n   \"parent_id\": null,\n   \"position_pca\": [\n    0.2311,\n    -0.0058,\n    -0.0558\n   ],\n   \"region_id\": \"part:00\",\n   \"role\": \"core\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"on_plane\",\n   \"triangles\": 5344\n  },\n  {\n   \"area_ratio\": 0.148681,\n   \"children_ids\": [],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4809,\n   \"distance_from_center_ratio\": 0.1829,\n   \"elongation\": 5.236,\n   \"extent_pca\": [\n    0.4534,\n    0.1971,\n    0.8256\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 1,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    -0.611,\n    0.2949,\n    0.1072\n   ],\n   \"region_id\": \"part:01\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"none\",\n   \"triangles\": 1918\n  },\n  {\n   \"area_ratio\": 0.127837,\n   \"children_ids\": [\n    \"part:06\"\n   ],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4779,\n   \"distance_from_center_ratio\": 0.2268,\n   \"elongation\": 4.539,\n   \"extent_pca\": [\n    0.4268,\n    0.1771,\n    0.6698\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 2,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    -0.6041,\n    -0.2912,\n    0.179\n   ],\n   \"region_id\": \"part:02\",\n   \"role\": \"segment\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"none\",\n   \"triangles\": 1562\n  },\n  {\n   \"area_ratio\": 0.068957,\n   \"children_ids\": [\n    \"part:07\"\n   ],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4091,\n   \"distance_from_center_ratio\": 0.5142,\n   \"elongation\": 4.296,\n   \"extent_pca\": [\n    0.3051,\n    0.2787,\n    0.6071\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 3,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    0.186,\n    0.7172,\n    0.0305\n   ],\n   \"region_id\": \"part:03\",\n   \"role\": \"segment\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:04\",\n   \"symmetry_side\": \"positive\",\n   \"triangles\": 1488\n  },\n  {\n   \"area_ratio\": 0.068465,\n   \"children_ids\": [\n    \"part:08\"\n   ],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.4103,\n   \"distance_from_center_ratio\": 0.5584,\n   \"elongation\": 4.202,\n   \"extent_pca\": [\n    0.3036,\n    0.2761,\n    0.6071\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 4,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    0.1722,\n    -0.7304,\n    0.022\n   ],\n   \"region_id\": \"part:04\",\n   \"role\": \"segment\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:03\",\n   \"symmetry_side\": \"negative\",\n   \"triangles\": 1512\n  },\n  {\n   \"area_ratio\": 0.055382,\n   \"children_ids\": [],\n   \"depth_from_core\": 1,\n   \"diameter_ratio_to_core\": 0.5751,\n   \"distance_from_center_ratio\": 0.622,\n   \"elongation\": 1.406,\n   \"extent_pca\": [\n    0.1319,\n    0.1902,\n    0.6607\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 5,\n   \"parent_id\": \"part:00\",\n   \"position_pca\": [\n    0.8435,\n    -0.0085,\n    0.0254\n   ],\n   \"region_id\": \"part:05\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"on_plane\",\n   \"triangles\": 2624\n  },\n  {\n   \"area_ratio\": 0.011663,\n   \"children_ids\": [],\n   \"depth_from_core\": 2,\n   \"diameter_ratio_to_core\": 0.299,\n   \"distance_from_center_ratio\": 0.684,\n   \"elongation\": 1.139,\n   \"extent_pca\": [\n    0.0249,\n    0.108,\n    0.4838\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 6,\n   \"parent_id\": \"part:02\",\n   \"position_pca\": [\n    -0.9841,\n    -0.3807,\n    -0.613\n   ],\n   \"region_id\": \"part:06\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": null,\n   \"symmetry_side\": \"none\",\n   \"triangles\": 300\n  },\n  {\n   \"area_ratio\": 0.017085,\n   \"children_ids\": [],\n   \"depth_from_core\": 2,\n   \"diameter_ratio_to_core\": 0.2627,\n   \"distance_from_center_ratio\": 0.8665,\n   \"elongation\": 1.654,\n   \"extent_pca\": [\n    0.0931,\n    0.0653,\n    0.3687\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 7,\n   \"parent_id\": \"part:03\",\n   \"position_pca\": [\n    -0.1271,\n    0.9486,\n    -0.2894\n   ],\n   \"region_id\": \"part:07\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:08\",\n   \"symmetry_side\": \"positive\",\n   \"triangles\": 924\n  },\n  {\n   \"area_ratio\": 0.015311,\n   \"children_ids\": [],\n   \"depth_from_core\": 2,\n   \"diameter_ratio_to_core\": 0.3208,\n   \"distance_from_center_ratio\": 0.9106,\n   \"elongation\": 1.249,\n   \"extent_pca\": [\n    0.0813,\n    0.0653,\n    0.3613\n   ],\n   \"metadata_overlap\": {},\n   \"number_in_image\": 8,\n   \"parent_id\": \"part:04\",\n   \"position_pca\": [\n    -0.1343,\n    -0.9493,\n    -0.3015\n   ],\n   \"region_id\": \"part:08\",\n   \"role\": \"protrusion\",\n   \"separate_shells_attached\": 0,\n   \"symmetry_pair_id\": \"part:07\",\n   \"symmetry_side\": \"negative\",\n   \"triangles\": 872\n  }\n ],\n \"source\": {\n  \"component_count\": 1,\n  \"face_count\": 8272,\n  \"triangle_count\": 16544\n },\n \"user_landmarks\": [\n  {\n   \"category\": \"face\",\n   \"importance\": 0.85,\n   \"label\": \"nose\",\n   \"pin_number\": 1,\n   \"protection_policy\": \"preserve_silhouette\",\n   \"region_id\": \"part:05\",\n   \"region_number_in_image\": 5,\n   \"side\": \"center\"\n  },\n  {\n   \"category\": \"hand\",\n   \"importance\": 0.85,\n   \"label\": \"left thumb\",\n   \"pin_number\": 2,\n   \"protection_policy\": \"preserve_silhouette\",\n   \"region_id\": \"part:03\",\n   \"region_number_in_image\": 3,\n   \"side\": \"left\"\n  },\n  {\n   \"category\": \"leg\",\n   \"importance\": 0.85,\n   \"label\": \"right knee\",\n   \"pin_number\": 3,\n   \"protection_policy\": \"preserve_silhouette\",\n   \"region_id\": \"part:02\",\n   \"region_number_in_image\": 2,\n   \"side\": \"right\"\n  }\n ]\n}"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "region-sheet.png"
+                }
+              }
+            ]
+          }
+        ],
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "input_sha256": "398e445cfe210f32da25ae6ad68884657be93814d15e61fcfa43510ff47f5be2",
+      "seconds": 6.9825514999974985,
+      "returned_model": "deepseek-flash",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 3358,
+        "completion_tokens": 1077,
+        "total_tokens": 4435,
+        "prompt_cache_hit_tokens": 2688
+      },
+      "response_text": "{\"asset_summary\":\"Humanoid character mesh split into 9 geodesic regions: a large torso/head core with two arms, two legs, a central nose protrusion, and small hand/foot protrusions. Landmarks confirm nose (part:05), left thumb (part:03), and right knee (part:02).\",\"regions\":[{\"region_id\":\"part:00\",\"category\":\"torso\",\"label\":\"torso and head core\",\"side\":\"center\",\"confidence\":0.9,\"importance\":{\"semantic_importance\":0.95,\"silhouette_importance\":0.9,\"deformation_importance\":0.9,\"texture_importance\":0.85,\"gameplay_importance\":0.9},\"protection_policy\":\"preserve_shape\",\"rationale\":\"Largest region (48.7% area) forming the body core; carries most silhouette and deformation, so keep nearly all detail.\"},{\"region_id\":\"part:01\",\"category\":\"arm\",\"label\":\"right arm\",\"side\":\"right\",\"confidence\":0.8,\"importance\":{\"semantic_importance\":0.8,\"silhouette_importance\":0.85,\"deformation_importance\":0.8,\"texture_importance\":0.7,\"gameplay_importance\":0.75},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Elongated limb (elongation 5.2) protruding from core; thin limbs must retain outline at low LOD.\"},{\"region_id\":\"part:02\",\"category\":\"leg\",\"label\":\"right leg\",\"side\":\"right\",\"confidence\":0.85,\"importance\":{\"semantic_importance\":0.85,\"silhouette_importance\":0.85,\"deformation_importance\":0.85,\"texture_importance\":0.7,\"gameplay_importance\":0.8},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Landmark anchors right knee here; elongated leg segment with high deformation importance.\"},{\"region_id\":\"part:03\",\"category\":\"hand\",\"label\":\"left hand/thumb\",\"side\":\"left\",\"confidence\":0.85,\"importance\":{\"semantic_importance\":0.85,\"silhouette_importance\":0.85,\"deformation_importance\":0.8,\"texture_importance\":0.7,\"gameplay_importance\":0.8},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Landmark anchors left thumb; small but visible extremity needing silhouette preservation.\"},{\"region_id\":\"part:04\",\"category\":\"leg\",\"label\":\"left leg\",\"side\":\"left\",\"confidence\":0.8,\"importance\":{\"semantic_importance\":0.85,\"silhouette_importance\":0.85,\"deformation_importance\":0.85,\"texture_importance\":0.7,\"gameplay_importance\":0.8},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Symmetric pair of part:02 (right leg); elongated limb with high deformation importance.\"},{\"region_id\":\"part:05\",\"category\":\"face\",\"label\":\"nose\",\"side\":\"center\",\"confidence\":0.95,\"importance\":{\"semantic_importance\":0.85,\"silhouette_importance\":0.85,\"deformation_importance\":0.6,\"texture_importance\":0.6,\"gameplay_importance\":0.7},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Landmark explicitly labels this central protrusion as the nose; preserve its profile silhouette.\"},{\"region_id\":\"part:06\",\"category\":\"hand\",\"label\":\"right hand\",\"side\":\"right\",\"confidence\":0.6,\"importance\":{\"semantic_importance\":0.7,\"silhouette_importance\":0.75,\"deformation_importance\":0.7,\"texture_importance\":0.6,\"gameplay_importance\":0.65},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Small protrusion at end of right arm (part:01); likely hand, symmetric to left thumb region.\"},{\"region_id\":\"part:07\",\"category\":\"foot\",\"label\":\"left foot\",\"side\":\"left\",\"confidence\":0.7,\"importance\":{\"semantic_importance\":0.75,\"silhouette_importance\":0.8,\"deformation_importance\":0.7,\"texture_importance\":0.6,\"gameplay_importance\":0.7},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Terminal protrusion of left leg (part:03); foot shape contributes to ground-contact silhouette.\"},{\"region_id\":\"part:08\",\"category\":\"foot\",\"label\":\"right foot\",\"side\":\"right\",\"confidence\":0.7,\"importance\":{\"semantic_importance\":0.75,\"silhouette_importance\":0.8,\"deformation_importance\":0.7,\"texture_importance\":0.6,\"gameplay_importance\":0.7},\"protection_policy\":\"preserve_silhouette\",\"rationale\":\"Symmetric pair of part:07; terminal foot protrusion of right leg, keep outline.\"}],\"uncertain_region_ids\":[\"part:06\"]}"
+    },
+    {
+      "operation": "text_completion",
+      "request": {
+        "model": "deepseek-flash",
+        "temperature": 0.0,
+        "max_tokens": 3000,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return one valid JSON object only. It must match this JSON Schema exactly: {\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"multipliers\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"torso\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"leg\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"face\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"arm\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"foot\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"hand\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"unknown\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.5,\"maximum\":1.5}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]}},\"required\":[\"torso\",\"leg\",\"face\",\"arm\",\"foot\",\"hand\",\"unknown\"]},\"channel_mix\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"semantic_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"silhouette_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"deformation_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"texture_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0},\"gameplay_importance\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0}},\"required\":[\"semantic_importance\",\"silhouette_importance\",\"deformation_importance\",\"texture_importance\",\"gameplay_importance\"]},\"notes\":{\"type\":\"string\"}},\"required\":[\"multipliers\",\"channel_mix\",\"notes\"]}"
+          },
+          {
+            "role": "system",
+            "content": "You are a senior technical artist directing an automatic LOD reduction tool. You must NOT output per-face numbers or face indices. Answer only with category multipliers, channel mixes or label-level deltas, using exactly the categories, labels and channels given. Follow the user's production intent. Output JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Choose, for each category, a multiplier (0.5..1.5, 1.0 = neutral) per importance channel, and a 0..1 weight per channel for the combined map.\n{\"categories\": [{\"category\": \"torso\", \"faces\": 2672, \"labels\": [\"torso and head core\"]}, {\"category\": \"leg\", \"faces\": 1537, \"labels\": [\"left leg\", \"right leg\"]}, {\"category\": \"face\", \"faces\": 1312, \"labels\": [\"nose\"]}, {\"category\": \"arm\", \"faces\": 959, \"labels\": [\"right arm\"]}, {\"category\": \"foot\", \"faces\": 898, \"labels\": [\"left foot\", \"right foot\"]}, {\"category\": \"hand\", \"faces\": 744, \"labels\": [\"left hand/thumb\"]}, {\"category\": \"unknown\", \"faces\": 150, \"labels\": [\"right hand\"]}], \"channels\": [\"semantic_importance\", \"silhouette_importance\", \"deformation_importance\", \"texture_importance\", \"gameplay_importance\"], \"preset\": \"third_person_character\", \"preset_prompt\": \"三人称アクション用。全身シルエット、武器、手足、肩・肘・膝・股関節の変形を優先する。\", \"production_intent\": \"\"}"
+          }
+        ],
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "input_sha256": "2bb6b2114c26f68d2df4a9723155c64f8be5445cc72907e3c67d6e67da2415e4",
+      "seconds": 3.0735795000218786,
+      "returned_model": "deepseek-flash",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1711,
+        "completion_tokens": 496,
+        "total_tokens": 2207,
+        "prompt_cache_hit_tokens": 0
+      },
+      "response_text": "{\"multipliers\":{\"torso\":{\"semantic_importance\":1.1,\"silhouette_importance\":1.2,\"deformation_importance\":1.1,\"texture_importance\":1.0,\"gameplay_importance\":1.1},\"leg\":{\"semantic_importance\":1.1,\"silhouette_importance\":1.2,\"deformation_importance\":1.3,\"texture_importance\":0.9,\"gameplay_importance\":1.2},\"face\":{\"semantic_importance\":1.2,\"silhouette_importance\":0.9,\"deformation_importance\":0.8,\"texture_importance\":1.3,\"gameplay_importance\":0.8},\"arm\":{\"semantic_importance\":1.1,\"silhouette_importance\":1.2,\"deformation_importance\":1.3,\"texture_importance\":0.9,\"gameplay_importance\":1.2},\"foot\":{\"semantic_importance\":1.0,\"silhouette_importance\":1.1,\"deformation_importance\":1.1,\"texture_importance\":0.9,\"gameplay_importance\":1.1},\"hand\":{\"semantic_importance\":1.2,\"silhouette_importance\":1.1,\"deformation_importance\":1.2,\"texture_importance\":0.9,\"gameplay_importance\":1.3},\"unknown\":{\"semantic_importance\":1.1,\"silhouette_importance\":1.0,\"deformation_importance\":1.1,\"texture_importance\":0.9,\"gameplay_importance\":1.2}},\"channel_mix\":{\"semantic_importance\":0.15,\"silhouette_importance\":0.3,\"deformation_importance\":0.3,\"texture_importance\":0.1,\"gameplay_importance\":0.15},\"notes\":\"Third-person action preset: prioritize full-body silhouette and joint deformation (shoulder/elbow/knee/hip). Legs and arms get higher deformation and gameplay weight; hands (weapon grip) boosted for gameplay/deformation; face kept for texture/semantic identity but lower silhouette/deformation; feet moderate for grounding and silhouette. Unknown/right-hand treated as hand-like. Channel mix emphasizes silhouette and deformation, with gameplay and semantic as secondary, texture lowest.\"}"
+    }
+  ],
+  "model_list_requests": [
+    {
+      "ok": true,
+      "seconds": 0.2424544999958016,
+      "error_kind": null
+    },
+    {
+      "ok": true,
+      "seconds": 0.24611750000622123,
+      "error_kind": null
+    }
+  ]
+}

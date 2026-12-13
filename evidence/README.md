@@ -7,6 +7,7 @@
 | 4.1・付録A/B | [assetchecker.csv](assetchecker.csv) | 保存定義10件の事後検証と、別のスポット監査の要約。 |
 | 表4-3 | [lod/recognition-trials.csv](lod/recognition-trials.csv) | 同一人型・固定分割9領域・3入力×3試行。75%以上の参照カテゴリかつ同じ左右で構成される5領域を採点した。 |
 | 表4-3の追加検証 | [DeepSeekとQwenの比較ログ](lod/2026-12-13-provider-comparison/README.md) | 同じ幾何入力とJSON Object形式で各3回。両モデルとも採点対象5領域が全件Unknown。 |
+| 表4-3の画像付き追加検証 | [Maya Step 2でのDeepSeekとQwenのログ](lod/2026-12-13-step2-providers/README.md) | 同一の4視点画像・幾何入力で、ランドマークを追加した場合と比較。部位認識の応答と重要度指定を記録。 |
 | 表4-4・表C-1 | [lod/lod-trials.csv](lod/lod-trials.csv)、[lod/lod-anatomical-rois.csv](lod/lod-anatomical-rois.csv) | Balancedのみ。E01はプリセット、E02/E03はAIの顔／手指優先、E04/E05は手動の顔／手指指定。目標と実測の三角形数を併記。 |
 | 4.2.3の追試 | [lod/fixed-target-25.csv](lod/fixed-target-25.csv)、[lod/matched-25.csv](lod/matched-25.csv) | 保存したウェイトの再生を、固定の要求値と要求値探索に分けて記録。許容範囲は基準4,132±41三角形。 |
 | 4.2.4 | [lod/importance-control.csv](lod/importance-control.csv) | AIなしの旧版・新版各112出力。Aは全体0.5、B/Cは頭優先／非優先、D/Eは左右腕の優先反転、F/Gは一様0／1。部位は粗い座標マスク。 |
