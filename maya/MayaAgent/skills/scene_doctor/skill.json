@@ -1,0 +1,49 @@
+{
+  "name": "scene_doctor",
+  "display_name": "Scene Doctor",
+  "version": "0.2.0",
+  "description": "重いシーンの原因候補をGeometryから段階的に絞り込む読み取り専用診断Skill。",
+  "domains": ["scene", "modeling", "materials", "rigging"],
+  "keywords": ["heavy", "slow", "performance", "scene", "重い", "遅い", "原因", "シーン", "負荷"],
+  "stages": [
+    {
+      "id": "scene_context",
+      "label": "シーン情報",
+      "query": "read current Maya scene session name and basic statistics",
+      "tags": ["scene", "performance"]
+    },
+    {
+      "id": "selection",
+      "label": "選択を確認",
+      "query": "get current Maya selection selected objects",
+      "tags": ["selection", "scene"]
+    },
+    {
+      "id": "mesh_statistics",
+      "label": "Geometryを調査",
+      "query": "get polygon counts without modifying the Maya scene mesh faces triangles vertices",
+      "tags": ["modeling", "mesh", "performance"]
+    },
+    {
+      "id": "deformers",
+      "label": "Deformerを調査",
+      "query": "read construction history deformers skin clusters blend shapes influence counts",
+      "tags": ["rigging", "history", "performance"],
+      "optional": true
+    },
+    {
+      "id": "textures",
+      "label": "Textureを調査",
+      "query": "read material texture file resolution usage and missing files",
+      "tags": ["materials", "performance"],
+      "optional": true
+    },
+    {
+      "id": "scene_health",
+      "label": "Scene healthを調査",
+      "query": "read unknown nodes references duplicate problem nodes scene health",
+      "tags": ["scene", "pipeline"],
+      "optional": true
+    }
+  ]
+}

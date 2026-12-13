@@ -1,0 +1,1 @@
+{"name":"lod_assistant","version":"1.0.0","description":"選択Meshの実測統計を取得。readinessや品質を推測せず、生成は提案まで。","capabilities":["lod.analyze"],"stages":["selection_grounding","lod.analyze","evidence_summary"]}

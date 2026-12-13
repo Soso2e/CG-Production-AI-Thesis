@@ -1,0 +1,54 @@
+global string $gShelfTopLevel;
+
+global proc string ac_sanitizeShelfName(string $name) {
+    string $n = substituteAllString($name, "\\", "/");
+    string $toks[]; tokenize($n, "/", $toks);
+    $n = $toks[size($toks)-1];
+    if (gmatch($n, "*.mel") || gmatch($n, "*.MEL"))
+        $n = `substring $n 1 ((size($n))-4)`;
+    if (gmatch($n, "shelf_*")) {
+        $n = `substring $n 7 (size($n))`;
+    }
+    $n = substituteAllString($n, "-", "_");
+    $n = substituteAllString($n, ".", "_");
+    $n = substituteAllString($n, " ", "_");
+    return $n;
+}
+
+global proc ac_ensureShelf(string $shelfName){
+    global string $gShelfTopLevel;
+    if (!`shelfTabLayout -exists $gShelfTopLevel`) return;
+    if (!`shelfLayout -exists $shelfName`) {
+        setParent $gShelfTopLevel;
+        shelfLayout -cellWidth 34 -cellHeight 34 $shelfName;
+    }
+}
+
+global proc ac_removeShelfButtonByLabel(string $shelfName, string $label){
+    if (!`shelfLayout -exists $shelfName`) return;
+    string $kids[] = `shelfLayout -q -ca $shelfName`;
+    for ($i=0; $i<size($kids); ++$i){
+        if (`shelfButton -q -l $kids[$i]` == $label){
+            deleteUI -control $kids[$i];
+        }
+    }
+}
+
+global proc ac_addOrReplaceButton(string $shelfName, string $label, string $iconPath, string $command){
+    string $safe = ac_sanitizeShelfName($shelfName);
+    ac_ensureShelf($safe);
+    ac_removeShelfButtonByLabel($safe, $label);
+
+    shelfButton
+        -parent $safe
+        -image1 ($iconPath)
+        -label $label
+        -annotation ($label)
+        -sourceType "python"
+        -command $command;
+}
+
+global proc add_to_shelf(string $shelfName, string $label, string $pyCmd, string $icon){
+    string $safe = ac_sanitizeShelfName($shelfName);
+    ac_addOrReplaceButton($safe, $label, $icon, $pyCmd);
+}

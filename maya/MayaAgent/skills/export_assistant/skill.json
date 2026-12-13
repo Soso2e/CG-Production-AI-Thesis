@@ -1,0 +1,22 @@
+{
+  "name": "export_assistant",
+  "display_name": "Export Assistant",
+  "version": "0.2.0",
+  "description": "Unity等への書き出し前に、SceneとAssetの状態を読み取り専用で確認するSkill。",
+  "domains": ["export", "pipeline", "asset-validation"],
+  "keywords": ["export", "fbx", "unity", "unreal", "書き出", "出力"],
+  "stages": [
+    {
+      "id": "scene_context",
+      "label": "Sceneを確認",
+      "query": "read current Maya scene units timeline references and selection",
+      "tags": ["export", "scene"]
+    },
+    {
+      "id": "asset_health",
+      "label": "Export readinessを調査",
+      "query": "read game asset export validation geometry rig materials missing files",
+      "tags": ["export", "asset-validation"]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "MayaAgent",
+  "display_name": "MayaAgent Read-only",
+  "category": "AI",
+  "version": "0.2.0",
+  "default_selected": false,
+  "dependency_setup": "installer_dependencies.py",
+  "resource_dirs": [
+    "README.md",
+    "Document"
+  ],
+  "update_url": "",
+  "product_url": "",
+  "check_interval_hours": 24
+}

@@ -1,0 +1,10 @@
+// Legacy four-argument ABI. The common Python installer registers owned buttons.
+global proc add_to_shelf(string $shelfName, string $label, string $pyCmd, string $icon) {
+    if (!`shelfLayout -exists $shelfName`) {
+        global string $gShelfTopLevel;
+        shelfLayout -parent $gShelfTopLevel $shelfName;
+    }
+    shelfButton -parent $shelfName -label $label -annotation $label
+        -image1 $icon -sourceType "python" -command $pyCmd
+        -docTag "SonaTools/MayaAgent";
+}

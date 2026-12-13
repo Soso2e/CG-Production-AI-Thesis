@@ -1,0 +1,45 @@
+{
+  "name": "general_maya_qa",
+  "display_name": "General Maya QA",
+  "version": "0.2.0",
+  "description": "現在のシーン、選択、ノード、接続、メッシュを根拠付きで調査する汎用Skill。",
+  "domains": ["general", "scene", "modeling", "node-graph", "materials"],
+  "keywords": ["maya", "scene", "selection", "object", "mesh", "connection", "node", "シーン", "選択", "オブジェクト", "メッシュ", "接続", "繋が", "つなが", "ノード"],
+  "stages": [
+    {
+      "id": "scene_context",
+      "label": "シーン情報",
+      "query": "read current Maya scene session name and basic statistics",
+      "tags": ["scene", "general"]
+    },
+    {
+      "id": "selection",
+      "label": "選択を確認",
+      "query": "get current Maya selection selected objects",
+      "tags": ["selection", "general"]
+    },
+    {
+      "id": "mesh_statistics",
+      "label": "Geometryを調査",
+      "query": "get polygon counts without modifying the Maya scene mesh faces triangles vertices",
+      "tags": ["modeling", "scene", "mesh"],
+      "optional": true
+    },
+    {
+      "id": "node_connections",
+      "label": "接続を調査",
+      "query": "read node dependency graph incoming outgoing connections",
+      "tags": ["node-graph", "connection"],
+      "requires_target": true,
+      "optional": true
+    },
+    {
+      "id": "materials",
+      "label": "Materialを調査",
+      "query": "read materials shaders textures assigned to selected object",
+      "tags": ["materials"],
+      "requires_target": true,
+      "optional": true
+    }
+  ]
+}

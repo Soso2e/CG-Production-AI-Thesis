@@ -1,0 +1,8 @@
+case,matches_predefined_intent,expected_question,asked_question
+third_person,True,False,False
+first_person,True,False,False
+fighting,True,False,False
+dialogue,True,False,False
+crowd,True,False,False
+selection,True,False,False
+missing,True,True,True

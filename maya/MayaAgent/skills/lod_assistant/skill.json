@@ -1,0 +1,29 @@
+{
+  "name": "lod_assistant",
+  "display_name": "LOD Assistant",
+  "version": "0.2.0",
+  "description": "Geometry統計を取得し、既存LOD処理へ将来接続できる戦略提案Skill。",
+  "domains": ["lod", "modeling", "asset-validation"],
+  "keywords": ["lod", "reduce", "reduction", "軽量化", "削減"],
+  "stages": [
+    {
+      "id": "selection",
+      "label": "対象を特定",
+      "query": "get current Maya selection selected objects",
+      "tags": ["selection", "lod"]
+    },
+    {
+      "id": "mesh_statistics",
+      "label": "Geometryを調査",
+      "query": "read mesh polygon triangle vertex statistics and heaviest geometry",
+      "tags": ["modeling", "lod"]
+    },
+    {
+      "id": "topology_constraints",
+      "label": "LOD制約を調査",
+      "query": "read mesh topology skin blend shapes uv materials for LOD planning",
+      "tags": ["modeling", "rigging", "lod"],
+      "optional": true
+    }
+  ]
+}

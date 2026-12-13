@@ -1,0 +1,29 @@
+{
+  "name": "asset_checker",
+  "display_name": "Game Asset Validation",
+  "version": "0.2.0",
+  "description": "ゲーム用AssetのGeometry、Rig、Texture、Scene healthを読み取り専用で調査するSkill。",
+  "domains": ["asset-validation", "modeling", "rigging", "materials", "pipeline"],
+  "keywords": ["asset", "game", "validation", "unity", "unreal", "アセット", "ゲーム", "検証", "問題", "制作上"],
+  "stages": [
+    {
+      "id": "asset_health",
+      "label": "Asset healthを調査",
+      "query": "read game asset validation unknown nodes missing textures topology performance",
+      "tags": ["asset-validation", "pipeline", "game"]
+    },
+    {
+      "id": "mesh_statistics",
+      "label": "Geometry budgetを調査",
+      "query": "read mesh polygon triangle vertex statistics and heaviest geometry",
+      "tags": ["modeling", "asset-validation"]
+    },
+    {
+      "id": "rig_budget",
+      "label": "Rig budgetを調査",
+      "query": "read skin cluster joint influence blend shape game asset metrics",
+      "tags": ["rigging", "asset-validation"],
+      "optional": true
+    }
+  ]
+}

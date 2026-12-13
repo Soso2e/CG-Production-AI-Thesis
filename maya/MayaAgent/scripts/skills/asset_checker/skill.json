@@ -1,0 +1,1 @@
+{"name":"asset_checker","version":"1.0.0","description":"選択をGroundingし、利用可能なら専門Validatorを実行。未対応項目を保持。","capabilities":["asset.validate"],"stages":["selection_grounding","asset.validate","evidence_summary"]}

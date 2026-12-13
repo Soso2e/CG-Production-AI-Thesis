@@ -1,0 +1,30 @@
+{
+  "name": "rig_doctor",
+  "display_name": "Rig Doctor",
+  "version": "0.2.0",
+  "description": "Rig hierarchy、Joint、Control、Constraint、Skinを説明・診断するSkill。",
+  "domains": ["rigging", "node-graph", "animation"],
+  "keywords": ["rig", "joint", "control", "constraint", "skin", "structure", "リグ", "ジョイント", "コントローラ", "コンストレイント", "構造"],
+  "stages": [
+    {
+      "id": "selection",
+      "label": "対象を特定",
+      "query": "get current Maya selection selected objects",
+      "tags": ["selection", "rigging"]
+    },
+    {
+      "id": "rig_structure",
+      "label": "Rig構造を調査",
+      "query": "read rig hierarchy joints controls constraints skin cluster influences structure",
+      "tags": ["rigging", "structure"]
+    },
+    {
+      "id": "rig_connections",
+      "label": "Rig接続を調査",
+      "query": "read rig node dependency graph connections constraints drivers",
+      "tags": ["node-graph", "rigging"],
+      "requires_target": true,
+      "optional": true
+    }
+  ]
+}

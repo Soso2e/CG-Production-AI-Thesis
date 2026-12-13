@@ -1,0 +1,9 @@
+{
+    "name": "SonaTools",
+    "display_name": "SonaTools",
+    "version": "1.2.0",
+    "update_url": "",
+    "product_url": "https://accounts.booth.pm/orders",
+    "check_interval_hours": 24,
+    "category": "System"
+}

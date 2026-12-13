@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="983" viewBox="0 0 800 983" font-family="'Yu Gothic','YuGothic','Hiragino Kaku Gothic ProN','Noto Sans CJK JP','Meiryo',sans-serif">
+<title>MayaAgentの構成と処理の流れ</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker></defs>
+<rect width="800" height="983" fill="#FFFFFF"/>
+<g id="connectors">
+<path d="M 219 152 L 219 180" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 448 152 L 448 180" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 677 152 L 677 180" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 448 341 L 448 359 L 273 359 L 273 391" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 448 341 L 448 359 L 623 359 L 623 391" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 273 509 L 273 537" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 623 509 L 623 537" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 623 633 L 623 661" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 273 633 L 273 767" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 623 739 L 623 767" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 273 863 L 273 891" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 623 863 L 623 891" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M 112 217.5 L 105 217.5 L 105 815 L 112 815" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<path d="M 784 217.5 L 794 217.5 L 794 815 L 784 815" fill="none" stroke="#333333" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+</g>
+<g id="nodes">
+<rect x="112" y="14" width="26" height="18" rx="3" fill="#FDE3BF" stroke="#A85400" stroke-width="2.6"/>
+<text x="145" y="28" font-size="14" text-anchor="start" fill="#111111">人間が決める</text>
+<rect x="257" y="14" width="26" height="18" rx="3" fill="#D5E3FF" stroke="#1D47AD" stroke-width="1.8"/>
+<rect x="260" y="17" width="20" height="12" rx="2" fill="none" stroke="#1D47AD" stroke-width="1"/>
+<text x="290" y="28" font-size="14" text-anchor="start" fill="#111111">LLMが担う（二重枠）</text>
+<rect x="458.56" y="14" width="26" height="18" rx="3" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="491.56" y="28" font-size="14" text-anchor="start" fill="#111111">プログラム（決定的処理）</text>
+<text x="112" y="64" font-size="14" font-weight="bold" text-anchor="start" fill="#111111">既存ツールの登録（統一インターフェース）</text>
+<rect x="112" y="74" width="214" height="78" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="219" y="109" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">AssetChecker</text>
+<text x="219" y="129" font-size="13.5" text-anchor="middle" fill="#111111">asset.validate</text>
+<rect x="341" y="74" width="214" height="78" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="448" y="99.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">AI LOD Generator</text>
+<text x="448" y="119.5" font-size="13.5" text-anchor="middle" fill="#111111">lod.analyze / create_plan</text>
+<text x="448" y="138.5" font-size="13.5" text-anchor="middle" fill="#111111">lod.generate / evaluate</text>
+<rect x="570" y="74" width="214" height="78" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="677" y="99.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">組み込みの読み取り</text>
+<text x="677" y="119.5" font-size="13.5" text-anchor="middle" fill="#111111">scene.selection など</text>
+<text x="677" y="138.5" font-size="13.5" text-anchor="middle" fill="#111111">scene.*</text>
+<rect x="112" y="180" width="672" height="75" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="448" y="204" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">CapabilityProvider（共通レジストリと実行器）</text>
+<text x="448" y="224" font-size="13.5" text-anchor="middle" fill="#111111">各ツールの capability_provider.py：名前・入出力のJSON Schema・リスク</text>
+<text x="448" y="243" font-size="13.5" text-anchor="middle" fill="#111111">discover() で収集し、ToolExecutor がSchemaとポリシーを適用</text>
+<rect x="14" y="50" width="84" height="205" rx="4" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="56" y="148.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">ツール</text>
+<text x="56" y="166.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">登録</text>
+<rect x="112" y="285" width="672" height="56" rx="7" fill="#FDE3BF" stroke="#A85400" stroke-width="2.6"/>
+<text x="448" y="309" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">依頼（自然言語）とモードの選択</text>
+<text x="448" y="329" font-size="13.5" text-anchor="middle" fill="#111111">調査モード（読み取り専用） / 作業モード</text>
+<rect x="14" y="285" width="84" height="56" rx="4" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="56" y="318" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">入力</text>
+<text x="281" y="379" font-size="14" font-weight="bold" text-anchor="start" fill="#111111">(A) 調査モード</text>
+<text x="631" y="379" font-size="14" font-weight="bold" text-anchor="start" fill="#111111">(B) 作業モード</text>
+<rect x="112" y="391" width="322" height="118" rx="7" fill="#D5E3FF" stroke="#1D47AD" stroke-width="1.8"/>
+<rect x="116" y="395" width="314" height="110" rx="4" fill="none" stroke="#1D47AD" stroke-width="1"/>
+<text x="273" y="417.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">読み取りツールを選んで観測</text>
+<text x="273" y="437.5" font-size="13.5" text-anchor="middle" fill="#111111">専門ツールに一致しない質問のみ</text>
+<text x="273" y="456.5" font-size="13.5" text-anchor="middle" fill="#111111">_run_autonomous_research_async()</text>
+<text x="273" y="475.5" font-size="13.5" text-anchor="middle" fill="#111111">一致する場合はキーワード規則で</text>
+<text x="273" y="494.5" font-size="13.5" text-anchor="middle" fill="#111111">ホストが選択（IntentRouter）</text>
+<rect x="462" y="391" width="322" height="118" rx="7" fill="#D5E3FF" stroke="#1D47AD" stroke-width="1.8"/>
+<rect x="466" y="395" width="314" height="110" rx="4" fill="none" stroke="#1D47AD" stroke-width="1"/>
+<text x="623" y="417.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">操作を提案</text>
+<text x="623" y="437.5" font-size="13.5" text-anchor="middle" fill="#111111">_generate_plan_async()</text>
+<text x="623" y="456.5" font-size="13.5" text-anchor="middle" fill="#111111">登録ツールと引数（JSON）、</text>
+<text x="623" y="475.5" font-size="13.5" text-anchor="middle" fill="#111111">Transform指定（JSON）、または</text>
+<text x="623" y="494.5" font-size="13.5" text-anchor="middle" fill="#111111">限定されたcmds呼び出し</text>
+<rect x="14" y="391" width="84" height="118" rx="4" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="56" y="455" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">LLM</text>
+<rect x="112" y="537" width="322" height="96" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="273" y="571.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">引数をSchemaで検証</text>
+<text x="273" y="591.5" font-size="13.5" text-anchor="middle" fill="#111111">validate_arguments()</text>
+<text x="273" y="610.5" font-size="13.5" text-anchor="middle" fill="#111111">READ_ONLYのみ実行可能</text>
+<rect x="462" y="537" width="322" height="96" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="623" y="562" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">型付き操作計画 ActionPlan</text>
+<text x="623" y="582" font-size="13.5" text-anchor="middle" fill="#111111">SafePythonParser（コードの場合）</text>
+<text x="623" y="601" font-size="13.5" text-anchor="middle" fill="#111111">ActionClassifier：リスク判定</text>
+<text x="623" y="620" font-size="13.5" text-anchor="middle" fill="#111111">（LOW / MEDIUM / HIGH）</text>
+<rect x="14" y="537" width="84" height="96" rx="4" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="56" y="581" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">構造化</text>
+<text x="56" y="599" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">条件</text>
+<rect x="462" y="661" width="322" height="78" rx="7" fill="#FDE3BF" stroke="#A85400" stroke-width="2.6"/>
+<text x="623" y="686.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">計画を確認して承認</text>
+<text x="623" y="706.5" font-size="13.5" text-anchor="middle" fill="#111111">ActionApprovalDialog</text>
+<text x="623" y="725.5" font-size="13.5" text-anchor="middle" fill="#111111">（LOWかつ自動実行ONなら省略）</text>
+<rect x="112" y="767" width="322" height="96" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="273" y="792" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">ツールを実行</text>
+<text x="273" y="812" font-size="13.5" text-anchor="middle" fill="#111111">CapabilityProvider.call()</text>
+<text x="273" y="831" font-size="13.5" text-anchor="middle" fill="#111111">結果を EvidenceStore に記録</text>
+<text x="273" y="850" font-size="13.5" text-anchor="middle" fill="#111111">（LLMの観測は上限まで反復）</text>
+<rect x="462" y="767" width="322" height="96" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="623" y="792" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">実行して再観測</text>
+<text x="623" y="812" font-size="13.5" text-anchor="middle" fill="#111111">ActionExecutor.execute_plan()</text>
+<text x="623" y="831" font-size="13.5" text-anchor="middle" fill="#111111">登録ツールは propose() →</text>
+<text x="623" y="850" font-size="13.5" text-anchor="middle" fill="#111111">execute_approved()</text>
+<rect x="14" y="661" width="84" height="202" rx="4" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="56" y="758" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">実行</text>
+<text x="56" y="776" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">エンジン</text>
+<rect x="112" y="891" width="322" height="76" rx="7" fill="#D5E3FF" stroke="#1D47AD" stroke-width="1.8"/>
+<rect x="116" y="895" width="314" height="68" rx="4" fill="none" stroke="#1D47AD" stroke-width="1"/>
+<text x="273" y="915.5" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">根拠ID付きの回答を作成</text>
+<text x="273" y="935.5" font-size="13.5" text-anchor="middle" fill="#111111">観測結果だけを事実として使用</text>
+<text x="273" y="954.5" font-size="13.5" text-anchor="middle" fill="#111111">失敗時は観測ログを表示</text>
+<rect x="462" y="891" width="322" height="76" rx="7" fill="#F5F5F5" stroke="#555555" stroke-width="1.2"/>
+<text x="623" y="925" font-size="16" font-weight="bold" text-anchor="middle" fill="#111111">実行結果と事後検証</text>
+<text x="623" y="945" font-size="13.5" text-anchor="middle" fill="#111111">verification_passed などを表示</text>
+<rect x="14" y="891" width="84" height="76" rx="4" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="56" y="934" font-size="14" font-weight="bold" text-anchor="middle" fill="#111111">出力</text>
+</g>
+<g id="youkakunin">
+
+</g>
+</svg>

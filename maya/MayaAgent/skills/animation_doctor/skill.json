@@ -1,0 +1,30 @@
+{
+  "name": "animation_doctor",
+  "display_name": "Animation Doctor",
+  "version": "0.2.0",
+  "description": "選択対象のAnimation Curve、キー、Tangent、Constraint、Layerを段階調査するSkill。",
+  "domains": ["animation", "rigging"],
+  "keywords": ["animation", "curve", "key", "tangent", "jitter", "アニメ", "カーブ", "キー", "震え", "揺れ", "動き"],
+  "stages": [
+    {
+      "id": "selection",
+      "label": "対象を特定",
+      "query": "get current Maya selection selected objects",
+      "tags": ["selection", "animation"]
+    },
+    {
+      "id": "curves",
+      "label": "Animation Curveを調査",
+      "query": "read animation curve keys tangents jitter constraints layers diagnosis",
+      "tags": ["animation", "curve", "jitter"]
+    },
+    {
+      "id": "connections",
+      "label": "Driver接続を調査",
+      "query": "read animation driver node connections constraints driven keys",
+      "tags": ["animation", "node-graph", "rigging"],
+      "requires_target": true,
+      "optional": true
+    }
+  ]
+}
