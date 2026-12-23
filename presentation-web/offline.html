@@ -1,0 +1,423 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI assistance in CG production · Sota Suzuki</title><style>
+:root{color-scheme:light;--ink:#13223a;--sub:#455877;--blue:#224ecd;--teal:#087e77;--red:#ad302e;--line:#d8e3f1;--paper:#f6f9ff;--ease:cubic-bezier(.2,.78,.22,1)}*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;font-family:system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:.42rem .72rem}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.4;cursor:default}header,footer{padding:.75rem clamp(1rem,4vw,4rem);display:flex;align-items:center;justify-content:space-between;gap:.65rem;background:#f9fbff;color:var(--sub);position:relative}header span:first-child{color:var(--blue);font-weight:800;letter-spacing:.12em}header span,footer{font-size:.82rem}footer nav{display:flex;gap:.35rem}#count{font-variant-numeric:tabular-nums}#progress{position:absolute;inset:0 auto auto 0;height:3px;background:var(--blue);width:0;transition:width .25s}main{display:grid;align-content:center;padding:clamp(1.25rem,4.5vw,5rem);width:100%;max-width:1800px;margin:auto;min-width:0}article{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:clamp(1.2rem,4vw,5rem);align-items:center}article.forward{animation:enter .44s var(--ease) both;--from:22px}article.back{animation:enter .44s var(--ease) both;--from:-22px}@keyframes enter{from{opacity:0;transform:translateX(var(--from))}to{opacity:1;transform:translateX(0)}}.eyebrow{text-transform:uppercase;font-size:clamp(.8rem,1.15vw,1.1rem);letter-spacing:.14em;color:var(--blue);font-weight:800}h1{font-size:clamp(2rem,4.15vw,5rem);line-height:1.03;letter-spacing:-.045em;margin:.45em 0 .3em;text-wrap:balance}.sub{color:var(--sub);font-weight:600;font-size:clamp(1rem,1.4vw,1.4rem)}.beat{margin-top:clamp(1rem,3.5vh,2.8rem);padding-top:1rem;border-top:1px solid var(--line);min-height:7rem}.beat strong{color:var(--blue);font-size:clamp(1.05rem,1.65vw,1.6rem)}.beat p{font-size:clamp(1rem,1.42vw,1.45rem);line-height:1.45;margin:.4em 0}.beat>div{animation:explain .33s var(--ease) both}@keyframes explain{from{opacity:.15;transform:translateY(10px)}to{opacity:1;transform:none}}.visual{position:relative;min-width:0;aspect-ratio:1.35;display:grid;align-content:center;background:#fff;border:1px solid var(--line);border-radius:clamp(1rem,2vw,2rem);padding:clamp(1rem,2.6vw,2.5rem);overflow:hidden;box-shadow:0 24px 55px #193c7120}.visual:has(svg){padding:0}.visual svg{width:100%;height:auto;display:block}.stack{display:grid;gap:clamp(.4rem,1vw,.85rem)}.row{min-width:0;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.5rem,1.1vw,1.1rem);display:flex;align-items:center;gap:.75em;background:#f7faff;font-size:clamp(.9rem,1.35vw,1.35rem);transition:opacity .34s,transform .4s var(--ease),background .35s;opacity:.13;transform:translateY(12px)}.row.seen{opacity:.7;transform:none}.row.current{opacity:1;transform:none;background:#ebf1ff;border-color:#a9bcf4}.row .chip{font-weight:800;color:var(--blue);min-width:4ch}.row.good .chip{color:var(--teal)}.row.bad .chip{color:var(--red)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}.tile{min-width:0;padding:.8rem;border-radius:1rem;background:#edf3ff;display:grid;gap:.55rem;align-content:center;font-size:clamp(.86rem,1.5vw,1.5rem)}.tile:nth-child(2){background:#e6f5f3}.tile svg{max-height:120px}.metric{font-weight:800;letter-spacing:-.045em;font-size:clamp(1.6rem,3vw,3.4rem)}.hist{height:1.15rem;width:100%;background:#e9edf5;border-radius:2rem;overflow:hidden;display:flex;margin:1rem 0}.hist span,.meter span{display:block;height:100%;background:var(--blue);animation:fill .52s var(--ease) both;transform-origin:left}.hist span+span{background:#9cb4ff}.meter{height:.65rem;background:#e9edf5;border-radius:2rem;overflow:hidden;margin:.35rem 0}.meter span{background:var(--teal)}@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}.camera,.reveal,.detail{transition:transform .65s var(--ease),opacity .45s var(--ease);transform-origin:center;transform-box:fill-box}.camera{transform:translate(105px,38px) scale(1.43)}.opening[data-beat="1"] .camera,.opening[data-beat="2"] .camera{transform:none}.reveal{opacity:0;transform:translateY(16px)}.opening[data-beat="1"] .person,.opening[data-beat="2"] .person,.opening[data-beat="2"] .question2{opacity:1;transform:none}.mesh[data-beat="2"] .detail{opacity:.12}.mesh[data-beat="0"] .focus,.mesh[data-beat="2"] .focus{opacity:.2}.mesh .focus{transition:opacity .45s}.quiet{font-size:clamp(.85rem,1.13vw,1.12rem);color:var(--sub);margin:.4em 0;line-height:1.4}.red{color:var(--red)}.green{color:var(--teal)}dialog{border:1px solid var(--line);border-radius:1rem;background:#fff;color:var(--ink);width:min(62rem,94vw);max-height:86vh;padding:1.2rem}dialog::backdrop{background:#111c36bf}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line);margin-bottom:1rem}.dialoghead h2{margin:.1rem 0 .7rem}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.55rem}#grid button{text-align:left;min-height:3.1rem}#grid button[aria-current=true]{border-color:var(--blue);background:#edf3ff}#noteBody{line-height:1.65}#noteBody li{margin:.45rem 0}
+@media(max-width:760px){article{grid-template-columns:1fr}main{align-content:start}.visual{max-height:45vh;min-height:13rem;aspect-ratio:auto}.visual>svg{max-height:42vh}header span:nth-child(2){display:none}.beat{min-height:0;margin-top:1rem}.beat p{margin-bottom:.2rem}footer{flex-wrap:wrap}footer #count{min-width:6rem}}@media(max-height:610px) and (min-width:761px){main{padding:1rem 3vw}h1{font-size:clamp(1.75rem,4.2vw,3.4rem)}.visual{max-height:70vh}.beat{margin-top:1rem;min-height:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+main{overflow-x:clip;overflow-x:hidden;overflow-x:clip}
+</style><body>
+<header><span>GRADUATION RESEARCH</span><span>SOTA SUZUKI / CG PRODUCTION</span><button id="overview" title="Overview (O)">Overview</button></header>
+<main id="stage" aria-label="Current slide"></main>
+<footer><div id="progress" aria-hidden="true"></div><span id="count" aria-live="polite"></span><nav aria-label="Presentation controls"><button data-act="prev" title="Previous slide">‹ Slide</button><button data-act="up" title="Previous reveal">↑</button><button data-act="down" title="Next reveal">↓</button><button data-act="next" title="Next slide">Slide ›</button></nav><div><button id="notesButton" title="Speaker cues (N)">Cues</button> <button id="full" title="Fullscreen (F)">Full screen</button></div></footer>
+<dialog id="index"><div class="dialoghead"><h2>Slide overview</h2><button data-close="index">Close</button></div><div id="grid"></div></dialog><dialog id="notes"><div class="dialoghead"><h2>Speaker cues</h2><button data-close="notes">Close</button></div><div id="noteBody"></div></dialog>
+<script>window.SLIDES = [
+  [
+    "Opening",
+    "Where can AI help?",
+    "Requirement-adaptive AI assistance in CG production",
+    "opening",
+    [
+      [
+        "Start with the tool",
+        "A language model can interpret a request.",
+        "Language model"
+      ],
+      [
+        "Pull back to the artist",
+        "Where does it fit in a real production workflow?",
+        "Where can AI help?"
+      ],
+      [
+        "Reframe the question",
+        "The two case studies changed what I wanted AI to be responsible for.",
+        "What should we let AI do?"
+      ]
+    ]
+  ],
+  [
+    "Motivation",
+    "Why are players concerned about AI?",
+    "Survey of 1,799 players · Quantic Foundry",
+    "survey",
+    [
+      [
+        "Read the survey",
+        "85.4% of respondents had a negative attitude. The 62.7% who were very negative are part of that group."
+      ],
+      [
+        "Change the question",
+        "Could AI support the people making content instead of making it for them?",
+        "Motivation, not evidence of acceptance."
+      ]
+    ]
+  ],
+  [
+    "Scope",
+    "Support production, not creative decisions",
+    "Two different ways to use AI",
+    "contrast",
+    [
+      [
+        "Draw the distinction",
+        "Making character artwork is different from checking a mesh against a production requirement.",
+        "Create artwork",
+        "Check a mesh"
+      ],
+      [
+        "Keep the risk in view",
+        "A check can miss an error. An optimization can damage an important shape.",
+        "Missed error",
+        "Lost detail"
+      ],
+      [
+        "Research questions",
+        "Can support be acceptable, verifiable, and artist-controlled?",
+        "Scope · Responsibility",
+        "System integration"
+      ]
+    ]
+  ],
+  [
+    "Research design",
+    "Separate responsibility before testing it",
+    "From everyday requests to technical conditions",
+    "list",
+    [
+      [
+        "Working hypothesis",
+        "The LLM interprets; the engine executes; the artist approves. The case studies test where this split helps.",
+        "Language / execution / control"
+      ],
+      [
+        "01 · Scope",
+        "What kind of support might players accept?",
+        "Player acceptance"
+      ],
+      [
+        "02 · Responsibility",
+        "What should the LLM handle, and what should the engine handle?",
+        "LLM vs. engine"
+      ],
+      [
+        "03 · Control",
+        "Can artists control a system that combines those roles?",
+        "Artist control"
+      ],
+      [
+        "Two technical cases",
+        "Validation and mesh optimization test different parts of the problem.",
+        "AssetChecker / LOD"
+      ]
+    ]
+  ],
+  [
+    "Case A",
+    "From a request to an asset check",
+    "AssetChecker · Autodesk Maya",
+    "flow",
+    [
+      [
+        "Artist request",
+        "A character mesh must stay below a triangle limit.",
+        "Request",
+        "Character mesh under the limit"
+      ],
+      [
+        "Generate a rule",
+        "The LLM drafts a validation rule for that requirement.",
+        "LLM",
+        "Draft a validation rule"
+      ],
+      [
+        "Run it on the scene",
+        "A separate engine executes the check. Does the rule test what was requested?",
+        "Engine",
+        "Inspect the scene"
+      ]
+    ]
+  ],
+  [
+    "Finding A",
+    "A check can pass without checking the right thing",
+    "False success · AssetChecker",
+    "false",
+    [
+      [
+        "What the tool reported",
+        "The generated check ran without an error and reported a pass."
+      ],
+      [
+        "What it missed",
+        "V-02 skipped real meshes: two expected naming mismatches, zero reported issues. V-09 was another example."
+      ],
+      [
+        "How often we saw it",
+        "4 of 10 reviewed saved definitions, not 4 of 10 generation attempts."
+      ]
+    ]
+  ],
+  [
+    "Case B",
+    "Which details should a mesh keep?",
+    "Intent-aware level of detail (LOD)",
+    "mesh",
+    [
+      [
+        "Start with the use case",
+        "A close-up may need more detail around the face than a distant shot."
+      ],
+      [
+        "Turn intent into settings",
+        "In the proposed design, the LLM suggests priority settings; it does not simplify the mesh."
+      ],
+      [
+        "Reduce with a geometry engine",
+        "The engine uses the settings to choose what geometry to retain."
+      ]
+    ]
+  ],
+  [
+    "Finding B",
+    "Better geometry is not proof of better understanding",
+    "Two separate LOD experiments",
+    "lod",
+    [
+      [
+        "Compare at the same target",
+        "Semantic QEM slightly improved silhouette and surface error over standard QEM; Maya polyReduce was much faster and had lower overall surface error."
+      ],
+      [
+        "Change a region’s priority",
+        "A separate UV-sphere test at LOD2: 37.1% vs 82.8% of region vertices retained."
+      ],
+      [
+        "Keep the claim narrow",
+        "The important region was selected by hand. This did not test whether an LLM understood the artist."
+      ]
+    ]
+  ],
+  [
+    "Synthesis",
+    "Give each part a job we can check",
+    "From flexible generation to clear responsibility",
+    "flow",
+    [
+      [
+        "The artist",
+        "Decides what matters and what must not change.",
+        "Artist",
+        "Set the requirement"
+      ],
+      [
+        "The language model",
+        "Interprets the request and connects it to the right existing tool.",
+        "LLM",
+        "Interpret and route"
+      ],
+      [
+        "The specialized engine",
+        "Does the technical work. Compare its settings and result with the original request.",
+        "Engine",
+        "Execute; verify against the request"
+      ]
+    ]
+  ],
+  [
+    "System",
+    "MayaAgent connects artists to existing tools",
+    "A single interface inside Autodesk Maya",
+    "flow",
+    [
+      [
+        "Ask in natural language",
+        "The artist describes the task instead of choosing a tool up front.",
+        "Request",
+        "Describe the task"
+      ],
+      [
+        "Select an existing function",
+        "The LLM interprets the request and chooses from tools already available.",
+        "MayaAgent",
+        "Select a known function"
+      ],
+      [
+        "Use the tool",
+        "For example, an asset check or a mesh optimization. No new operation needs to be generated each time.",
+        "Maya tools",
+        "Validation / mesh optimization"
+      ]
+    ]
+  ],
+  [
+    "Safety",
+    "Make decisions visible before acting",
+    "Controlled assistance · MayaAgent",
+    "flow",
+    [
+      [
+        "Separate reads from edits",
+        "Inspecting a scene is not the same as changing it.",
+        "Inspect",
+        "Read-only investigation"
+      ],
+      [
+        "Review when required",
+        "Show the artist the proposed change before applying it.",
+        "Approve",
+        "Review the plan"
+      ],
+      [
+        "Check the outcome",
+        "Verify the result. Supported operations provide Undo.",
+        "Verify",
+        "Check and undo where supported"
+      ],
+      [
+        "Stop if information is missing",
+        "Do not continue by guessing a required condition.",
+        "Stop",
+        "Ask for the missing condition"
+      ]
+    ]
+  ],
+  [
+    "Evaluation",
+    "Test behavior, not productivity",
+    "Three MayaAgent evaluation scenarios",
+    "list",
+    [
+      [
+        "Scenario 1",
+        "Read-only investigation.",
+        "Read-only"
+      ],
+      [
+        "Scenario 2",
+        "One operation that required approval.",
+        "Single operation"
+      ],
+      [
+        "Scenario 3",
+        "A multi-tool task also tests whether the system stops when it cannot proceed. No time or productivity comparison.",
+        "Multiple tools"
+      ]
+    ]
+  ],
+  [
+    "Results",
+    "Stopping safely is not completing the task",
+    "What MayaAgent demonstrated, and what it didn’t",
+    "results",
+    [
+      [
+        "Demonstrated",
+        "Read-only investigation and one approved operation worked in a limited scope. An Undo was recorded."
+      ],
+      [
+        "Stopped",
+        "The multi-tool run stopped because required LOD conditions were missing, even after approval."
+      ],
+      [
+        "Separate evidence",
+        "179 automated tests evaluated implementation, not 179 production tasks in Maya."
+      ]
+    ]
+  ],
+  [
+    "Reflection",
+    "From “Where?” to “What responsibility?”",
+    "What changed through the research",
+    "contrast",
+    [
+      [
+        "At the start",
+        "I prioritized flexibility: turning more requests into settings.",
+        "Where can AI help?",
+        "Flexible requests"
+      ],
+      [
+        "After the case studies",
+        "The survey motivated the scope; the tool studies changed the design. Neither established acceptance or production readiness.",
+        "What should AI do?",
+        "Verifiable control"
+      ]
+    ]
+  ],
+  [
+    "Conclusion",
+    "Connect artist intent to reliable tools",
+    "Keep the important decisions with the artist",
+    "flow",
+    [
+      [
+        "Main conclusion",
+        "AI interprets requests. Specialized tools execute. Artists retain control over important decisions.",
+        "Artist / LLM / Engine",
+        "Keep the boundary visible"
+      ],
+      [
+        "Next steps",
+        "Study player acceptance, measure artist benefit, and test complete multi-tool workflows.",
+        "Future work",
+        "Acceptance / productivity / workflows"
+      ],
+      [
+        "Thank you",
+        "Questions?",
+        "Discussion",
+        "Thank you for listening"
+      ]
+    ]
+  ]
+];
+
+"use strict";
+const $=q=>document.querySelector(q), stage=$('#stage'), slides=window.SLIDES;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg=(inner,alt)=>'<svg viewBox="0 0 720 530" role="img" aria-label="'+esc(alt)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';
+const row=(a,b,i,k,color='')=>'<div class="row '+color+(i<=k?' seen':'')+(i===k?' current':'')+'"><span class="chip">'+esc(a)+'</span><span>'+esc(b)+'</span></div>';
+const metric=(n,txt)=>'<div class="metric">'+esc(n)+'</div><div class="quiet">'+esc(txt)+'</div>';
+const meter=n=>'<div class="meter"><span style="width:'+n+'%"></span></div>';
+const gridBg='<defs><pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.4" fill="#cfdbf3"/></pattern></defs><rect width="720" height="530" fill="#f4f7ff"/><rect width="720" height="530" fill="url(#dots)"/>';
+const lab=(x,y,s,size=25,color='#13223a')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="750" fill="'+color+'">'+esc(s)+'</text>';
+function opening(){return svg(gridBg+
+'<g class="camera"><rect x="96" y="134" width="274" height="227" rx="28" fill="#192e65"/><path d="M147 243h55l32-49 36 88 45-54" fill="none" stroke="#89abff" stroke-width="6" stroke-linejoin="round"/><circle cx="147" cy="243" r="8" fill="#99ecdd"/><circle cx="315" cy="228" r="8" fill="#99ecdd"/>'+lab(148,318,'LLM',32,'white')+'</g>'+
+'<g class="person reveal"><path d="M387 260h67" stroke="#a0b3d6" stroke-width="4" stroke-dasharray="7 8"/><circle cx="537" cy="216" r="47" fill="#c0d9ff"/><path d="M460 356q0-86 77-86t77 86z" fill="#355dac"/><path d="M551 218q8 9 18 0" stroke="#19366e" stroke-width="3" fill="none"/><rect x="554" y="87" width="90" height="73" rx="22" fill="#e1ebff" stroke="#b6cdf7"/>'+lab(585,140,'?',44,'#224ecd')+lab(490,401,'Artist')+'</g>'+
+'<g class="question2 reveal">'+lab(96,476,'What should we let AI do?',32,'#224ecd')+'</g>', 'Language model, then a pullback reveals an artist asking where it belongs.');}
+function mesh(){let wire='';const pts=[[371,81],[426,116],[444,186],[406,240],[335,236],[295,181],[314,109],[369,145],[407,172],[341,184],[366,224],[329,264],[417,263],[260,316],[484,316],[291,396],[442,396],[347,434],[392,434],[369,317],[368,364]];
+for(const [a,b] of [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[0,7],[1,7],[1,8],[2,8],[3,8],[3,10],[4,10],[4,9],[5,9],[6,7],[6,9],[7,8],[7,9],[8,9],[8,10],[9,10],[4,11],[3,12],[11,12],[11,13],[12,14],[13,15],[14,16],[15,17],[16,18],[17,18],[11,19],[12,19],[13,19],[14,19],[15,20],[16,20],[17,20],[18,20],[19,20]])wire+='<path d="M'+pts[a]+'L'+pts[b]+'"/>';
+return svg(gridBg+'<path d="M369 81 426 116 444 186 406 244 417 263 484 316 442 396 392 434 347 434 291 396 260 316 329 264 335 236 295 181 314 109Z" fill="#dce8ff" stroke="#224ecd" stroke-width="4"/><path class="focus" d="M369 92 423 123 435 182 405 228 341 225 310 177 326 113Z" fill="#68cfbf"/><g class="detail" stroke="#5478b7" stroke-width="2.2" fill="none">'+wire+'</g><path d="M427 151h75l30-38" fill="none" stroke="#087e77" stroke-width="3"/>'+lab(493,99,'Face priority',22,'#087e77')+lab(25,496,'Schematic mesh · not an experimental image',20,'#455877'),'Stylized wireframe of a character; face priority and mesh simplification.');}
+function tileIcon(check){return '<svg viewBox="0 0 150 108" aria-hidden="true"><path d="M20 79 43 20 114 26 132 83 64 95Z M43 20l21 75 50-69M20 79l94-53 18 57-89-63" fill="none" stroke="#5076bd" stroke-width="2"/>'+ (check?'<circle cx="108" cy="79" r="22" fill="#087e77"/><path d="m98 80 7 6 12-13" stroke="white" stroke-width="4" fill="none"/>':'<circle cx="58" cy="57" r="17" fill="#c5d6f8"/>')+'</svg>';}
+function graphic(s,k){const kind=s[3], b=s[4][k], cues=s[4];
+if(kind==='opening')return opening();
+if(kind==='mesh')return mesh();
+if(kind==='survey')return '<div class="pad">'+metric('85.4%','Negative attitude · N = 1,799')+'<div class="hist" aria-label="62.7% very negative, included within 85.4% negative"><span style="width:62.7%"></span><span style="width:22.7%"></span></div><div class="quiet">62.7% very negative · included in the 85.4%</div>'+(k===1?'<p class="quiet"><b>Different use, different response:</b> 26% positive about dynamic difficulty adjustment. Validation and optimization were not surveyed directly.</p>':'<p class="quiet">Quantic Foundry · 2025</p>')+'</div>';
+if(kind==='contrast')return '<div class="pair"><div class="tile">'+tileIcon(false)+esc(b[2])+'</div><div class="tile">'+tileIcon(true)+esc(b[3])+'</div></div>';
+if(kind==='false')return '<div class="stack">'+row('PASS','0 issues reported',0,0,'good')+(k>=1?row('MISSED','2 expected mismatches · V-02',1,1,'bad'):'')+(k>=2?row('4 / 10','Saved validator definitions reviewed',2,2,'bad'):'')+'</div>';
+if(kind==='lod')return k===0?'<div class="stack">'+row('20.65 s','Semantic QEM · overall error 0.104',0,0)+row('21.85 s','Standard QEM · overall error 0.110',0,0)+row('0.20 s','Maya polyReduce · overall error 0.065',0,0,'good')+'<p class="quiet">Humanoid · 25% triangle-count target</p></div>':'<div class="pad"><p class="quiet">Separate sphere test · LOD2 · region selected by hand</p>'+metric('37.1%','Standard QEM · retained vertices in region')+meter(37.1)+metric('82.8%','Semantic QEM · retained vertices in region')+meter(82.8)+(k===2?'<p class="quiet"><b>Not evidence of LLM intent recognition.</b></p>':'')+'</div>';
+if(kind==='results'){const values=[['WORKED','Read-only · approved operation · Undo','good'],['STOPPED','Missing LOD conditions · no end-to-end completion','bad'],['179','Automated tests · not Maya production runs','']];return '<div class="stack">'+values.map((v,i)=>row(v[0],v[1],i,k,v[2])).join('')+'</div>';}
+return '<div class="stack">'+cues.map((v,i)=>row(kind==='flow'?v[2]:String(i+1).padStart(2,'0'),kind==='flow'?v[3]:v[2],i,k,i===3&&s[0]==='Safety'?'bad':i===2&&kind==='flow'?'good':'')).join('')+'</div>';
+}
+const parse=()=>{const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/);return m?[Math.min(slides.length-1,Math.max(0,+m[1]-1)),+(m[2]??1)-1]:[0,0];};
+let [p,k]=parse(), previous=-1;
+const pad=n=>String(n).padStart(2,'0');
+function draw(){
+ const s=slides[p];k=Math.max(0,Math.min(s[4].length-1,k));const b=s[4][k];
+ if(previous!==p){stage.innerHTML='<article class="'+(p>=previous?'forward':'back')+'"><div><div class="eyebrow"></div><h1></h1><div class="sub"></div><div class="beat"></div></div><div class="visual '+s[3]+'"></div></article>';$('.eyebrow').textContent=s[0];$('h1').textContent=s[1];$('.sub').textContent=s[2];previous=p;}
+ const v=$('.visual');v.dataset.beat=k;if(!['opening','mesh'].includes(s[3])||!v.firstChild)v.innerHTML=graphic(s,k);
+ $('.beat').innerHTML='<div><strong>'+esc(b[0])+'</strong><p>'+esc(b[1])+'</p></div>';
+ $('#count').textContent=pad(p+1)+' / '+slides.length+' · '+(k+1)+' / '+s[4].length;
+ $('#progress').style.width=100*(p+(k+1)/s[4].length)/slides.length+'%';
+ for(const [id,disabled] of [['prev',p===0],['next',p===slides.length-1],['up',k===0],['down',k===s[4].length-1]]) $('[data-act="'+id+'"]').disabled=disabled;
+ history.replaceState(null,'','#'+(p+1)+'.'+(k+1));
+ document.title=(p+1)+' · '+s[1]+' | CG Production';
+}
+function slide(n,last=false){if(n<0||n>=slides.length)return;p=n;k=last?slides[p][4].length-1:0;draw();}
+function step(d){const n=k+d;if(n<0||n>=slides[p][4].length)return;k=n;draw();}
+function walk(d){if(k+d>=0&&k+d<slides[p][4].length)step(d);else slide(p+d,d<0);}
+function full(){if(document.fullscreenElement){document.exitFullscreen?.();return;}if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}else if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();}}
+function overview(){const dlg=$('#index');if(dlg.open){dlg.close();return;}$('#grid').innerHTML=slides.map((s,i)=>'<button data-to="'+i+'" aria-current="'+(i===p)+'">'+pad(i+1)+' · '+esc(s[1])+'</button>').join('');dlg.showModal();$('#grid button[aria-current=true]').focus();}
+function notes(){const dlg=$('#notes');if(dlg.open){dlg.close();return;}const lines=window.PRIVATE_NOTES?.[p];$('#noteBody').innerHTML='<h3>Slide '+pad(p+1)+' · '+esc(slides[p][1])+'</h3><ol>'+slides[p][4].map(b=>'<li>'+esc(b[1])+'</li>').join('')+'</ol>'+(lines?'<h3>Full rehearsal script</h3>'+lines.map(t=>'<p>'+esc(t)+'</p>').join(''):'');dlg.showModal();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {act,to,close}=b.dataset;if(close)$('#'+close).close();else if(to!=null){$('#index').close();slide(+to);}else if(act==='prev')slide(p-1);else if(act==='next')slide(p+1);else if(act==='up')step(-1);else if(act==='down')step(1);else if(b.id==='full')full();else if(b.id==='overview')overview();else if(b.id==='notesButton')notes();});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const dialog=$('dialog[open]');if(dialog){if(['o','n'].includes(e.key.toLowerCase()))dialog.close();return;}if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;const actions={ArrowRight:()=>slide(p+1),ArrowLeft:()=>slide(p-1),ArrowDown:()=>step(1),ArrowUp:()=>step(-1),' ':()=>walk(e.shiftKey?-1:1),PageDown:()=>walk(1),PageUp:()=>walk(-1),Home:()=>slide(0),End:()=>slide(slides.length-1),f:full,o:overview,n:notes};const key=e.key.length===1?e.key.toLowerCase():e.key;if(key===' '&&e.target.closest('button'))return;if(actions[key]){e.preventDefault();actions[key]();}});
+window.addEventListener('hashchange',()=>{[p,k]=parse();draw();});
+draw();
+</script></body></html>

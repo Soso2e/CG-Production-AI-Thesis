@@ -1,0 +1,864 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI assistance in CG production · Sota Suzuki</title><style>
+:root{color-scheme:light;--ink:#13223a;--sub:#455877;--blue:#224ecd;--teal:#087e77;--red:#ad302e;--line:#d8e3f1;--paper:#f6f9ff;--ease:cubic-bezier(.2,.78,.22,1)}*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;font-family:system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:.65rem;padding:.42rem .72rem}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.4;cursor:default}header,footer{padding:.75rem clamp(1rem,4vw,4rem);display:flex;align-items:center;justify-content:space-between;gap:.65rem;background:#f9fbff;color:var(--sub);position:relative}header span:first-child{color:var(--blue);font-weight:800;letter-spacing:.12em}header span,footer{font-size:.82rem}footer nav{display:flex;gap:.35rem}#count{font-variant-numeric:tabular-nums}#progress{position:absolute;inset:0 auto auto 0;height:3px;background:var(--blue);width:0;transition:width .25s}main{display:grid;align-content:center;padding:clamp(1.25rem,4.5vw,5rem);width:100%;max-width:1800px;margin:auto;min-width:0}article{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:clamp(1.2rem,4vw,5rem);align-items:center}article.forward{animation:enter .44s var(--ease) both;--from:22px}article.back{animation:enter .44s var(--ease) both;--from:-22px}@keyframes enter{from{opacity:0;transform:translateX(var(--from))}to{opacity:1;transform:translateX(0)}}.eyebrow{text-transform:uppercase;font-size:clamp(.8rem,1.15vw,1.1rem);letter-spacing:.14em;color:var(--blue);font-weight:800}h1{font-size:clamp(2rem,4.15vw,5rem);line-height:1.03;letter-spacing:-.045em;margin:.45em 0 .3em;text-wrap:balance}.sub{color:var(--sub);font-weight:600;font-size:clamp(1rem,1.4vw,1.4rem)}.beat{margin-top:clamp(1rem,3.5vh,2.8rem);padding-top:1rem;border-top:1px solid var(--line);min-height:7rem}.beat strong{color:var(--blue);font-size:clamp(1.05rem,1.65vw,1.6rem)}.beat p{font-size:clamp(1rem,1.42vw,1.45rem);line-height:1.45;margin:.4em 0}.beat>div{animation:explain .33s var(--ease) both}@keyframes explain{from{opacity:.15;transform:translateY(10px)}to{opacity:1;transform:none}}.visual{position:relative;min-width:0;aspect-ratio:1.35;display:grid;align-content:center;background:#fff;border:1px solid var(--line);border-radius:clamp(1rem,2vw,2rem);padding:clamp(1rem,2.6vw,2.5rem);overflow:hidden;box-shadow:0 24px 55px #193c7120}.visual:has(svg){padding:0}.visual svg{width:100%;height:auto;display:block}.stack{display:grid;gap:clamp(.4rem,1vw,.85rem)}.row{min-width:0;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.5rem,1.1vw,1.1rem);display:flex;align-items:center;gap:.75em;background:#f7faff;font-size:clamp(.9rem,1.35vw,1.35rem);transition:opacity .34s,transform .4s var(--ease),background .35s;opacity:.13;transform:translateY(12px)}.row.seen{opacity:.7;transform:none}.row.current{opacity:1;transform:none;background:#ebf1ff;border-color:#a9bcf4}.row .chip{font-weight:800;color:var(--blue);min-width:4ch}.row.good .chip{color:var(--teal)}.row.bad .chip{color:var(--red)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}.tile{min-width:0;padding:.8rem;border-radius:1rem;background:#edf3ff;display:grid;gap:.55rem;align-content:center;font-size:clamp(.86rem,1.5vw,1.5rem)}.tile:nth-child(2){background:#e6f5f3}.tile svg{max-height:120px}.metric{font-weight:800;letter-spacing:-.045em;font-size:clamp(1.6rem,3vw,3.4rem)}.hist{height:1.15rem;width:100%;background:#e9edf5;border-radius:2rem;overflow:hidden;display:flex;margin:1rem 0}.hist span,.meter span{display:block;height:100%;background:var(--blue);animation:fill .52s var(--ease) both;transform-origin:left}.hist span+span{background:#9cb4ff}.meter{height:.65rem;background:#e9edf5;border-radius:2rem;overflow:hidden;margin:.35rem 0}.meter span{background:var(--teal)}@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}.camera,.reveal,.detail{transition:transform .65s var(--ease),opacity .45s var(--ease);transform-origin:center;transform-box:fill-box}.camera{transform:translate(105px,38px) scale(1.43)}.opening[data-beat="1"] .camera,.opening[data-beat="2"] .camera{transform:none}.reveal{opacity:0;transform:translateY(16px)}.opening[data-beat="1"] .person,.opening[data-beat="2"] .person,.opening[data-beat="2"] .question2{opacity:1;transform:none}.mesh[data-beat="2"] .detail{opacity:.12}.mesh[data-beat="0"] .focus,.mesh[data-beat="2"] .focus{opacity:.2}.mesh .focus{transition:opacity .45s}.quiet{font-size:clamp(.85rem,1.13vw,1.12rem);color:var(--sub);margin:.4em 0;line-height:1.4}.red{color:var(--red)}.green{color:var(--teal)}dialog{border:1px solid var(--line);border-radius:1rem;background:#fff;color:var(--ink);width:min(62rem,94vw);max-height:86vh;padding:1.2rem}dialog::backdrop{background:#111c36bf}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line);margin-bottom:1rem}.dialoghead h2{margin:.1rem 0 .7rem}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.55rem}#grid button{text-align:left;min-height:3.1rem}#grid button[aria-current=true]{border-color:var(--blue);background:#edf3ff}#noteBody{line-height:1.65}#noteBody li{margin:.45rem 0}
+@media(max-width:760px){article{grid-template-columns:1fr}main{align-content:start}.visual{max-height:45vh;min-height:13rem;aspect-ratio:auto}.visual>svg{max-height:42vh}header span:nth-child(2){display:none}.beat{min-height:0;margin-top:1rem}.beat p{margin-bottom:.2rem}footer{flex-wrap:wrap}footer #count{min-width:6rem}}@media(max-height:610px) and (min-width:761px){main{padding:1rem 3vw}h1{font-size:clamp(1.75rem,4.2vw,3.4rem)}.visual{max-height:70vh}.beat{margin-top:1rem;min-height:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+main{overflow-x:clip;overflow-x:hidden;overflow-x:clip}
+
+/* Cinematic mode: the audience sees the one visual that the speaker is explaining. */
+.cinema{--dark:#0a151e;--fg:#edf5fa;--dim:#adc3d7;--cool:#95c5f0;--mint:#cce8ac;--hot:#ff8c7e;display:block;background:var(--dark);color:var(--fg);overflow-x:hidden;overflow-x:clip}
+.cinema header,.cinema footer{position:fixed;z-index:3;inset-inline:0;background:transparent;color:var(--dim);padding:.85rem clamp(.9rem,3vw,3rem)}
+.cinema header{top:0;justify-content:flex-end;pointer-events:none}
+.cinema header span{display:none}
+.cinema footer{bottom:0;display:flex;align-items:flex-end}
+.cinema footer #progress{top:auto;bottom:0;height:2px;background:#9acbef}
+.cinema footer #count{font-size:.75rem;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cinema header button,.cinema footer button{pointer-events:auto;background:#152938;color:var(--fg);border-color:#3c5469;font-size:.83rem}
+.cinema footer nav,.cinema footer>div:last-child,.cinema header button{opacity:0;transition:opacity .22s}.cinema footer:hover nav,.cinema footer:hover>div:last-child,.cinema header:hover button,.cinema footer:focus-within nav,.cinema footer:focus-within>div:last-child,.cinema header:focus-within button,.cinema.showControls footer nav,.cinema.showControls footer>div:last-child,.cinema.showControls header button{opacity:1}
+.cinema main{position:relative;display:block;margin:0;min-height:100svh;max-width:none;padding:0;background:radial-gradient(ellipse at 50% 48%,#182d3c 0%,#0e1d28 54%,#0a151e 84%)}
+.cinema article{width:min(100%,100rem);margin-inline:auto;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0;text-align:center;padding:clamp(2.2rem,6vh,4.8rem) clamp(1rem,4.5vw,5rem) 3.2rem}
+.cinema article.forward,.cinema article.back{animation:sceneIn .56s cubic-bezier(.2,.75,.2,1) both}
+@keyframes sceneIn{from{opacity:0;transform:translateX(var(--from)) scale(.988)} to{opacity:1;transform:none}}
+.cinema .sceneTop{position:relative;z-index:1}
+.cinema .eyebrow{font-size:clamp(.67rem,1.02vw,.94rem);color:var(--cool);letter-spacing:.22em;font-weight:700}
+.cinema h1{font-size:clamp(2.15rem,5vw,5.5rem);letter-spacing:-.054em;line-height:1;max-width:28ch;margin:.28em auto 0;text-wrap:balance}
+.cinema .visual{position:relative;min-height:0;min-width:0;display:grid;grid-template-rows:1fr auto;align-content:stretch;align-items:center;justify-items:center;padding:0;background:none;border:none;border-radius:0;box-shadow:none;aspect-ratio:auto;overflow:visible;max-height:none;max-width:none}
+.cinema .visual svg{max-height:none}
+.cinema .visual>div:first-child{width:min(100%,62rem);min-width:0}
+.sceneFoot{font-size:clamp(.86rem,1.55vw,1.38rem);color:var(--dim);line-height:1.35;max-width:66ch;min-height:1.5em;align-self:end;text-wrap:balance;padding-inline:.4rem}
+.cinema .visual>div:first-child:not(.openingCanvas){animation:visualIn .63s var(--ease) both}
+@keyframes visualIn{from{opacity:.1;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+.cinema .openingCanvas,.cinema .meshScene{display:grid;place-items:center;height:clamp(21rem,58vh,42rem)}
+.cinema .openingCanvas svg,.cinema .meshScene svg{height:100%;max-height:100%;width:100%;overflow:visible}
+.cinema .opening .camera{transform:translate(125px,4px) scale(1.48);transition:transform .95s var(--ease);filter:drop-shadow(0 0 25px #79b9f42c)}
+.cinema .opening[data-beat="1"] .camera,.cinema .opening[data-beat="2"] .camera{transform:none}
+.orbit-lines{transform-origin:center;transition:transform .9s,opacity .8s;opacity:.45}.opening[data-beat="1"] .orbit-lines,.opening[data-beat="2"] .orbit-lines{transform:scale(1.16);opacity:1}
+.heroFigure{color:var(--fg);font-size:clamp(5.5rem,15vw,13rem);font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.095em;line-height:1.02}.heroFigure span{color:var(--cool);font-size:.53em;letter-spacing:-.055em}
+.subfigure{color:var(--dim);font-size:clamp(1rem,2.1vw,1.8rem)}
+.compoundBar{display:flex;overflow:hidden;border-radius:3rem;background:#314657;height:clamp(.7rem,1.7vw,1.4rem);max-width:44rem;margin:.85rem auto .55rem}.compoundBar i{display:block;transform-origin:left;animation:fill .82s var(--ease) both;background:#9fd2ee}.compoundBar i:first-child{flex-basis:62.7%;background:var(--cool)}.compoundBar i:nth-child(2){flex-basis:22.7%;background:#5581a7}.compoundBar i:nth-child(3){flex:1;background:#263b4d}
+.typeStatement{font-size:clamp(2.55rem,7.5vw,7rem);line-height:1.04;font-weight:750;letter-spacing:-.059em}.typeStatement em{font-style:normal;color:var(--mint)}
+.compareVis,.pathVis,.metricComparison,.regionComparison{display:flex;justify-content:center;align-items:center;gap:clamp(.5rem,3vw,3rem)}
+.compareVis>div,.pathNode{display:grid;justify-items:center;align-content:center;gap:1rem;flex:1 1 0;min-width:0}.compareVis b,.pathNode b{font-size:clamp(1.05rem,2.6vw,2.15rem);text-wrap:balance}.divider{width:1px;height:9rem;background:#55728a;flex:0 0 1px}
+.medallion{display:grid;place-items:center;width:clamp(3.1rem,9vw,8rem);aspect-ratio:1;border:1px solid #84aac7;border-radius:50%;color:#cfe9ff;font-size:clamp(1.35rem,4.5vw,4rem);font-weight:730;background:#172e40}.medallion.signal{border-color:#b4d79b;color:var(--mint)}.medallion.danger{border-color:#eb9e95;color:var(--hot)}.pathNode{position:relative}.pathNode.active .medallion{background:#365d7a;box-shadow:0 0 42px #7dbdff3b}.pathNode:not(:last-child)::after{content:"";position:absolute;left:calc(50% + clamp(1.7rem,4.6vw,4.05rem));width:calc(100% + clamp(.5rem,3vw,3rem) - clamp(3.4rem,9.2vw,8.1rem));top:calc(clamp(3.1rem,9vw,8rem) / 2);height:1px;background:#769bb2;pointer-events:none}.pathNode:has(.danger)::after{background:#d98478}
+.passScreen{display:grid;justify-items:center;gap:.3rem}.passMark{border:1px solid #c9e7b3;border-radius:100%;color:var(--mint);width:clamp(5rem,15vw,13rem);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(2.5rem,9vw,8rem);background:#22372c;box-shadow:0 0 55px #c3ffa01c}.passScreen strong,.falseGhost{font-size:clamp(2.3rem,6vw,5.2rem);letter-spacing:.08em;color:var(--mint)}.falseGhost{text-decoration:line-through;color:#85988f;font-weight:800;display:block;margin-bottom:.1em}
+.issue{display:flex;align-items:center;justify-content:center;gap:.7em;line-height:1.25;font-size:clamp(1.08rem,2.8vw,2rem);color:var(--hot);margin:.6em 0}.issue i{display:block;width:.55em;aspect-ratio:1;border-radius:50%;background:var(--hot);box-shadow:0 0 20px #f36c6a55;flex-shrink:0}
+.dotGrid{display:flex;justify-content:center;gap:clamp(.3rem,1.2vw,1rem);margin:.75rem auto}.dotGrid i{width:clamp(.8rem,3vw,2.5rem);aspect-ratio:1;background:#243a4d;border:1px solid #6f8a9f;border-radius:28%;animation:visualIn .46s var(--ease) both;animation-delay:calc(var(--i)*23ms)}.dotGrid i.lit{background:var(--hot);border-color:var(--hot)}
+.metricComparison>div,.regionComparison>div{min-width:0;flex:1;display:grid;align-content:center;gap:.35rem}.metricComparison span,.regionComparison span{color:var(--dim);font-size:clamp(.9rem,1.9vw,1.65rem)}.metricComparison b,.regionComparison b{font-size:clamp(2rem,6vw,6rem);line-height:.96;letter-spacing:-.07em;font-variant-numeric:tabular-nums}.metricComparison small{font-size:clamp(.9rem,1.6vw,1.35rem);color:var(--dim)}.metricComparison>div:last-child b{color:var(--mint)}.regionComparison{position:relative;flex-wrap:wrap}.cinema .meter{width:100%;background:#334d60;height:.75rem}.cinema .meter span{background:#a7dba7}.manualBadge{flex:0 0 100%;display:block;color:var(--mint)!important;margin-top:-.5rem}
+.closingLine{display:flex;justify-content:center;align-items:center;gap:4vw}.closingLine i{background:var(--cool);width:clamp(.65rem,2vw,2rem);aspect-ratio:1;border-radius:50%;box-shadow:0 0 40px #9acbfa77}.closingLine i:nth-child(2){background:var(--mint);transform:scale(1.5)}
+.cinema dialog{background:#122331;color:var(--fg);border-color:#406479}.cinema dialog button{background:#193245;color:var(--fg);border-color:#547c96}.cinema #grid button[aria-current=true]{background:#294e66}.cinema .dialoghead{border-color:#436276}
+@media(max-width:760px){.cinema article{padding-top:3.7rem;padding-bottom:6rem;min-height:100svh}.cinema .visual{min-height:19rem}.cinema .openingCanvas,.cinema .meshScene{height:min(42vh,29rem);min-height:14rem}.cinema .pathVis{gap:.5rem}.cinema .pathNode b{font-size:clamp(.78rem,3.5vw,1.2rem)}.cinema .metricComparison{gap:.45rem}.metricComparison b{font-size:clamp(1.6rem,8vw,3rem)}.cinema header button,.cinema footer nav,.cinema footer>div:last-child{opacity:1}.cinema footer{background:linear-gradient(transparent,#0a151e 36%)}}
+@media(max-height:640px) and (min-width:761px){.cinema article{padding-top:1.6rem;padding-bottom:2.6rem}.cinema h1{font-size:clamp(1.85rem,4vw,3.9rem)}.cinema .openingCanvas,.cinema .meshScene{height:60vh}.cinema .heroFigure{font-size:clamp(4rem,12vw,9rem)}}
+@media(prefers-reduced-motion:reduce){.cinema *,.cinema *::before,.cinema *::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+/* Keep every diagram and caption in separate rows even on 4:3 projection. */
+.cinema article{height:100svh;align-items:stretch}
+.cinema .visual{grid-template-rows:minmax(0,1fr) auto;column-gap:0;row-gap:.65rem;align-self:stretch}
+.cinema .openingCanvas,.cinema .meshScene{height:100%;min-height:0;max-height:min(60vh,40rem);overflow:hidden}
+.cinema .openingCanvas svg,.cinema .meshScene svg{min-height:0;height:100%;width:100%;max-width:100%;overflow:hidden}
+.cinema .visual>div:first-child{align-self:center}
+.cinema .subfigure,.sceneFoot{padding:0 .35rem}
+@media(max-width:760px){.cinema article{height:auto;min-height:100svh;grid-template-rows:auto minmax(20rem,1fr)}.cinema .openingCanvas,.cinema .meshScene{height:min(42vh,25rem);min-height:0}}
+.cinema .vectorStage{display:grid;place-items:center;height:100%;max-height:min(56vh,36rem);min-height:0;overflow:hidden}
+.cinema .vectorStage svg{width:100%;height:100%;max-height:100%;min-height:0;overflow:hidden}
+.gActive{animation:nodeFocus .65s var(--ease) both;transform-origin:center;transform-box:fill-box}
+@keyframes nodeFocus{from{opacity:.35;transform:scale(.94)}to{opacity:1;transform:none}}
+.gSeen{opacity:.75}.gWait{opacity:.44}
+.revealMismatch{animation:warnIn .8s var(--ease) both;transform-origin:center;transform-box:fill-box}
+@keyframes warnIn{0%,14%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:none}}
+@media(max-width:760px){.cinema .vectorStage{height:32vh}}
+.cinema article{padding-bottom:4.15rem}
+@media(max-width:760px){.cinema article{padding-bottom:7.15rem}}
+@media(max-height:640px) and (min-width:761px){.cinema article{padding-bottom:4.15rem}}
+.cinema .mesh .scanFine,.cinema .mesh .scanCoarse,.cinema .mesh .priorityStamp,.cinema .mesh .meshNotes,.cinema .mesh .meshFace{transition:opacity .65s var(--ease)}
+.cinema .mesh .scanCoarse,.cinema .mesh .meshNotes,.cinema .mesh .priorityStamp{opacity:0}
+.cinema .mesh[data-beat="1"] .priorityStamp,.cinema .mesh[data-beat="2"] .priorityStamp,.cinema .mesh[data-beat="2"] .meshNotes,.cinema .mesh[data-beat="2"] .scanCoarse{opacity:1}
+.cinema .mesh[data-beat="2"] .scanFine{opacity:0}
+.cinema .mesh[data-beat="0"] .meshFace{opacity:.63}
+/* Optional bright projection mode (L). Preserve signal colors and labels. */
+.cinema.lightStage{--fg:#102c46;--dim:#35546e;--cool:#254e83;--mint:#1a674f;--hot:#a93428;color:var(--fg);background:#f6fafd}
+.cinema.lightStage main{background:radial-gradient(ellipse at 50% 45%,#fff 4%,#edf5fa 72%,#e5f0f8 100%)}
+.cinema.lightStage .medallion{background:#dcecf7;color:#153954;border-color:#7a9db8}.cinema.lightStage .medallion.signal{color:#145239;border-color:#76a78a}.cinema.lightStage .medallion.danger{color:#932a21;border-color:#c4746a}.cinema.lightStage .pathNode.active .medallion{background:#c6e0f5;box-shadow:0 0 27px #4397d249}
+.cinema.lightStage .passMark{background:#dceddf;color:#145239;border-color:#75a884}.cinema.lightStage .dotGrid i{background:#d3e2ed;border-color:#849fb5}.cinema.lightStage .dotGrid i.lit{background:#a93428;border-color:#a93428}
+.cinema.lightStage .visual svg{filter:saturate(1.15);background:#10232f;border-radius:clamp(.85rem,3vw,2rem)}
+.cinema.lightStage .openingCanvas svg,.cinema.lightStage .meshScene svg,.cinema.lightStage .vectorStage svg{height:95%;width:80%;margin:auto}
+.cinema.lightStage .manualBadge{color:#165d48!important}
+@media(max-width:760px){.cinema.lightStage footer{background:linear-gradient(transparent,#e9f4fb 36%)}.cinema.lightStage .openingCanvas svg,.cinema.lightStage .meshScene svg,.cinema.lightStage .vectorStage svg{width:100%}}
+.cinema .falseTimeline{position:relative;display:grid;align-items:stretch;height:100%;min-height:0}
+.cinema .falseTimeline .falseLayer{grid-area:1/1;align-self:center;justify-self:center;opacity:0;visibility:hidden;transform:translateY(12px) scale(.965);transition:opacity .48s var(--ease),transform .62s var(--ease),visibility .48s;pointer-events:none}
+.cinema .falseTimeline .vectorStage{width:100%;height:100%}
+.cinema .false[data-beat="0"] .falseLayer[data-layer="0"],.cinema .false[data-beat="1"] .falseLayer[data-layer="1"],.cinema .false[data-beat="2"] .falseLayer[data-layer="2"]{opacity:1;visibility:visible;transform:none}
+.cinema .false:not([data-beat="0"]) .falseLayer[data-layer="0"]{transform:translateY(-18px) scale(1.04)}
+#evidenceBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.75rem}
+#evidenceBody section{border-block-start:1px solid #436276;padding-block-start:.4rem}
+#evidenceBody h3{font-size:1.15rem;color:#b6dafa;margin:.25rem 0}
+#evidenceBody p{line-height:1.55;margin:.3rem 0 .65rem}
+@media(max-width:620px){#evidenceBody{grid-template-columns:1fr}}
+.reflectionVis{display:grid;justify-items:center;gap:1rem}
+.reflectionVis p{margin:0;color:var(--fg);text-wrap:balance;letter-spacing:-.045em;font-size:clamp(1.55rem,4.6vw,4.4rem);font-weight:720;line-height:1.1}
+.reflectionVis p:last-child{color:var(--cool);font-size:clamp(1.1rem,2.2vw,2.15rem);letter-spacing:-.02em;font-weight:610}
+.reflectionRule{width:min(55%,27rem);height:1px;background:#587287;position:relative}
+.reflectionRule i{background:var(--mint);position:absolute;top:50%;left:52%;height:.6rem;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px #a8e9a970}
+.cinema #stage[data-slide="15"][data-cue="3"] .sceneTop{display:grid;align-content:end}
+.cinema #stage[data-slide="15"][data-cue="3"] article{grid-template-rows:minmax(38%,1fr) minmax(45%,1fr)}
+.cinema #stage[data-slide="15"][data-cue="3"] h1{font-size:clamp(3.3rem,9vw,8rem)}
+/* Compact displays keep the active scene and its caption above the controls. */
+@media(max-width:760px){
+ .cinema article{height:100svh;grid-template-rows:auto minmax(0,1fr)}
+ .cinema .visual{min-height:0}
+ .cinema .openingCanvas,.cinema .meshScene,.cinema .vectorStage{height:100%;max-height:43svh}
+ .cinema .visual>div:first-child{min-height:0}
+ .cinema .heroFigure{font-size:clamp(3.4rem,min(19vw,19svh),8rem)}
+ .cinema .sceneFoot{min-height:1.25em}
+}
+@media(max-width:390px) and (max-height:650px){
+ .cinema article{padding-top:2.95rem;padding-bottom:7.1rem}
+ .cinema h1{font-size:clamp(1.7rem,8.5vw,2.1rem)}
+ .cinema .sceneFoot{font-size:.8rem}
+ .cinema .typeStatement{font-size:clamp(1.75rem,9.2vw,2.5rem)}
+ .cinema #stage[data-slide="15"][data-cue="3"] h1{font-size:clamp(2.55rem,11vw,4rem)}
+}
+@media(min-width:500px) and (max-width:760px) and (max-height:640px){
+ .cinema article{padding:2.55rem 1.25rem 4.28rem}
+ .cinema h1{font-size:clamp(1.8rem,5vw,2.6rem)}
+ .cinema .sceneFoot{font-size:.85rem}
+ .cinema .falseTimeline .vectorStage,.cinema .visual .vectorStage{max-height:42svh}
+}
+@media(max-width:390px){
+ .cinema footer{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.45rem}
+ .cinema footer #count{min-width:0;font-size:.66rem}
+ .cinema footer nav{justify-content:flex-end;gap:.24rem}
+ .cinema footer button{padding-inline:.46rem}
+ .cinema footer>div:last-child{grid-column:1/-1}
+}
+@media(hover:none) and (pointer:coarse){
+ .cinema header button,.cinema footer nav,.cinema footer>div:last-child{opacity:1}
+}
+
+/* White-canvas edition. The canvas is persistent; only diagram layers move. */
+.canvas,.canvas.lightStage{--fg:#21272d;--dim:#4d5967;--cool:#3658a5;--mint:#1c6a59;--hot:#ab3932;background:#fff;color:var(--fg)}
+.canvas main,.canvas.lightStage main{background:#fff}
+.canvas article,.canvas article.forward,.canvas article.back{max-width:100rem;padding:clamp(3.1rem,7.4vh,5.1rem) clamp(1.2rem,5.7vw,6rem) 3.7rem;grid-template-rows:auto minmax(0,1fr) 1.7rem;gap:.75rem;text-align:left;animation:none}
+.canvas .sceneTop{display:flex;align-items:flex-end;min-height:0}
+.canvas h1{margin:0;max-width:31ch;font-size:clamp(2rem,4.25vw,4.65rem);line-height:1.02;letter-spacing:-.048em}
+.canvas header{padding:.75rem clamp(1.2rem,5.7vw,6rem);justify-content:flex-start;align-items:center;gap:.65rem;z-index:6}
+.canvas header span:first-child,.canvas header span:nth-child(2){display:inline;color:#4b5562;font-size:.81rem;font-weight:650;letter-spacing:0}
+.canvas header span:nth-child(2){font-weight:450;color:#586573}
+.canvas #chapter::before{content:"/";margin-right:.65rem;color:#8c98a4}
+.canvas header button{margin-left:auto}
+.canvas header button,.canvas footer button{background:#fff;border-color:#d5dde5;color:#263949;opacity:1}
+.canvas footer{padding:.65rem clamp(1rem,4.2vw,4.1rem);gap:.7rem;align-items:center;background:transparent;color:#46566a}
+.canvas footer #count{font-size:.73rem;opacity:.9;min-width:0}
+.canvas footer #progress{height:1px;background:#5479d2}
+.canvas #rail{display:flex;gap:3px;align-items:center;flex:0 0 auto}
+.canvas #rail i{background:#dce3eb;border-radius:2px;width:clamp(.2rem,1.05vw,1.04rem);height:3px}
+.canvas #rail .done{background:#9eb2ca}.canvas #rail .now{height:5px;background:#4368c1}
+.canvas #overview{opacity:1}
+.workspace{isolation:isolate;position:relative;min-height:0;min-width:0;overflow:hidden;border-radius:.85rem;border:1px solid #e1e7ee;display:grid;background:#f8fafc radial-gradient(circle,#d9e2ed 1px,transparent 1.1px) 0 0/17px 17px;}
+.canvas .workspace .visual{position:absolute;inset:0;text-align:center;padding:.8rem 1.05rem .8rem;grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0;max-height:100%;gap:.4rem;pointer-events:none}
+.canvas .workspace .visual>div:first-child:not(.openingCanvas){animation:none}
+.canvas .workspace .visual.leaving{z-index:-1}
+.canvas .bridgeLine{display:flex;align-items:center;color:#475e79;line-height:1.1;font-size:clamp(.85rem,1.36vw,1.15rem);font-weight:550}
+.canvas .bridgeLine:not(:empty)::before{content:"";height:1px;background:#6b8bba;width:1.65rem;margin-right:.55rem}
+.canvas .heroFigure{font-size:clamp(4.15rem,13vw,10rem);color:#202a35}
+.canvas .heroFigure span{color:#3f69c5}
+.canvas .subfigure,.canvas .sceneFoot{color:#455670}
+.canvas .sceneFoot{font-size:clamp(.85rem,1.35vw,1.19rem)}
+.canvas .compareVis b,.canvas .pathNode b{color:#233850}
+.canvas .medallion,.canvas.lightStage .medallion{border-color:#b1c4e4;background:#eef3fd;color:#3158aa}
+.canvas .medallion.signal,.canvas.lightStage .medallion.signal{background:#eaf5f0;border-color:#a8cdbd;color:#1e6958}
+.canvas .medallion.danger,.canvas.lightStage .medallion.danger{background:#fbefee;border-color:#e3b6b1;color:#9f3d36}
+.canvas .pathNode.active .medallion,.canvas.lightStage .pathNode.active .medallion{background:#e3ecff;box-shadow:0 0 0 .3rem #dce8ff70;border-color:#6a8ace}
+.canvas .passMark,.canvas.lightStage .passMark{background:#e6f5ed;border-color:#a1cfb9;color:#166a55;box-shadow:none}
+.canvas .passScreen strong{color:#186b55}
+.canvas .dotGrid i,.canvas.lightStage .dotGrid i{background:#f1f4f7;border-color:#b6c4d2}.canvas .dotGrid i.lit,.canvas.lightStage .dotGrid i.lit{background:#cd5e57;border-color:#cd5e57}
+.canvas .orbit-lines{opacity:.58}
+.canvas .meter{background:#e3eaf0}.canvas .meter span{background:#68b4a2}
+.canvas .compoundBar{background:#dce5f2}.canvas .compoundBar i:first-child{background:#537dd4}.canvas .compoundBar i:nth-child(2){background:#8eade5}.canvas .compoundBar i:nth-child(3){background:#dce5f2}
+.canvas .manualBadge,.canvas.lightStage .manualBadge{color:#176754!important}
+.canvas .reflectionRule{background:#a3b4c6}
+.canvas .closingLine i{box-shadow:none}
+.canvas dialog{background:#fff;color:#263647;border-color:#cbd7e3}
+.canvas dialog button{background:#fff;color:#263647;border-color:#cbd7e3}
+.canvas .dialoghead,.canvas #evidenceBody section{border-color:#dae2eb}
+.canvas #grid button[aria-current=true]{background:#ecf3ff;border-color:#7697cf}
+.canvas #evidenceBody h3{color:#315ca8}
+.canvas #stage[data-slide="15"][data-cue="3"] article{grid-template-rows:auto minmax(0,1fr) 1.7rem}
+.canvas #stage[data-slide="15"][data-cue="3"] h1{font-size:clamp(2.35rem,5.4vw,6rem)}
+.canvas .visual svg,.canvas.lightStage .visual svg{background:transparent;filter:none;border-radius:0;width:100%;height:100%}
+.canvas.lightStage .workspace{background:#fff}.canvas.lightStage .visual .sceneFoot{color:#21272d}
+.canvas .opening .camera{filter:none}
+.canvas .closingLine i:nth-child(2){background:#74ad9d}
+@media(max-width:760px){
+ .canvas article{padding:3.3rem .8rem 6.5rem;gap:.65rem}
+ .canvas footer #rail{display:none}
+ .canvas footer{background:linear-gradient(transparent,#fff 30%)}
+ .canvas .pathNode b{font-size:clamp(.78rem,3.35vw,1.2rem)}
+ .canvas .workspace{border-radius:.65rem}
+ .canvas .heroFigure{font-size:clamp(3.35rem,15vw,6rem)}
+}
+@media(max-width:500px),(max-height:550px){
+ .canvas article{padding-bottom:6.7rem;grid-template-rows:auto minmax(0,1fr) minmax(1.1rem,auto)}
+ .canvas header{padding-inline:.85rem}
+ .canvas header span:first-child,.canvas header span:nth-child(2){font-size:.72rem}
+ .canvas footer #rail{display:none}
+}
+@media(min-width:761px) and (max-height:560px){
+ .canvas article{padding-top:2.75rem;padding-bottom:3.7rem;gap:.45rem}
+ .canvas h1{font-size:clamp(1.65rem,4.15vw,3.45rem)}
+ .canvas .heroFigure{font-size:clamp(3rem,19vh,6rem)}
+}
+</style><body class="cinema canvas">
+<header><span id="brand">CG Production</span><span id="chapter"></span><button id="overview" title="Overview (O)">Overview</button></header>
+<main id="stage" aria-label="Current slide" tabindex="-1"></main>
+<footer><div id="progress" aria-hidden="true"></div><div id="rail" aria-hidden="true"></div><span id="count" aria-live="polite"></span><nav aria-label="Presentation controls"><button data-act="prev" title="Previous slide">‹ Slide</button><button data-act="up" title="Previous reveal">↑</button><button data-act="down" title="Next reveal">↓</button><button data-act="next" title="Next slide">Slide ›</button></nav><div><button id="notesButton" title="Speaker cues (N)">Cues</button> <button id="full" title="Fullscreen (F)">Full screen</button></div></footer>
+<dialog id="index"><div class="dialoghead"><h2>Slide overview</h2><button data-close="index">Close</button></div><div id="grid"></div></dialog><dialog id="notes"><div class="dialoghead"><h2>Speaker cues</h2><button data-close="notes">Close</button></div><div id="noteBody"></div></dialog>
+<dialog id="evidence"><div class="dialoghead"><h2>Research evidence</h2><button data-close="evidence">Close</button></div><div id="evidenceBody"></div></dialog>
+<script>window.SLIDES = [
+  [
+    "Opening",
+    "Where can AI help?",
+    "Requirement-adaptive AI assistance in CG production",
+    "opening",
+    [
+      [
+        "Start with the tool",
+        "A language model can interpret a request.",
+        "Language model"
+      ],
+      [
+        "Pull back to the artist",
+        "Where does it fit in a real production workflow?",
+        "Where can AI help?"
+      ],
+      [
+        "Reframe the question",
+        "The two case studies changed what I wanted AI to be responsible for.",
+        "What should we let AI do?"
+      ]
+    ]
+  ],
+  [
+    "Motivation",
+    "Why are players concerned about AI?",
+    "Survey of 1,799 players · Quantic Foundry",
+    "survey",
+    [
+      [
+        "Read the survey",
+        "85.4% of respondents had a negative attitude. The 62.7% who were very negative are part of that group."
+      ],
+      [
+        "Change the question",
+        "Could AI support the people making content instead of making it for them?",
+        "Motivation, not evidence of acceptance."
+      ]
+    ]
+  ],
+  [
+    "Scope",
+    "Support production, not creative decisions",
+    "Two different ways to use AI",
+    "contrast",
+    [
+      [
+        "Draw the distinction",
+        "Making character artwork is different from checking a mesh against a production requirement.",
+        "Create artwork",
+        "Check a mesh"
+      ],
+      [
+        "Keep the risk in view",
+        "A check can miss an error. An optimization can damage an important shape.",
+        "Missed error",
+        "Lost detail"
+      ],
+      [
+        "Research questions",
+        "Can support be acceptable, verifiable, and artist-controlled?",
+        "Scope · Responsibility",
+        "System integration"
+      ]
+    ]
+  ],
+  [
+    "Research design",
+    "Separate responsibility before testing it",
+    "From everyday requests to technical conditions",
+    "list",
+    [
+      [
+        "Working hypothesis",
+        "The LLM interprets; the engine executes; the artist approves. The case studies test where this split helps.",
+        "Language / execution / control"
+      ],
+      [
+        "01 · Scope",
+        "What kind of support might players accept?",
+        "Player acceptance"
+      ],
+      [
+        "02 · Responsibility",
+        "What should the LLM handle, and what should the engine handle?",
+        "LLM vs. engine"
+      ],
+      [
+        "03 · Control",
+        "Can artists control a system that combines those roles?",
+        "Artist control"
+      ],
+      [
+        "Two technical cases",
+        "Validation and mesh optimization test different parts of the problem.",
+        "AssetChecker / LOD"
+      ]
+    ]
+  ],
+  [
+    "Case A",
+    "From a request to an asset check",
+    "AssetChecker · Autodesk Maya",
+    "flow",
+    [
+      [
+        "Artist request",
+        "A character mesh must stay below a triangle limit.",
+        "Request",
+        "Character mesh under the limit"
+      ],
+      [
+        "Generate a rule",
+        "The LLM drafts a validation rule for that requirement.",
+        "LLM",
+        "Draft a validation rule"
+      ],
+      [
+        "Run it on the scene",
+        "A separate engine executes the check. Does the rule test what was requested?",
+        "Engine",
+        "Inspect the scene"
+      ]
+    ]
+  ],
+  [
+    "Finding A",
+    "A check can pass without checking the right thing",
+    "False success · AssetChecker",
+    "false",
+    [
+      [
+        "What the tool reported",
+        "The generated check ran without an error and reported a pass."
+      ],
+      [
+        "What it missed",
+        "V-02 skipped real meshes: two expected naming mismatches, zero reported issues. V-09 was another example."
+      ],
+      [
+        "How often we saw it",
+        "4 of 10 reviewed saved definitions, not 4 of 10 generation attempts."
+      ]
+    ]
+  ],
+  [
+    "Case B",
+    "Which details should a mesh keep?",
+    "Intent-aware level of detail (LOD)",
+    "mesh",
+    [
+      [
+        "Start with the use case",
+        "A close-up may need more detail around the face than a distant shot."
+      ],
+      [
+        "Turn intent into settings",
+        "In the proposed design, the LLM suggests priority settings; it does not simplify the mesh."
+      ],
+      [
+        "Reduce with a geometry engine",
+        "The engine uses the settings to choose what geometry to retain."
+      ]
+    ]
+  ],
+  [
+    "Finding B",
+    "Better geometry is not proof of better understanding",
+    "Two separate LOD experiments",
+    "lod",
+    [
+      [
+        "Compare at the same target",
+        "Semantic QEM slightly improved silhouette and surface error over standard QEM; Maya polyReduce was much faster and had lower overall surface error."
+      ],
+      [
+        "Change a region’s priority",
+        "A separate UV-sphere test at LOD2: 37.1% vs 82.8% of region vertices retained."
+      ],
+      [
+        "Keep the claim narrow",
+        "The important region was selected by hand. This did not test whether an LLM understood the artist."
+      ]
+    ]
+  ],
+  [
+    "Synthesis",
+    "Give each part a job we can check",
+    "From flexible generation to clear responsibility",
+    "flow",
+    [
+      [
+        "The artist",
+        "Decides what matters and what must not change.",
+        "Artist",
+        "Set the requirement"
+      ],
+      [
+        "The language model",
+        "Interprets the request and connects it to the right existing tool.",
+        "LLM",
+        "Interpret and route"
+      ],
+      [
+        "The specialized engine",
+        "Does the technical work. Compare its settings and result with the original request.",
+        "Engine",
+        "Execute; verify against the request"
+      ]
+    ]
+  ],
+  [
+    "System",
+    "MayaAgent connects artists to existing tools",
+    "A single interface inside Autodesk Maya",
+    "flow",
+    [
+      [
+        "Ask in natural language",
+        "The artist describes the task instead of choosing a tool up front.",
+        "Request",
+        "Describe the task"
+      ],
+      [
+        "Select an existing function",
+        "The LLM interprets the request and chooses from tools already available.",
+        "MayaAgent",
+        "Select a known function"
+      ],
+      [
+        "Use the tool",
+        "For example, an asset check or a mesh optimization. No new operation needs to be generated each time.",
+        "Maya tools",
+        "Validation / mesh optimization"
+      ]
+    ]
+  ],
+  [
+    "Safety",
+    "Make decisions visible before acting",
+    "Controlled assistance · MayaAgent",
+    "flow",
+    [
+      [
+        "Separate reads from edits",
+        "Inspecting a scene is not the same as changing it.",
+        "Inspect",
+        "Read-only investigation"
+      ],
+      [
+        "Review when required",
+        "Show the artist the proposed change before applying it.",
+        "Approve",
+        "Review the plan"
+      ],
+      [
+        "Check the outcome",
+        "Verify the result. Supported operations provide Undo.",
+        "Verify",
+        "Check and undo where supported"
+      ],
+      [
+        "Stop if information is missing",
+        "Do not continue by guessing a required condition.",
+        "Stop",
+        "Ask for the missing condition"
+      ]
+    ]
+  ],
+  [
+    "Evaluation",
+    "Test behavior, not productivity",
+    "Three MayaAgent evaluation scenarios",
+    "list",
+    [
+      [
+        "Scenario 1",
+        "Read-only investigation.",
+        "Read-only"
+      ],
+      [
+        "Scenario 2",
+        "One operation that required approval.",
+        "Single operation"
+      ],
+      [
+        "Scenario 3",
+        "A multi-tool task also tests whether the system stops when it cannot proceed. No time or productivity comparison.",
+        "Multiple tools"
+      ]
+    ]
+  ],
+  [
+    "Results",
+    "Stopping safely is not completing the task",
+    "What MayaAgent demonstrated, and what it didn’t",
+    "results",
+    [
+      [
+        "Demonstrated",
+        "Read-only investigation and one approved operation worked in a limited scope. An Undo was recorded."
+      ],
+      [
+        "Stopped",
+        "The multi-tool run stopped because required LOD conditions were missing, even after approval."
+      ],
+      [
+        "Separate evidence",
+        "179 automated tests evaluated implementation, not 179 production tasks in Maya."
+      ]
+    ]
+  ],
+  [
+    "Reflection",
+    "From “Where?” to “What responsibility?”",
+    "What changed through the research",
+    "contrast",
+    [
+      [
+        "At the start",
+        "I prioritized flexibility: turning more requests into settings.",
+        "Where can AI help?",
+        "Flexible requests"
+      ],
+      [
+        "After the case studies",
+        "The survey motivated the scope; the tool studies changed the design. Neither established acceptance or production readiness.",
+        "What should AI do?",
+        "Verifiable control"
+      ]
+    ]
+  ],
+  [
+    "Conclusion",
+    "Connect artist intent to reliable tools",
+    "Keep the important decisions with the artist",
+    "flow",
+    [
+      [
+        "Main conclusion",
+        "AI interprets requests. Specialized tools execute. Artists retain control over important decisions.",
+        "Artist / LLM / Engine",
+        "Keep the boundary visible"
+      ],
+      [
+        "Next steps",
+        "Study player acceptance, measure artist benefit, and test complete multi-tool workflows.",
+        "Future work",
+        "Acceptance / productivity / workflows"
+      ],
+      [
+        "Thank you",
+        "Questions?",
+        "Discussion",
+        "Thank you for listening"
+      ]
+    ]
+  ]
+];
+</script><script>
+"use strict";
+const $=q=>document.querySelector(q), stage=$('#stage'), slides=window.SLIDES;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg=(inner,alt)=>'<svg viewBox="0 0 720 530" role="img" aria-label="'+esc(alt)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';
+const meter=n=>'<div class="meter"><span style="width:'+n+'%"></span></div>';
+const lab=(x,y,s,size=25,color='#13223a')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="750" fill="'+color+'">'+esc(s)+'</text>';
+const parse=()=>{const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/);return m?[Math.min(slides.length-1,Math.max(0,+m[1]-1)),+(m[2]??1)-1]:[0,0];};
+let [p,k]=parse(), previous=-1, lastCue=-1;
+const pad=n=>String(n).padStart(2,'0');
+function draw(){
+ const s=slides[p];k=Math.max(0,Math.min(s[4].length-1,k));const b=s[4][k];
+ const changed=previous!==p, oldP=previous, oldK=lastCue;
+ if(!stage.firstElementChild)stage.innerHTML='<article><div class="sceneTop"><h1></h1></div><div class="workspace"><div class="visual"></div></div><div class="bridgeLine" aria-hidden="true"></div></article>';
+ const v=$('.visual:not(.leaving)'),workspace=$('.workspace'), dir=p===previous?Math.sign(k-lastCue):Math.sign(p-previous);
+ const retain=!changed&&[0,5,6].includes(p)&&v.firstChild;
+ if(!retain){
+   const next=document.createElement('div');next.className='visual '+s[3];next.dataset.beat=k;
+   next.innerHTML=visualInk(stageArt(s,p,k));
+   // Cross-pan two scene layers inside a single fixed canvas. No blank page between scenes.
+   workspace.querySelectorAll('.leaving').forEach(el=>el.remove());
+   if(v.firstChild&&v.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     v.classList.add('leaving');v.setAttribute('aria-hidden','true');
+     v.animate([{opacity:Math.max(.28,Number(getComputedStyle(v).opacity)),transform:getComputedStyle(v).transform},{opacity:0,transform:'translateX('+(-dir*48)+'px) scale(.975)'}],{duration:370,easing:'cubic-bezier(.22,.7,.2,1)',fill:'forwards'}).finished.then(()=>v.remove(),()=>v.remove());
+     workspace.prepend(next);
+     next.animate([{opacity:.14,transform:'translateX('+(dir*50)+'px) scale(.98)'},{opacity:1,transform:'none'}],{duration:490,easing:'cubic-bezier(.2,.8,.2,1)'});
+   } else v.replaceWith(next);
+ } else {v.dataset.beat=k;v.querySelector('.sceneFoot').textContent=sceneFoot[p][k];}
+ stage.dataset.slide=String(p+1);stage.dataset.cue=String(k+1);
+ $('#chapter').textContent=story[p];
+ $('h1').textContent=headlines[p][k];
+ $('.bridgeLine').textContent=(k===s[4].length-1&&trail[p])||'';
+ if(!$('#rail').firstChild)$('#rail').innerHTML=slides.map(()=>'<i></i>').join('');
+ Array.from($('#rail').children).forEach((n,i)=>{n.className=i===p?'now':i<p?'done':'';});
+ previous=p;lastCue=k;
+ $('#count').textContent=pad(p+1)+' / '+slides.length+' · '+(k+1)+' / '+s[4].length;
+ $('#progress').style.width=100*(p+(k+1)/s[4].length)/slides.length+'%';
+ for(const [id,disabled] of [['prev',p===0],['next',p===slides.length-1],['up',k===0],['down',k===s[4].length-1]]) $('[data-act="'+id+'"]').disabled=disabled;
+ history.replaceState(null,'','#'+(p+1)+'.'+(k+1));
+ if(typeof writePresenter==='function')writePresenter();
+ document.title=(p+1)+' · '+s[1]+' | CG Production';
+}
+function slide(n,last=false){if(n<0||n>=slides.length)return;p=n;k=last?slides[p][4].length-1:0;draw();}
+function step(d){const n=k+d;if(n<0||n>=slides[p][4].length)return;k=n;draw();}
+function walk(d){if(k+d>=0&&k+d<slides[p][4].length)step(d);else slide(p+d,d<0);}
+function full(){if(document.fullscreenElement){document.exitFullscreen?.();return;}if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}else if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();}}
+function overview(){const dlg=$('#index');if(dlg.open){dlg.close();return;}$('#grid').innerHTML=slides.map((s,i)=>'<button data-to="'+i+'" aria-current="'+(i===p)+'">'+pad(i+1)+' · '+esc(s[1])+'</button>').join('');dlg.showModal();$('#grid button[aria-current=true]').focus();}
+function notes(){const dlg=$('#notes');if(dlg.open){dlg.close();return;}const lines=window.PRIVATE_NOTES?.[p];$('#noteBody').innerHTML='<h3>Slide '+pad(p+1)+' · '+esc(slides[p][1])+'</h3><ol>'+slides[p][4].map(b=>'<li>'+esc(b[1])+'</li>').join('')+'</ol>'+(lines?'<h3>Full rehearsal script</h3>'+lines.map(t=>'<p>'+esc(t)+'</p>').join(''):'')+(bridges[p]?'<h3>Optional hand-off</h3><p>'+esc(bridges[p])+'</p>':'');dlg.showModal();}
+function showEvidence(){
+ const dlg=$('#evidence');
+ if(dlg.open){dlg.close();return;}
+ $('#evidenceBody').innerHTML=sourceNotes.map(([name,claim])=>'<section><h3>'+esc(name)+'</h3><p>'+esc(claim)+'</p></section>').join('');
+ dlg.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {act,to,close}=b.dataset;if(close)$('#'+close).close();else if(to!=null){$('#index').close();slide(+to);}else if(act==='prev')slide(p-1);else if(act==='next')slide(p+1);else if(act==='up')step(-1);else if(act==='down')step(1);else if(b.id==='full')full();else if(b.id==='overview')overview();else if(b.id==='notesButton')notes();if(act&&e.detail>0)stage.focus({preventScroll:true});});
+for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',()=>stage.focus({preventScroll:true}));
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const dialog=$('dialog[open]');if(dialog){if(['o','n','e'].includes(e.key.toLowerCase()))dialog.close();return;}if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;const actions={ArrowRight:()=>slide(p+1),ArrowLeft:()=>slide(p-1),ArrowDown:()=>step(1),ArrowUp:()=>step(-1),' ':()=>walk(e.shiftKey?-1:1),PageDown:()=>walk(1),PageUp:()=>walk(-1),Home:()=>slide(0),End:()=>slide(slides.length-1),f:full,o:overview,n:notes,p:openPresenter,e:showEvidence,h:()=>document.body.classList.toggle('showControls'),l:()=>document.body.classList.toggle('lightStage')};const key=e.key.length===1?e.key.toLowerCase():e.key;if(key===' '&&e.target.closest('button'))return;if(actions[key]){e.preventDefault();actions[key]();}});
+window.addEventListener('hashchange',()=>{[p,k]=parse();draw();});
+
+</script><script>/* One visual scene per slide: edit beats in slides.js; short display copy here. */
+const headlines=[
+ ["Where can AI help?","Where can AI help?","What should we let AI do?"],
+ ["Players were concerned.","Could AI support the artist?"],
+ ["Creating ≠ checking","Support can still go wrong.","What must we verify?"],
+ ["Separate the responsibilities","What might players accept?","What does each part do?","Can the artist stay in control?","Two cases, one design question"],
+ ["Start with a requirement","Turn it into a rule","Run it against the scene"],
+ ["The check said PASS","But it missed the error","Not a one-off"],
+ ["Which details should stay?","Intent becomes settings","The engine reduces the mesh"],
+ ["Same triangle target","A separate sphere test","A human chose the region"],
+ ["The artist decides","The LLM interprets","The engine executes"],
+ ["One request","Select an existing tool","Run the right function"],
+ ["Read ≠ edit","Ask before changing","Verify. Undo if supported.","Stop when a condition is missing"],
+ ["Read-only","One approved operation","Multiple tools"],
+ ["What worked","Where the workflow stopped","What the 179 tests measured"],
+ ["Where can AI help?","What should AI be responsible for?"],
+ ["Connect intent to verifiable operations","What still needs testing","Thank you"]
+];
+const evidence = {
+  2:[["Create","Check"],["Miss an error","Damage a shape"],["What was asked?","What was checked?"]],
+  13:[["Flexibility","More requests"],["Verifiability","More control"]],
+};
+const sceneLabels={
+  3:[['Artist','LLM','Engine'],['Acceptance'],['Responsibility'],['Control'],['AssetChecker','LOD']],
+  4:[['Request','Rule','Scene'],['Request','Rule','Scene'],['Request','Rule','Scene']],
+  8:[['Artist','LLM','Engine'],['Artist','LLM','Engine'],['Artist','LLM','Engine']],
+  9:[['Request','MayaAgent','Maya tools'],['Request','MayaAgent','Maya tools'],['Request','MayaAgent','Maya tools']],
+  10:[['Read','Approve','Verify','Stop'],['Read','Approve','Verify','Stop'],['Read','Approve','Verify','Stop'],['Read','Approve','Verify','Stop']],
+  11:[['Inspect'],['Approve','Run','Verify'],['Tool A','Tool B','Stop if blocked']],
+  14:[['Artist','LLM','Engine'],['Acceptance','Artist benefit','End-to-end'],[]],
+};
+const sceneFoot={
+  0:['Sota Suzuki · Requirement-adaptive AI assistance in CG production','',''],
+  1:['Quantic Foundry · 1,799 respondents · 2025','Motivation, not proof of acceptance for validation or optimization'],
+  3:['Working hypothesis, before the case studies','','','','Validation and mesh optimization'],
+  4:['Example: check a mesh against a triangle budget','LLM proposes the condition','The engine runs the check'],
+  5:['0 issues reported','V-02 · two expected mismatches were not reported · illustrative names','Saved validator definitions reviewed · not generation attempts'],
+  6:['Example: preserve facial detail for a close-up','LLM proposes region priorities','Schematic, not an experimental mesh'],
+  7:['Humanoid · 25% triangle-count target · overall surface error (lower is better)','LOD2 · retained vertices in the selected region','Manual selection does not demonstrate LLM understanding'],
+  8:['Set the requirement','Interpret the intent and choose a tool','Check the result against the original request'],
+  9:['Natural-language request','MayaAgent routes the request','Use existing implementations'],
+  10:['Read-only investigation is separate from action','Review the plan before running it','Check the result against the request','Do not guess a required condition'],
+  11:['Scenario-based evaluation','Single operation, with approval','Including stopping behavior · not a productivity comparison'],
+  12:['Within the evaluated scope','Missing LOD conditions · not an end-to-end success','Automated implementation tests · not production tasks'],
+  13:['Starting point','After the two case studies'],
+  14:['Important decisions stay with the artist','Player acceptance, productivity, and complete workflows','Questions?']
+};
+const dots=(count,filled,base=0)=>'<div class="dotGrid" aria-hidden="true">'+Array.from({length:count},(_,i)=>'<i class="'+(i<filled?'lit':i<base?'muted':'')+'" style="--i:'+i+'"></i>').join('')+'</div>';
+const medallion=(letter,kind)=>'<span class="medallion '+kind+'">'+esc(letter)+'</span>';
+function showNodes(labels,active){
+ const glyph={'Existing tools':'◇',Artist:'A',LLM:'L',Engine:'E',Request:'R',Rule:'✓',Scene:'◇',MayaAgent:'M','Maya tools':'◇',Read:'⌕',Approve:'✓',Verify:'◎',Stop:'Ⅱ'};
+ return '<div class="pathVis">'+labels.map((n,i)=>'<div class="pathNode '+(i===active?'active':'')+'">'+medallion(glyph[n]||'0'+(i+1),n==='Stop'?'danger':n==='Engine'||n==='Verify'?'signal':'')+'<b>'+esc(n)+'</b></div>').join('')+'</div>';
+}
+function openingScene(){
+ return '<div class="openingCanvas">'+svg(
+ '<defs><linearGradient id="chipface" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#243956"/><stop offset="1" stop-color="#102030"/></linearGradient></defs>'+
+ '<g class="orbit-lines" fill="none" stroke="#7b9ab8" stroke-opacity=".25"><circle cx="358" cy="275" r="159"/><circle cx="358" cy="275" r="202"/><path d="M45 275H669M358 68v414" stroke-dasharray="3 10"/></g>'+
+ '<g class="camera"><rect x="105" y="147" width="257" height="219" rx="40" fill="url(#chipface)" stroke="#95b7e7" stroke-width="2"/><path d="M150 249h50l32-49 36 82 50-58" stroke="#99cfff" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="249" r="6" fill="#c9e5ff"/><circle cx="318" cy="224" r="6" fill="#abded4"/>'+lab(204,320,'LLM',27,'#d4e8ff')+'</g>'+
+ '<g class="person reveal"><path d="M368 251h82" stroke="#96bbd9" stroke-width="2" stroke-dasharray="4 8"/><circle cx="540" cy="209" r="40" fill="#b4cfe7"/><path d="M463 354q0-89 77-89t77 89z" fill="#598bb5"/>'+lab(503,401,'Artist',25,'#d4e8ff')+'<circle cx="619" cy="130" r="33" fill="#daeac3"/>'+lab(607,144,'?',36,'#17232b')+'</g>',
+ 'A language model in close-up; the view pulls back to reveal an artist and a question mark.')+'</div>';
+}
+// Small authored diagrams: the same visual changes meaning as the speaker advances.
+function validationReveal(k){
+ const tree='<path d="M88 96v190m0-136h80m-80 125h80" fill="none" stroke="#7fa6c8" stroke-width="3" stroke-linecap="round"/>'+lab(62,77,'Group: CHR_',25,'#c9e1f9')+'<path d="M186 115h326q15 0 15 15v39q0 15-15 15H186q-15 0-15-15v-39q0-15 15-15zm0 124h326q15 0 15 15v39q0 15-15 15H186q-15 0-15-15v-39q0-15 15-15z" fill="#193549" stroke="#6e8da6"/>'+lab(199,160,'PROP_body',27,'#f1f6fc')+lab(199,284,'BG_eyes',27,'#f1f6fc');
+ return svg(tree+'<g class="revealMismatch"><rect x="169" y="113" width="360" height="73" rx="16" fill="none" stroke="#f99584" stroke-width="4"/><rect x="169" y="237" width="360" height="73" rx="16" fill="none" stroke="#f99584" stroke-width="4"/><path d="m567 142 23 23m0-23-23 23m0 101 23 23m0-23-23 23" stroke="#ff9b8b" stroke-width="6" stroke-linecap="round"/>'+lab(195,377,'Two mismatches the check skipped',25,'#ffad9f')+'</g>','Schematic example of two child meshes whose name prefixes do not match the group.');
+}
+function workflowSvg(k){
+ const rows=[
+ ['Read-only',178,88,'#b7d9f6'],
+ ['Review plan',430,88,'#b7d9f6'],
+ ['Verify / Undo',430,279,'#cce8ac'],
+ ['Stop',178,279,'#ff9e8f']
+ ];
+ return svg('<path d="M234 157H387 M474 202v33 M388 339H237" fill="none" stroke="#5e7c92" stroke-width="3" stroke-dasharray="4 8"/>'+
+ rows.map(([name,x,y,col],i)=>'<g class="gNode '+(i===k?'gActive':i<k?'gSeen':'gWait')+'"><rect x="'+(x-82)+'" y="'+y+'" width="220" height="108" rx="30" fill="#193345" stroke="'+col+'" stroke-width="'+(i===k?3:1)+'"/><circle cx="'+(x-48)+'" cy="'+(y+33)+'" r="6" fill="'+col+'"/>'+lab(x-49,y+76,name,25,col)+'</g>').join(''), 'Controlled execution: read-only, review plan, verify or Undo, and stop if needed.');
+}
+function integratedSvg(k){
+ let edges='<path d="M220 218h110 M402 211l133-124 M412 233h129 M401 259l137 108" fill="none" stroke="#668baa" stroke-width="3" stroke-linecap="round"/>';
+ return svg(edges+'<g class="gNode '+(k===0?'gActive':'gSeen')+'"><rect x="37" y="176" width="184" height="92" rx="20" fill="#1a364e" stroke="#aacdea"/>'+lab(61,230,'Request',27,'#e5f2ff')+'</g><g class="gNode '+(k===1?'gActive':'gSeen')+'"><circle cx="372" cy="232" r="72" fill="#26496a" stroke="#9ed1ff" stroke-width="2"/>'+lab(306,241,'MayaAgent',25,'#e5f2ff')+'</g>'+
+ [['Validation',535,56],['Optimization',535,202],['Other tools',535,349]].map(([name,x,y],i)=>'<g class="gNode '+(k===2&&i===0?'gActive':'gWait')+'"><rect x="'+x+'" y="'+y+'" width="172" height="64" rx="16" fill="#20413f" stroke="#afdecd"/>'+lab(x+15,y+42,name,22,'#d6f3e8')+'</g>').join(''), 'MayaAgent routes an artist request to one of several existing Maya functions.');
+}
+function cinematicMesh(){
+ return svg(
+ '<defs><clipPath id="torsoClip"><path d="M304 278 347 250h47l44 32 55 102-47 79H293l-46-79z"/></clipPath></defs>'+
+ '<path d="M346 250v-41h48v41l44 32 55 102-47 79H293l-46-79 57-106z" fill="#1b3548" stroke="#afcce8" stroke-width="3"/>'+
+ '<path d="M370 64 424 94 451 138 435 199 398 243 343 242 304 203 291 143 318 99z" fill="#163d48" stroke="#b9e5db" stroke-width="3"/>'+
+ '<g clip-path="url(#torsoClip)" class="scanFine" stroke="#83a9c6" stroke-width="1.35" opacity=".66" fill="none">'+
+ Array.from({length:13},(_,i)=>'<path d="M'+(170+i*32)+' 245l-240 238M'+(180+i*31)+' 245l218 238"/>').join('')+
+ Array.from({length:9},(_,i)=>'<path d="M220 '+(267+i*24)+'h299"/>').join('')+'</g>'+
+ '<g class="scanCoarse" stroke="#99bad3" stroke-width="2" fill="none"><path d="M247 384h246M304 278l65 109 69-105M293 463l76-76 77 76M347 250l22 137 25-137M247 384l57-106 42 184m47 0 45-180 55 102"/></g>'+
+ '<g class="meshFace" stroke="#a1dfd5" stroke-width="1.9" fill="none"><path d="M370 64 362 132 318 99 330 158 291 143m27-44-14 104 26-45 32-26 44 0 45 6-27-44-62 38 36 34 37 33-30 16-7-49 53-28m-45-6-1 83-62 27 15-40-54 1 39 39m0 0 55 1 7-28m-75-57 28 44 40-36 7-34m-43 0-4 70 47 13"/></g>'+
+ '<g class="priorityStamp"><path d="M436 120h49l47-47" fill="none" stroke="#a4dfd3" stroke-width="2"/>'+lab(491,65,'Face priority',25,'#b5ece3')+'</g>'+
+ '<g class="meshNotes">'+lab(498,416,'Coarser body',22,'#abc8e3')+'</g>',
+ 'Schematic character mesh: a priority is assigned to the face, then the body is simplified while face detail remains.');
+}
+function questionLenses(k){
+ const tags=[
+  {label:'Scope',x:176,y:246,tint:'#a9ccec'},
+  {label:'Responsibility',x:362,y:246,tint:'#b4e2d4'},
+  {label:'Control',x:548,y:246,tint:'#d3e3ad'},
+ ];
+ const active=k>0&&k<4?k-1:-1;
+ const caption=k===4?'Two cases · validation and optimization':k===0?'Three questions behind the case studies':'';
+ return svg('<path d="M176 202h372" stroke="#728b9e" stroke-opacity=".7" stroke-width="2"/>'+tags.map(({label,x,y,tint},i)=>'<g class="gNode '+(active===i?'gActive':active===-1?'gSeen':'gWait')+'"><circle cx="'+x+'" cy="202" r="65" stroke="'+tint+'" fill="#183346" stroke-width="'+(active===i?3:1.2)+'"/><circle cx="'+x+'" cy="202" r="54" stroke="'+tint+'" opacity=".24" fill="none"/><text x="'+x+'" y="213" text-anchor="middle" font-size="31" font-weight="750" fill="'+tint+'">0'+(i+1)+'</text><text x="'+x+'" y="'+(y+57)+'" text-anchor="middle" font-size="23" font-weight="750" fill="'+tint+'">'+label+'</text></g>').join('')+(caption?'<text x="360" y="407" text-anchor="middle" font-weight="650" font-size="24" fill="#bbd4e7">'+caption+'</text>':''),'Three research questions: scope, technical responsibility and artist control.');
+}
+function reflectionGraphic(k){
+ const a=k===0?'Find a place for AI':'Give AI a verifiable role';
+ const b=k===0?'The starting point':'What the two cases changed';
+ return '<div class="reflectionVis"><p>'+esc(a)+'</p><div class="reflectionRule" aria-hidden="true"><i></i></div><p>'+esc(b)+'</p></div>';
+}
+function stageArt(s,j,k){
+ const foot=sceneFoot[j]?.[k]||'';
+ const fit=(x)=>x+'<div class="sceneFoot">'+esc(foot)+'</div>';
+ if(j===0)return fit(openingScene());
+ if(j===1)return fit(k===0?
+  '<div class="surveyViz"><div class="heroFigure">85.4<span>%</span></div><div class="subfigure">Negative attitude toward generative AI</div><div class="compoundBar"><i></i><i></i><i></i></div><div class="subfigure">Includes 62.7% who were very negative</div></div>':
+  '<div class="typeStatement">AI for the <em>artist</em>,<br>not instead of the artist.</div>');
+ if(j===3)return fit('<div class="vectorStage">'+questionLenses(k)+'</div>');
+ if(j===13)return fit(reflectionGraphic(k));
+ if(j===2){const [a,b]=evidence[j][k];return fit('<div class="compareVis"><div>'+medallion(k===0?'◇':'!','')+'<b>'+esc(a)+'</b></div><span class="divider"></span><div>'+medallion(k===0?'◎':'✓','signal')+'<b>'+esc(b)+'</b></div></div>');}
+ if(j===9)return fit('<div class="vectorStage">'+integratedSvg(k)+'</div>');
+ if(j===10)return fit('<div class="vectorStage">'+workflowSvg(k)+'</div>');
+ if(j===5)return fit('<div class="falseTimeline"><div class="passScreen falseLayer" data-layer="0"><div class="passMark">✓</div><strong>PASS</strong></div><div class="vectorStage falseLayer" data-layer="1">'+validationReveal(k)+'</div><div class="falseStats falseLayer" data-layer="2"><div class="heroFigure">4<span> / 10</span></div>'+dots(10,4,10)+'</div></div>');
+ if(j===6)return fit('<div class="meshScene">'+cinematicMesh()+'</div>');
+ if(j===7)return fit(k===0?
+  '<div class="metricComparison"><div><span>Standard QEM</span><b>0.110</b><small>21.85 s · IoU 0.991</small></div><div><span>Semantic QEM</span><b>0.104</b><small>20.65 s · IoU 0.992</small></div><div><span>Maya polyReduce</span><b>0.065</b><small>0.20 s · IoU not reported</small></div></div>':
+  '<div class="regionComparison '+(k===2?'qualified':'')+'"><div><span>Standard QEM</span><b>37.1%</b>'+meter(37.1)+'</div><div><span>Semantic QEM</span><b>82.8%</b>'+meter(82.8)+'</div>'+(k===2?'<span class="manualBadge">Manually selected region</span>':'')+'</div>');
+ if(j===12)return fit(k===0?showNodes(['Read','Approve','Undo'],-1):k===1?showNodes(['Approved','Missing LOD criteria','Stop'],2):'<div class="surveyViz"><div class="heroFigure">179</div><div class="subfigure">Automated tests</div></div>');
+ if(j===14&&k===2)return fit(showNodes(['Artist','LLM','Existing tools'],1));
+ const labels=sceneLabels[j]?.[k]||[s[4][k][2]||s[4][k][0]];
+ return fit(showNodes(labels,[4,8,9,10].includes(j)?k:-1));
+}
+
+const sourceNotes = [
+ ['Motivation', 'Quantic Foundry (2025): 1,799 respondents; 85.4% negative, including 62.7% very negative. This motivated the focus on production support. It does not establish acceptance of validation or optimization.'],
+ ['AssetChecker', 'V-02: two expected mismatches, zero reported. Four of the ten reviewed saved definitions exhibited false success. This is not a failure rate for all generation attempts.'],
+ ['LOD · Humanoid', 'Same 25% triangle target. Standard QEM: 21.85 s, silhouette IoU 0.991, overall error 0.110. Semantic QEM: 20.65 s, IoU 0.992, overall error 0.104. Maya polyReduce: 0.20 s, overall error 0.065, silhouette IoU not reported.'],
+ ['LOD · Sphere', 'Separate LOD2 test with a manually selected important region. Standard QEM: 37.1% of its vertices retained; Semantic QEM: 82.8%. This does not show that the LLM can identify the region.'],
+ ['MayaAgent', 'Read-only investigation, a single approved operation and Undo were observed in the evaluated scope. The multi-tool scenario stopped for missing LOD conditions. The 179 automated tests are not production runs.'],
+ ['Limitations', 'No direct player-acceptance study for these tasks, no artist productivity test, and no demonstrated complete multi-tool workflow.']
+];
+</script><script>/* Optional spoken hand-offs. The original rehearsal script remains unchanged. */
+const bridges=[
+ 'To see why that question matters, I started with how players react to AI in games.',
+ 'That made me separate creating the content from helping people make it.',
+ 'So the question became: what does each part do, and how do we check it?',
+ 'I tested that idea first with a simple task: checking an asset.',
+ 'But a rule that runs can still check the wrong thing.',
+ 'Checking assets exposed one hidden failure. Mesh optimization raised a different question: what detail should we keep?',
+ 'Once the important region is defined, what does the reducer actually preserve?',
+ 'A useful engine result is not proof that the language model understood the request. That distinction shaped the design.',
+ 'With those responsibilities separated, could one tool connect them in Maya?',
+ 'Choosing the right tool is only the first step. The artist still needs control over what happens next.',
+ 'I tested those controls in three scenarios, from read-only work to a task involving multiple tools.',
+ 'The scenarios showed both what worked and where the system had to stop.',
+ 'That stop clarified what I now care about more than flexibility: being able to verify the result.',
+ 'That brings me back to the opening question: what should we actually let AI do?',
+ ''
+];
+const story=['Question','Question','Scope','Method','Validation','Validation','Optimization','Optimization','Design','Design','Control','Evaluation','Evaluation','Reflection','Takeaway'];
+const trail={
+  4:'A rule ran. Did it check the right thing?',
+  5:'Next: what should a mesh preserve?',
+  7:'Engine quality ≠ understanding intent.',
+  8:'How would that work inside Maya?',
+  10:'Can these controls hold up in practice?',
+  12:'What changed in the design?'
+};
+const ink={
+ '#c9e1f9':'#203449','#e5f2ff':'#203449','#d4e8ff':'#203449','#b4cfe7':'#aec9fe','#598bb5':'#4568a8','#daeac3':'#e3ecff','#17232b':'#2247a1','#99cfff':'#3e65d9','#c9e5ff':'#4871e8','#abded4':'#208876','#95b7e7':'#a7bdf4','#243956':'#e9f0ff','#102030':'#f6f9ff','#7b9ab8':'#9aaccc','#96bbd9':'#8ca9d0','#193549':'#f3f6fa','#6e8da6':'#a7b6c4','#f1f6fc':'#23394c','#f99584':'#cc544d','#ff9b8b':'#bc3c36','#ffad9f':'#9f332d','#7fa6c8':'#738ca8','#193345':'#f5f7fb','#b7d9f6':'#315cb5','#cce8ac':'#126e60','#ff9e8f':'#a83734','#5e7c92':'#8b9eaf','#1a364e':'#f0f5fa','#aacdea':'#8aa7cb','#26496a':'#edf2ff','#9ed1ff':'#7797e5','#20413f':'#ecf7f4','#afdecd':'#6fa698','#d6f3e8':'#285c50','#668baa':'#859cb6','#1b3548':'#eff3fc','#afcce8':'#526d9d','#163d48':'#e5f6f1','#b9e5db':'#268475','#83a9c6':'#526e9b','#99bad3':'#526e9b','#a1dfd5':'#20836f','#a4dfd3':'#238475','#b5ece3':'#176756','#abc8e3':'#385678','#a9ccec':'#305aa3','#b4e2d4':'#176f60','#d3e3ad':'#706020','#183346':'#eef5f9','#728b9e':'#96aabf','#bbd4e7':'#425c74'
+};
+function visualInk(markup){return markup.replace(/#(?:[a-f\d]{6})(?![a-f\d])/gi,c=>ink[c.toLowerCase()]||c);}
+</script><script>/* Optional second-window presenter view. No information leaves the browser. */
+let presenterWindow=null, presenterTicker=null, elapsedFrom=0, pausedAt=0;
+const formatTime=sec=>{const n=Math.max(0,sec|0);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
+function clockView(){
+ if(!presenterWindow||presenterWindow.closed){clearInterval(presenterTicker);presenterTicker=null;return;}
+ const target=presenterWindow.document.querySelector('#timer');if(!target)return;
+ const sec=elapsedFrom?((pausedAt||performance.now())-elapsedFrom)/1000:0;
+ target.textContent=formatTime(sec)+' / 15:00';
+ target.classList.toggle('over',sec>=900);
+}
+function writePresenter(){
+ if(!presenterWindow||presenterWindow.closed)return;
+ const d=presenterWindow.document,s=slides[p], b=s[4][k];
+ d.querySelector('#pos').textContent='Slide '+pad(p+1)+' / '+slides.length+'  ·  Cue '+(k+1)+' / '+s[4].length;
+ d.querySelector('h1').textContent=headlines[p][k];
+ d.querySelector('#current').textContent=b[1];
+ const next=s[4][k+1]?.[0]||slides[p+1]?.[1]||'End of presentation';
+ d.querySelector('#nextcue').textContent=next;
+ d.querySelector('#bridge').textContent=k===s[4].length-1?(bridges[p]||''):'';
+ const lines=window.PRIVATE_NOTES?.[p];const note=d.querySelector('#script');
+ if(note.dataset.page!==String(p)){
+  note.dataset.page=String(p);
+  note.replaceChildren();
+  for(const line of lines||s[4].map(x=>x[1])){const q=d.createElement('p');q.textContent=line;note.append(q);}
+  note.scrollTop=0;
+ }
+ clockView();
+}
+function openPresenter(){
+ if(presenterWindow&&!presenterWindow.closed){presenterWindow.focus();return;}
+ if(document.fullscreenElement){openPresenterFallback();return;}
+ presenterWindow=window.open('','cgPresenterStage','popup,width=760,height=750');
+ if(!presenterWindow){openPresenterFallback();return;}
+ const d=presenterWindow.document;d.open();d.write(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Presenter view · CG research</title><style>
+ body{margin:0;background:#112333;color:#eef7ff;padding:1.2rem;font:18px/1.55 system-ui,sans-serif}header{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:#aad0ef} h1{font-size:clamp(1.6rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.035em;margin:.35em 0}button{font:inherit;color:#f5faff;background:#204057;border:1px solid #7296b4;border-radius:.5rem;padding:.25rem .6rem;cursor:pointer}button:focus-visible{outline:3px solid #aad0ef}#timer{font-variant-numeric:tabular-nums;font-weight:800;color:#dbefbc;white-space:nowrap}#timer.over{color:#ffc3aa}.note{background:#1a3348;padding:.65rem 1rem;border-radius:.85rem;margin-top:.7rem}.note p{margin:.22rem 0}h2{margin:.65rem 0 .1rem;font-size:1.1rem;color:#aad0ef}#script{max-height:39vh;overflow:auto;overscroll-behavior:contain}.next{color:#aad0ef;font-size:.92rem}.keys{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}small{color:#a8c0d4}</style><body><header><span id="pos"></span><span id="timer"></span></header><h1></h1><div class="note"><p id="current"></p><p class="next">Next: <span id="nextcue"></span></p><p id="bridge"></p></div><h2>Slide script</h2><div id="script" tabindex="0"></div><div class="keys"><button data-k="left" aria-label="Previous slide">←</button><button data-k="up" aria-label="Previous reveal">↑</button><button data-k="down" aria-label="Next reveal">↓</button><button data-k="right" aria-label="Next slide">→</button><button data-k="timer" aria-label="Start or pause timer">Start / pause timer</button><button data-k="reset" aria-label="Reset timer">Reset</button></div><small>Keep this window on the presenter display. Only the other window should be projected.</small></body></html>`);d.close();
+ const timer=()=>{
+  if(!elapsedFrom)elapsedFrom=performance.now();
+  else if(pausedAt){elapsedFrom+=performance.now()-pausedAt;pausedAt=0;}
+  else pausedAt=performance.now();
+  clockView();
+ };
+ const actions={left:()=>slide(p-1),right:()=>slide(p+1),up:()=>step(-1),down:()=>step(1),timer,reset:()=>{elapsedFrom=0;pausedAt=0;clockView();}};
+ d.addEventListener('click',e=>{const key=e.target.closest('button')?.dataset.k;if(key)actions[key]?.();});
+ d.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.target.closest('#script')&&['ArrowUp','ArrowDown','PageDown','PageUp',' '].includes(e.key))return;
+  const dir={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+  if(dir[e.key]){e.preventDefault();actions[dir[e.key]]();}
+  else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();walk(e.shiftKey?-1:1);}
+ });
+ if(!presenterTicker)presenterTicker=setInterval(clockView,250);
+ writePresenter();
+}
+function openPresenterFallback(){
+ notes();
+ const msg=document.createElement('p');
+ msg.textContent='For a separate presenter window, open this file in a desktop browser and press P before entering full screen. These cues are the fallback.';
+ $('#noteBody').prepend(msg);
+}
+</script><script>draw()</script></body></html>
