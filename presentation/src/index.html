@@ -666,7 +666,7 @@ T('6.5','6.7',800,66,'V-02 · naming check (follow-up test)','s center');
 /* 06 other requests that did not work, from the trial notes on the ten cases */
 art('6.8','6.8',[['V-09','“Report meshes whose vertex count changed.”','Said success. Nothing was compared.','False success','bad'],
   ['V-05','“Up to 3 materials per background asset.”','Sometimes checked the whole scene. Naming the prefix fixed it.','Wrong scope','artist'],
-  ['V-08','“Find a root moving 100 cm in one frame.”','Tried to change the current frame. A read-only way exists, not added yet.','Stopped by test','mute'],
+  ['V-08','“Find a root moving 100 cm in one frame.”','Tried to move the timeline. Read-only fix not added yet.','Stopped by test','mute'],
   ['V-10','“Is this scene ready for Unreal Engine?”','0 of 4 attempts finished.','Not completed','mute']].map(([id,ask,got,kind,tone],i)=>{const y=232+i*142;
   return`<g class="g" data-in="6.8" style="transition-delay:${i*.18}s"><rect class="win" x="90" y="${y}" width="1420" height="124" rx="22" style="stroke:var(--${tone});stroke-width:3"/>
     <text x="130" y="${y+74}" font-size="34" font-weight="600" style="fill:var(--${tone})">${id}</text><text x="270" y="${y+52}" font-size="32">${ask}</text><text class="mu" x="270" y="${y+98}" font-size="28">→ ${got}</text>
