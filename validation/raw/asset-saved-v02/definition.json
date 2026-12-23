@@ -1,0 +1,43 @@
+{
+  "definition_id": "fa9c78d832de468895ca1ee4dc0dbad1",
+  "generated": {
+    "code": "def validate(snapshot, params):\n    issues = []\n    nodes = snapshot.get('nodes', [])\n    by_path = {}\n    for node in nodes:\n        by_path[node.get('path')] = node\n    for group in nodes:\n        if group.get('type') != 'transform':\n            continue\n        children = group.get('child_paths', [])\n        if len(children) == 0:\n            continue\n        group_name = group.get('name', '')\n        group_path = group.get('path', '')\n        prefix = group_path + '|'\n        for node in nodes:\n            if node.get('type') != 'transform':\n                continue\n            node_path = node.get('path', '')\n            if node_path == group_path:\n                continue\n            if not node_path.startswith(prefix):\n                continue\n            is_mesh = False\n            for child_path in node.get('child_paths', []):\n                child = by_path.get(child_path)\n                if child is not None and child.get('type') == 'mesh':\n                    is_mesh = True\n                    break\n            if not is_mesh:\n                continue\n            node_name = node.get('name', '')\n            if not node_name.startswith(group_name):\n                issues.append({\n                    'target_ids': [node.get('id')],\n                    'rule_id': 'R1',\n                    'severity': 'warning',\n                    'message': 'グループ「' + group_name + '」配下のメッシュ「' + node_name + '」がグループ名を接頭辞として持っていません。'\n                })\n    return {'issues': issues}\n",
+    "tests": []
+  },
+  "note": "Retained rule and code; original file is supplied separately for runtime verification.",
+  "package_sha256": "20f610df3a21c25adb9b5af282dc9fccbf93a84bbae99c5e326edbf138b8c003",
+  "spec": {
+    "assumptions": "グループは子ノードを持つtransformとし、配下メッシュはその子孫のmesh shapeを持つtransformとする。接頭辞はグループ名そのものとの前方一致で判定する。",
+    "collector_plan": {
+      "steps": [
+        {
+          "attribute": "",
+          "field": "child_paths",
+          "query": "child_paths"
+        },
+        {
+          "attribute": "",
+          "field": "parent_paths",
+          "query": "parent_paths"
+        }
+      ],
+      "version": "collector-plan-1"
+    },
+    "exceptions": "",
+    "name": "グループ名と配下メッシュ名の接頭辞一致チェック",
+    "requirements": [
+      "nodes",
+      "hierarchy",
+      "collector"
+    ],
+    "rules": [
+      {
+        "condition": "各グループ(子を持つtransform)について、直下の子孫メッシュ(transform)名がグループ名を接頭辞として持たない場合に検出する",
+        "id": "R1",
+        "severity": "warning"
+      }
+    ],
+    "scope": "scene",
+    "target": "transform"
+  }
+}
