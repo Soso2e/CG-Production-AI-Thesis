@@ -1646,6 +1646,27 @@ function figureKind(p,k){
  if(p===12)return k>=6?'Automated tests / limits':'Observed behavior';
  return ['Research question','','Scope','Research design','Validation setup','','','','Design takeaway','System design','Control rules','Evaluation method','','Study limits','Takeaway'][p];
 }
+function sphereRegion(){
+ let grid='';
+ for(const rx of [45,105,158])grid+='<ellipse cx="360" cy="235" rx="'+rx+'" ry="166"/>';
+ for (const [dy,rx] of [[-116,119],[-63,153],[0,167],[63,153],[116,119]])grid+='<ellipse cx="360" cy="'+(235+dy)+'" rx="'+rx+'" ry="25"/>';
+ return svg('<defs><clipPath id="sphere-clip"><circle cx="360" cy="235" r="166"/></clipPath></defs>'+
+ '<circle cx="360" cy="235" r="166" fill="#f0f5ff" stroke="#7893ba" stroke-width="5"/>'+
+ '<g clip-path="url(#sphere-clip)"><path d="M348 104q80-13 140 56l-36 105-123-35z" fill="#d6f0e8" stroke="#4e9c87" stroke-width="4"/><g fill="none" stroke="#7e96b4" stroke-width="2" opacity=".82">'+grid+'</g></g>'+
+ '<path d="M481 152h88l43-32" stroke="#388c79" stroke-width="3" fill="none"/>'+
+ lab(500,110,'Selected',24,'#235f53')+lab(500,139,'by hand',24,'#235f53')+
+ lab(154,465,'UV sphere · schematic',27,'#375575')+lab(154,500,'Not the experimental mesh',20,'#536b87'),
+ 'An illustrative UV sphere with a region explicitly marked as selected by hand.');
+}
+function haltedRun(k){
+ const y=234,rows=[['Approved',137,'#e7f3ed','#397760'],['Missing LOD condition',358,'#fbf0dd','#9a6529'],['Stopped',583,'#fae9e8','#a43d38']];
+ return svg('<path d="M146 '+y+'H360H583" stroke="#a0b6ca" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+ rows.map(([name,x,fill,stroke],i)=>'<g opacity="'+(i===2&&k<4?.55:1)+'"><circle cx="'+x+'" cy="'+y+'" r="44" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(i===2&&k>=4?5:2)+'"/>'+
+ '<text x="'+x+'" y="'+(y+11)+'" font-size="32" font-weight="750" text-anchor="middle" fill="'+stroke+'">'+['✓','?','Ⅱ'][i]+'</text>'+
+ '<text x="'+x+'" y="'+(y+80)+'" font-size="23" font-weight="700" text-anchor="middle" fill="#344d68">'+esc(name)+'</text></g>').join('')+
+ '<path d="M622 234h51" stroke="#a9b8c5" stroke-width="3" stroke-dasharray="6 7"/><path d="M660 216l23 37m0-37-23 37" stroke="#b65350" stroke-width="4" stroke-linecap="round"/>',
+ 'The approved run encounters a missing LOD requirement and stops, instead of continuing.');
+}
 function sentenceArtwork(s,p,k,m){
  let custom=null;
  if(p===1){
@@ -1664,7 +1685,7 @@ function sentenceArtwork(s,p,k,m){
  if(p===4&&k===2)custom=plainMetric('≤','Triangles within the budget','Example of a validation condition');
  if(p===5&&k===8)custom=plainMetric('V-02  /  V-09','Examples of false success');
  if(p===6&&k===3)custom=icons([['mesh','Close-up'],['search','Distant shot']]);
- if(p===7&&(k===4||k===8))custom=icons([['hand','Manually selected region'],['mesh','Separate sphere test']]);
+ if(p===7&&(k===4||k===8))custom='<div class="vectorStage">'+sphereRegion()+'</div>';
  if(p===7&&(k===10||k===11))custom=icons([['request','Better instructions'],['engine','Existing reducer']]);
  if(p===7&&k===12)custom=icons([['request','Language interpretation'],['engine','Geometry processing']]);
  if(p===8&&k===3)custom=icons([['check','Reported PASS'],['search','Missed condition']]);
@@ -1674,6 +1695,7 @@ function sentenceArtwork(s,p,k,m){
  if(p===10&&k===1)custom=icons([['request','Wrong settings'],['engine','Engine still runs']]);
  if(p===10&&k===5)custom=icons([['engine','Supported action'],['check','Undo']]);
  if(p===11&&k===5)custom=icons([['search','Behavior tested'],['stop','Productivity not measured']]);
+ if(p===12&&k>=2&&k<=5)custom='<div class="vectorStage">'+haltedRun(k)+'</div>';
  if(p===12&&k===7)custom=icons([['check','Implementation tests'],['stop','Not production runs']]);
  if(p===12&&k===8)custom=icons([['check','Parts demonstrated'],['search','Production still unverified']]);
  if(p===13&&k===1)custom=icons([['search','Survey informed scope'],['check','Study focused on support']]);
