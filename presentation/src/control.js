@@ -4,7 +4,7 @@
    Space : next beat, crossing pages   F : fullscreen   B : black   P : presenter window
    The audience window owns all state; the presenter window only calls into it. */
 const view=document.getElementById('view'),rail=document.getElementById('rail'),dots=document.getElementById('dots'),black=document.getElementById('black');
-const DARK=[1,6,15];
+const DARK=[1,6,13];
 const FIRST=SCRIPT.map((_,s)=>at(s+1));
 SLIDES.forEach((n,s)=>{const b=document.createElement('button');b.title=`${s+1}. ${n}`;b.innerHTML='<i></i>';b.onclick=()=>go(FIRST[s]);rail.appendChild(b)});
 
@@ -13,7 +13,7 @@ const store={
   get(k,d,area){try{const v=(area||localStorage).getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v,area){try{(area||localStorage).setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 };
-const KEY='thesis-deck:edits',DRAFT='thesis-deck:drafts';
+const KEY='thesis-deck:edits:v2',DRAFT='thesis-deck:drafts:v2';
 let edits=store.get(KEY,{}),drafts=store.get(DRAFT,{});
 const idOf=i=>`${STEPS[i].s}.${STEPS[i].k}`;
 const textOf=i=>({say:STEPS[i].say,memo:NOTES[STEPS[i].s-1][STEPS[i].k-1]||'',...edits[idOf(i)]});

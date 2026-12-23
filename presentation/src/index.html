@@ -125,22 +125,19 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 'use strict';
 /* ================= SCRIPT (one entry = one spoken beat) ================= */
 const SHOT={/*IMAGES*/};
-const SLIDES=['Title','Why Are Players Concerned About AI?','From Creative Generation to Production Support','Research Questions and Approach','Case A: AssetChecker','Discovery 1: False Success','Case B: Intent-Aware LOD Generation','Discovery 2: Where the Detail Goes','Rethinking the Role of AI','MayaAgent: Connecting Artists and Tools','Designing Controlled Assistance','MayaAgent: Working Prototype','MayaAgent: Evaluation Ahead','How My Understanding of AI Changed','Conclusion and Future Work'];
+const SLIDES=['Title','Why Are Players Concerned About AI?','From Creative Generation to Production Support','Research Questions and Approach','Case A: AssetChecker','Discovery 1: False Success','Case B: Intent-Aware LOD Generation','Discovery 2: Where the Detail Goes','Rethinking the Role of AI','MayaAgent: Connecting Artists and Tools','Designing Controlled Assistance','How My Understanding of AI Changed','Conclusion and Future Work'];
 const SCRIPT=[
-['Good afternoon, everyone. I\'m Sota Suzuki.','Today, I\'ll talk about how AI can support artists in 3D production.','I started with a simple question: Where can AI help?','After two case studies, I realized another question mattered just as much.','What should we let AI do?'],
-['I started thinking about this as generative AI became more common in games.','Quantic Foundry surveyed 1,799 players.','Of all respondents, 85.4 percent had a negative attitude.','That figure includes the 62.7 percent who were very negative.','Artwork and music were particular concerns.','That led me to ask a different question.','Could AI support the people making the content, instead of making it for them?','The survey motivated that question. It didn\'t tell me whether players would accept the kinds of support I studied.'],
-['I drew a line between creating content and supporting production.','For example, generating character artwork is very different from checking whether a character mesh meets a production requirement.','I focused on the second kind of task. I wanted creative decisions to stay with the artist.','But production support can go wrong, too.','An AI-generated check might miss an error.','Mesh optimization might damage an important shape, and the artist might not notice.','So I needed to ask when we can trust AI assistance.'],
+['Good afternoon, everyone. I\'m Sota Suzuki.','Today, I\'ll talk about how AI can support artists in 3D production.','I started by asking where AI can help, but another question mattered just as much.','What should we let AI do?'],
+['I started thinking about this as generative AI became more common in games.','Quantic Foundry surveyed 1,799 players.','Of all respondents, 85.4 percent had a negative attitude.','That figure includes the 62.7 percent who were very negative.','Artwork and music were particular concerns.','That led me to ask a different question.','Could AI support the people making the content, instead of making it for them?','I didn\'t test whether players accept this.'],
+['I drew a line between creating content and supporting production.','For example, generating character artwork is very different from checking whether a character mesh meets a production requirement.','I focused on the second kind of task. I wanted creative decisions to stay with the artist.','But support can fail too: a check might miss an error,','or optimization might damage a shape.'],
 ['I organized the research around three questions.','First, what kinds of AI use might players be more willing to accept?','Second, which parts should a large language model, or LLM, handle? Which parts should specialized tools handle?','Third, can we put those roles together in a system the artist can control?','I studied two tasks. Task A is asset validation. It needs accurate checks.','Task B is mesh optimization. It needs settings that reflect what the model will be used for.','In both cases, someone has to turn a request in everyday language into technical conditions.'],
 ['The first case study was AssetChecker.','Artists often need to check assets against production requirements.','For example, a mesh may have to stay below a fixed triangle count.','I built a tool in Maya that turns a request into a validation rule.','The LLM drafts the rule, and a separate validator checks the scene.','At first, I wanted artists to be able to ask for new checks without writing every rule by hand.','Then I looked at whether the generated rules actually checked what the artist had asked for.'],
-['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.','I fixed ten test requests in advance, as ten cases.','Eight of them produced a check. Two did not.','Six worked as expected. V-02 and V-09 showed false success. These are results from my trial notes, not a failure rate.','This is my case. The prefixes are different, but the check reported success with no problems.','Here is a concrete example based on V-02, a naming check. I asked for this: every mesh name must start with GEO_.','The AI wrote a rule that only checked whether the name contains GEO_. So a mesh named XGEO_fail passes too.','The check reported success all five times. A fixed start-of-name pattern caught it all five times.','Other checks failed too. A vertex count check reported success without comparing anything. A movement check tried to change the current frame, so its test stopped it. Maya can read that data without changing the scene, but I have not added that yet. And an Unreal readiness check never finished.','A visible error tells the artist something went wrong. With false success, there\'s no obvious warning.','I started out trying to make rule generation more flexible. But this showed me that running without errors isn\'t enough.','We have to check what the rule actually tests, and whether the result answers the original request.'],
+['That\'s where I found what I call false success.','The check runs without errors,','but it tests the wrong condition.','I fixed ten test requests in advance, as ten cases.','Eight of them produced a check. Two did not.','Six worked as expected. V-02 and V-09 showed false success. These are results from my trial notes, not a failure rate.','Here is a concrete example based on V-02, a naming check. I asked for this: every mesh name must start with GEO_.','The AI wrote a rule that only checked whether the name contains GEO_. So a mesh named XGEO_fail passes too.','The check reported success all five times. A fixed start-of-name pattern caught it all five times.','Some other checks also failed.','Running without errors isn\'t enough.','We have to check what the rule actually tests.'],
 ['The second case study was about LOD, or level of detail.','Using fewer polygons can reduce rendering costs.','But which details should we keep? That depends on how the model will be used.','For a close-up, for example, detail around a character\'s face may matter more than it would for a distant shot.','I designed the system to handle two steps separately.','In the proposed design, the LLM turns the artist\'s request into settings for which areas matter most.','Then a mesh reduction tool uses those settings.','I wanted to see whether those settings could help preserve the areas that matter for a particular use.'],
-['Two comparisons show what the reduction tool and the settings each contribute.','First, I compared Standard QEM, Semantic QEM, and Maya\'s polyReduce at the same target triangle count.','Compared with Standard QEM, Semantic QEM preserved the silhouette slightly better and had slightly lower surface error.','But polyReduce was much faster and had lower overall surface error.','For the second comparison, I used polyReduce on three test models at about 25 and 10 percent of the original triangle counts. Each comparison used exactly the same output count.','Compared with a uniform preset, AI weights reduced error in the priority region by 36 to 71 percent across all six cases.','Whole-mesh error rose by 14 to 32 percent in those same cases. Giving one region more detail moved error elsewhere.',
-'Here is one of those six cases, a jar reduced to 280 triangles. With the AI weights, the rim keeps its shape.','A simple rule that gave extra weight to a known priority region beat the AI on that region in three out of six cases.','These were synthetic models with known regions. We still need a comparison with weights chosen by artists.','For this workflow, the LLM can suggest weights and the existing tool can do the reduction.','We can test the interpretation and the resulting geometry separately.'],
-['These two studies changed how I thought about AI assistance.','I\'d already planned to separate language interpretation from technical execution.','At first, though, I was mainly interested in how flexibly the model could turn requests into settings.','AssetChecker showed that a result can look right even when the check is wrong.','The LOD study showed that the same reduction tool and triangle count can produce different trade-offs when the settings change.','So I made the roles clearer.','The artist decides what matters.','The LLM interprets the request and connects it to the right tool.','Specialized tools do the technical work.','We still have to compare the settings and the result with the original request.','My question changed from where AI could help to what it should be responsible for, and how we keep it under control.'],
-['I am developing MayaAgent, a working prototype that runs inside Autodesk Maya.','The artist describes a task in their own words.','The language model interprets it and selects a function from the tools the system already has.','For example, it can connect a request to an asset check or a mesh optimization function.','It doesn\'t have to generate a new operation every time.','MayaAgent gives the artist one way to work with several specialized tools.'],
-['Giving each part a clear job isn\'t enough.','A tool can work exactly as designed and still give the wrong result if it gets the wrong settings.','MayaAgent separates read-only investigation from actions that change the scene.','When an action needs approval, the artist can review the plan before it runs.','The system can check the result afterward.','Supported operations can be undone.','And if required information is missing, the system can stop.','The goal is not to automate everything.','It\'s to give artists useful help while keeping important decisions in their hands.'],
-['Here is the current state of the prototype.','It can inspect a scene without changing it.','I have also run an individual edit with approval in Maya.','Supported edits can be undone.','I am continuing to develop workflows that use multiple tools.'],
-['What effect does this have on an artist\'s work? That is still an open question.','I want to compare artists doing the same Maya tasks with and without MayaAgent.','I would measure task completion and working time, and ask how much control artists felt they had.','That would tell us when a working prototype is useful in practice.'],
+['Two comparisons show what the reduction tool and the settings each contribute.','At the same triangle count, Maya\'s polyReduce was fastest and had the lowest overall surface error, and I used it in the second experiment.','For the second comparison, I used polyReduce on three test models at about 25 and 10 percent of the original triangle counts. Each comparison used exactly the same output count.','Compared with a uniform preset, AI weights reduced error in the priority region by 36 to 71 percent across all six cases.','Whole-mesh error rose by 14 to 32 percent in those same cases. Giving one region more detail moved error elsewhere.','Here is one of those six cases, a jar reduced to 280 triangles. With the AI weights, the rim keeps its shape.','A simple rule that gave extra weight to a known priority region beat the AI on that region in three out of six cases.','These were synthetic models with known regions. We still need a comparison with weights chosen by artists.','For this workflow, the LLM can suggest weights and the existing tool can do the reduction.','We can test the interpretation and the resulting geometry separately.'],
+['These two studies made the roles clearer.','The artist decides what matters.','The LLM interprets the request and connects it to the right tool.','Specialized tools do the technical work.','We still have to compare the settings and the result with the original request.','My question changed from where AI could help to what it should be responsible for, and how we keep it under control.'],
+['I am developing MayaAgent, a working prototype that runs inside Autodesk Maya.','The artist describes a task in their own words.','The language model interprets it and selects a function from the tools the system already has.','For example, it can connect a request to an asset check or a mesh optimization function.','It doesn\'t have to generate a new operation every time.','MayaAgent gives the artist one way to work with several specialized tools.','So far, it has inspected scenes and run an approved edit in Maya. Multi-tool workflows are still in progress.'],
+['Correct tools can still fail with wrong settings.','MayaAgent separates read-only investigation from actions that change the scene.','When an action needs approval, the artist can review the plan before it runs.','The system can check the result afterward.','Supported operations can be undone.','And if required information is missing, the system can stop.','Important decisions stay with the artist.'],
 ['Let me return to the three questions.','First, existing surveys motivated the focus on production support. I did not test whether players actually accept the support tasks I studied.','Second, I proposed a clearer way to divide the work, with an emphasis on checking both the settings and the result.','Third, I built a working prototype in Maya. Its effect on artists\' work is still open.','At the start, I cared most about flexibility.','Now I think it\'s just as important to be able to check what the system did and stay in control of it.'],
 ['The next steps are to study player acceptance, measure whether artists benefit, and test complete workflows that use multiple tools.','My conclusion is simple.','AI should help connect what the artist wants to what existing tools can do reliably.','The important decisions should stay with the artist.','Thank you for listening.']
 ];
@@ -195,8 +192,8 @@ T('1.1','1.2',80,250,'Requirement-Adaptive\nAI Assistance\nin CG Production','h0
 T('1.1','1.1',84,600,'Sota Suzuki','h3',400);
 T('1.2','1.2',84,600,'How can AI {Lsupport} {Aartists} in 3D production?','h3');
 T('1.3','1.3',84,330,'Where can AI\n{Lhelp?}','h0');
-T('1.4','1.5',84,250,'Where can AI help?','h2 cM');
-T('1.5','1.5',84,360,'What should we\n{Llet} {LAI} {Ldo?}','h0',150);
+T('1.4','1.4',84,250,'Where can AI help?','h2 cM');
+T('1.4','1.4',84,360,'What should we\n{Llet} {LAI} {Ldo?}','h0',150);
 
 /* 02 survey: 1,799 particles = 1,799 players */
 T('2.1','2.1',80,96,'Generative AI is becoming common in games','h1');
@@ -233,16 +230,15 @@ C3('Checking a character mesh','h3',880,730,'3.2',{x:760,y:756,s:1.2});
 A('✓ meets requirement?','pill',{x:1060,y:650,s:.7},{'3.2':{o:1,s:1},'3.3':{o:0}});
 A('My focus','pill',{x:1345,y:300,s:.4},{'3.3':{o:1,s:1.4},'3.4':{o:0}}).style.cssText+=';background:var(--ink);color:var(--paper);border-color:var(--ink)';
 T('3.3','3.3',800,818,'Creative decisions stay with the {Aartist.}','h2 center');
-T('3.4','3.6',80,120,'Support can go wrong, {Btoo.}','h1');
-T('3.5','3.5',800,790,'The check passes. The error is {Bstill} {Bthere.}','h3 center');
-T('3.6','3.6',800,790,'An important shape, damaged — {Bunnoticed?}','h3 center');
-T('3.7','3.7',800,360,'When can we {Ltrust}\nAI assistance?','h0 center');
+T('3.4','3.5',80,120,'Support can go wrong, {Btoo.}','h1');
+T('3.4','3.4',800,790,'The check passes. The error is {Bstill} {Bthere.}','h3 center');
+T('3.5','3.5',800,790,'An important shape, damaged — {Bunnoticed?}','h3 center');
 
 /* 04 three research questions + the role trio */
 const RQ=[['RQ1','What kinds of AI use might players be more willing to accept?','Acceptance'],['RQ2','Which parts should the LLM handle — and which should specialized tools handle?','Responsibility'],['RQ3','Can these roles work in one system the artist can control?','Integration']];
 RQ.forEach(([id,q,w],n)=>{const x=80+n*490,fk='4.'+(n+2);
-  const keys={'4.1':{o:1,x,y:250,h:380},'4.5':{o:0,y:110,h:100},'14.1':{o:1,x,y:200,h:420,bc:''},'15.1':{o:0}};keys[fk]={...keys[fk],bc:'var(--llm)',y:220};if(n<2)keys['4.'+(n+3)]={bc:'',y:250};
-  keys['14.'+(n+2)]={bc:'var(--llm)',y:180};if(n<2)keys['14.'+(n+3)]={bc:'',y:200};keys['14.5']={bc:'',y:120,o:0};
+  const keys={'4.1':{o:1,x,y:250,h:380},'4.5':{o:0,y:110,h:100},'12.1':{o:1,x,y:200,h:420,bc:''},'13.1':{o:0}};keys[fk]={...keys[fk],bc:'var(--llm)',y:220};if(n<2)keys['4.'+(n+3)]={bc:'',y:250};
+  keys['12.'+(n+2)]={bc:'var(--llm)',y:180};if(n<2)keys['12.'+(n+3)]={bc:'',y:200};keys['12.5']={bc:'',y:120,o:0};
   A(`<div class="h1 cL">${id}</div><div class="k" style="margin-top:20px">${w}</div>`,'card',{x,y:300,w:460,h:380},keys);
   T(fk,'4.4',x+30,420,wrap(q,23),'h3');
 });
@@ -266,34 +262,31 @@ wire('M425 370 H635','5.4','5.7','artist');wire('M965 370 H1175','5.5','5.7','ll
 
 /* 06 False Success (dark) */
 T('6.1','6.1',800,300,'False\n{BSuccess}','h0 center chars').style.fontSize='170px';
-T('6.3','6.3',800,130,'Runs without errors. “Everything is fine.”','h2 center');
-T('6.4','6.4',800,130,'…but the condition was {Bwrong.}','h2 center');
-T('6.8','6.8',800,130,'This is my case','h2 center');
-A('<div class="h2 cB">✕ Error</div><div class="p" style="margin-top:14px">The artist knows something broke.</div>','card',{x:180,y:320,w:560,h:220},{'6.13':{o:1},'6.14':{o:0}});
-A('<div class="h2 cO">✓ False success</div><div class="p" style="margin-top:14px">No obvious warning.</div>','card',{x:860,y:320,w:560,h:220},{'6.13':{o:1},'6.14':{o:0}});
+T('6.2','6.2',800,130,'Runs without errors. “Everything is fine.”','h2 center');
+T('6.3','6.3',800,130,'…but the condition was {Bwrong.}','h2 center');
 /* the ten fixed cases, one click per stage: request fixed → check generated → result as expected */
 const FAILED=[8,10],OUTCOME={1:'ok',2:'false',3:'ok',4:'ok',5:'ok',6:'ok',7:'ok',8:'none',9:'false',10:'none'};
 const LOOK={ok:['✓','ok'],no:['✕','bad'],false:['✓?','bad'],none:['✕','mute']};
 for(let n=1;n<=10;n++){const x=150+((n-1)%5)*270,y=250+Math.floor((n-1)/5)*220,id='V-'+String(n).padStart(2,'0');
-  const stage=[['6.5','ok','request fixed'],['6.6',FAILED.includes(n)?'no':'ok',FAILED.includes(n)?'not generated':'generated'],
-    ['6.7',OUTCOME[n],{ok:'as expected',false:'false success',none:'not generated'}[OUTCOME[n]]]];
-  const keys={'6.8':{o:0,s:.8}};for(const[step,look]of stage)keys[step]={o:look==='none'?.35:1,x,y,s:1,bc:look==='mute'||look==='none'?'var(--line)':`var(--${LOOK[look][1]})`};
+  const stage=[['6.4','ok','request fixed'],['6.5',FAILED.includes(n)?'no':'ok',FAILED.includes(n)?'not generated':'generated'],
+    ['6.6',OUTCOME[n],{ok:'as expected',false:'false success',none:'not generated'}[OUTCOME[n]]]];
+  const keys={'6.7':{o:0,s:.8}};for(const[step,look]of stage)keys[step]={o:look==='none'?.35:1,x,y,s:1,bc:look==='mute'||look==='none'?'var(--line)':`var(--${LOOK[look][1]})`};
   const d=A('','card',{x,y:y+60,w:220,h:170,s:.8},keys);
   hooks.push(i=>{let now=stage[0];for(const st of stage)if(i>=at(st[0]))now=st;const[mark,tone]=LOOK[now[1]];
     d.innerHTML=`<div style="font-size:54px;line-height:1.2;text-align:center;color:var(--${tone})">${mark}</div><div class="h3" style="text-align:center">${id}</div><div class="s" style="text-align:center">${now[2]}</div>`})}
 /* the three stages along the top */
-art('6.5','6.7',[['6.5','① Request fixed','10 / 10'],['6.6','② Check generated','8 / 10'],['6.7','③ Worked as expected','6 / 10']].map(([step,name,count],i)=>{const x=150+i*450;
+art('6.4','6.6',[['6.4','① Request fixed','10 / 10'],['6.5','② Check generated','8 / 10'],['6.6','③ Worked as expected','6 / 10']].map(([step,name,count],i)=>{const x=150+i*450;
   return`<g class="g" data-in="${step}"><rect class="win" x="${x}" y="112" width="400" height="104" rx="22"/><text class="mu" x="${x+200}" y="150" text-anchor="middle" font-size="24">${name}</text><text x="${x+200}" y="196" text-anchor="middle" font-size="40" font-weight="600">${count}</text></g>`}).join(''));
 /* why two of them stopped */
-art('6.6','6.7',[[800,'V-08','Tried to move','the timeline'],[1340,'V-10','0 of 4 attempts','finished']].map(([x,id,one,two],i)=>
-  `<g class="pop" data-in="6.6" style="transition-delay:${.4+i*.25}s"><path d="M${x-14} 682L${x} 660L${x+14} 682Z" fill="var(--bad)"/><rect x="${x-125}" y="680" width="250" height="88" rx="18" fill="var(--bad)"/><text x="${x}" y="716" text-anchor="middle" font-size="24" style="fill:#fff">${one}</text><text x="${x}" y="748" text-anchor="middle" font-size="24" style="fill:#fff">${two}</text></g>`).join(''));
-T('6.7','6.7',800,792,'{B2} {Bfalse} {Bsuccess} (V-02, V-09) · from trial notes, not a failure rate','h3 center');
-T('6.14','6.14',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
-T('6.15','6.15',800,190,'Verify both','k center');
-A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.15':{o:1},'7.1':{o:0}});
-A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.15':{o:1},'7.1':{o:0}});
-A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.15':{o:1},'7.1':{o:0}});
-wire('M470 455 C470 540 650 520 700 598','6.15','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.15','6','artist');
+art('6.5','6.6',[[800,'V-08','Tried to move','the timeline'],[1340,'V-10','0 of 4 attempts','finished']].map(([x,id,one,two],i)=>
+  `<g class="pop" data-in="6.5" style="transition-delay:${.4+i*.25}s"><path d="M${x-14} 682L${x} 660L${x+14} 682Z" fill="var(--bad)"/><rect x="${x-125}" y="680" width="250" height="88" rx="18" fill="var(--bad)"/><text x="${x}" y="716" text-anchor="middle" font-size="24" style="fill:#fff">${one}</text><text x="${x}" y="748" text-anchor="middle" font-size="24" style="fill:#fff">${two}</text></g>`).join(''));
+T('6.6','6.6',800,792,'{B2} {Bfalse} {Bsuccess} (V-02, V-09) · from trial notes, not a failure rate','h3 center');
+T('6.11','6.11',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
+T('6.12','6.12',800,190,'Verify both','k center');
+A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.12':{o:1},'7.1':{o:0}});
+A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.12':{o:1},'7.1':{o:0}});
+A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.12':{o:1},'7.1':{o:0}});
+wire('M470 455 C470 540 650 520 700 598','6.12','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.12','6','artist');
 
 /* 07 LOD (the mesh itself is drawn on the canvas) */
 T('7.1','7.1',80,330,'LOD','h0 chars').style.fontSize='220px';
@@ -309,129 +302,107 @@ T('7.8','7.8',80,120,'Can settings preserve what {Amatters?}','h1');
 
 /* 08 reducer comparison at 25%, followed by the matched outputs in validation/summary/lod.csv */
 T('8.1','8.1',800,390,'Two separate experiments','h0 center');
-T('8.2','8.4',80,110,'Experiment 1 · same target: 4,136 triangles','h2');
+T('8.2','8.2',80,110,'Experiment 1 · same target: 4,136 triangles','h2');
 const cols=[['Silhouette IoU','higher is better',[.99050,.99221,.99421],.985,.996,v=>v.toFixed(4)],['Mean surface error','lower is better',[.1103,.1043,.0647],0,.12,v=>v.toFixed(3)],['Generation time','lower is better',[21.8,20.6,.20],0,23,v=>v.toFixed(1)+' s']];
 const names=['Standard QEM','Semantic QEM','Maya polyReduce'],tints=['var(--mute)','var(--llm)','var(--engine)'];
 cols.forEach(([title,hint,vals,lo,hi,fmt],c)=>{const x=80+c*490;
-  const d=A(`<div class="h3">${title}</div><div class="s">${hint}</div>`+vals.map((v,r)=>`<div style="margin-top:34px" class="row r${r}"><div style="display:flex;justify-content:space-between;font-size:23px"><span>${names[r]}</span><b class="mono">${fmt(v)}</b></div><div class="bar" style="margin-top:10px;background:${tints[r]};width:100%;transform:scaleX(0)"></div></div>`).join('')+(c?'':'<div class="s" style="margin-top:18px">axis starts at 0.985</div>'),'card',{x,y:260,w:460,h:470},{'8.2':{o:1},'8.5':{o:0}});
-  const s=at('8.2'),three=at('8.3'),four=at('8.4');
-  hooks.push(i=>{d.querySelectorAll('.bar').forEach((b,r)=>{const show=i>=s&&(r<2?i>=three:i>=four)&&within(i,'8.2','8.4');b.style.transform=`scaleX(${show?Math.max(.012,(vals[r]-lo)/(hi-lo)):0})`});
-    d.querySelectorAll('.row').forEach((row,r)=>{row.style.transition='opacity .6s';row.style.opacity=i===three&&r===2?.25:i===four&&r<2?.35:1})})});
-T('8.3','8.3',800,780,'Semantic QEM: {Lslightly} better than Standard QEM','h3 center');
-T('8.4','8.4',800,780,'polyReduce: much faster, lower overall surface error','h3 center');
-T('8.5','8.5',80,110,'Experiment 2 · same reducer, same triangle count','h2');
+  const d=A(`<div class="h3">${title}</div><div class="s">${hint}</div>`+vals.map((v,r)=>`<div style="margin-top:34px" class="row r${r}"><div style="display:flex;justify-content:space-between;font-size:23px"><span>${names[r]}</span><b class="mono">${fmt(v)}</b></div><div class="bar" style="margin-top:10px;background:${tints[r]};width:100%;transform:scaleX(0)"></div></div>`).join('')+(c?'':'<div class="s" style="margin-top:18px">axis starts at 0.985</div>'),'card',{x,y:260,w:460,h:470},{'8.2':{o:1},'8.3':{o:0}});
+    hooks.push(i=>d.querySelectorAll('.bar').forEach((b,r)=>b.style.transform=`scaleX(${within(i,'8.2','8.2')?Math.max(.012,(vals[r]-lo)/(hi-lo)):0})`))});
+T('8.2','8.2',800,780,'polyReduce: much faster, lower overall surface error','h3 center');
+T('8.3','8.3',80,110,'Experiment 2 · same reducer, same triangle count','h2');
 A('<table class="lod-budget"><caption class="h3">Matched output triangles</caption><thead><tr><th scope="col">Test model</th><th scope="col">25% target</th><th scope="col">10% target</th></tr></thead><tbody>'+
   [['Robot','2,160','864'],['Jar','702','280'],['Machine cover','982','392']].map(([name,a,b])=>
     `<tr><th scope="row">${name}</th><td>${a}</td><td>${b}</td></tr>`).join('')+'</tbody></table>',
-  'card',{x:220,y:240,w:1160},{'8.5':{o:1},'8.6':{o:0}});
-T('8.5','8.5',800,650,'Maya polyReduce · same settings except for the weights','h3 center');
-for(const[a,b]of[['8.6','8.7'],['8.9','8.9']]){T(a,b,80,120,'What the AI weights changed','h1');T(a,b,80,214,'Surface error compared with a uniform preset','h3 cM')}
+  'card',{x:220,y:240,w:1160},{'8.3':{o:1},'8.4':{o:0}});
+T('8.3','8.3',800,650,'Maya polyReduce · same settings except for the weights','h3 center');
+for(const[a,b]of[['8.4','8.5'],['8.7','8.7']]){T(a,b,80,120,'What the AI weights changed','h1');T(a,b,80,214,'Surface error compared with a uniform preset','h3 cM')}
 [
-  ['Priority region','36–71%','Less error in all 6 cases','cO','8.6'],
-  ['Whole mesh','14–32%','More error in all 6 cases','lod-more','8.7'],
+  ['Priority region','36–71%','Less error in all 6 cases','cO','8.4'],
+  ['Whole mesh','14–32%','More error in all 6 cases','lod-more','8.5'],
 ].forEach(([title,range,detail,tone,step],i)=>A(
   `<div class="h3">${title}</div><div class="num ${tone}" style="font-size:104px;margin:30px 0 24px">${range}</div><div class="h3 cM">${detail}</div>`,
-  'card',{x:80+i*740,y:310,w:700,h:280},{[step]:{o:1},'8.8':{o:0},'8.9':{o:1},'8.10':{o:0}}));
-T('8.8','8.8',80,120,'Same 280 triangles','h1');
-T('8.8','8.8',80,214,'Jar at 10% · one of six cases','h3 cM');
-art('8.8','8.8',[['source','Source · 2,812 triangles','mu'],['fixed','Uniform preset · 280','mu'],['ai','AI weights · 280','']].map(([n,label,tone],i)=>{const x=80+i*500;
-  return`<g class="g" data-in="8.8" style="transition-delay:${i*.15}s"><image href="${SHOT['jar-'+n]}" x="${x}" y="270" width="440" height="440"/><text class="${tone}" x="${x+220}" y="752" text-anchor="middle" font-size="30">${label}</text></g>`}).join(''));
-T('8.8','8.8',800,788,'Priority-region error {L0.578%} {L→} {L0.267%}   ·   whole-mesh error {A0.535%} {A→} {A0.607%}','h3 center');
-T('8.9','8.9',800,670,'Simple priority rule beat AI on local error in {L3} {Lof} {L6} {Lcases.}','h3 center');
-T('8.10','8.10',80,120,'What this comparison covers','h1');
+  'card',{x:80+i*740,y:310,w:700,h:280},{[step]:{o:1},'8.6':{o:0},'8.7':{o:1},'8.8':{o:0}}));
+T('8.6','8.6',80,120,'Same 280 triangles','h1');
+T('8.6','8.6',80,214,'Jar at 10% · one of six cases','h3 cM');
+art('8.6','8.6',[['source','Source · 2,812 triangles','mu'],['fixed','Uniform preset · 280','mu'],['ai','AI weights · 280','']].map(([n,label,tone],i)=>{const x=80+i*500;
+  return`<g class="g" data-in="8.6" style="transition-delay:${i*.15}s"><image href="${SHOT['jar-'+n]}" x="${x}" y="270" width="440" height="440"/><text class="${tone}" x="${x+220}" y="752" text-anchor="middle" font-size="30">${label}</text></g>`}).join(''));
+T('8.6','8.6',800,788,'Priority-region error {L0.578%} {L→} {L0.267%}   ·   whole-mesh error {A0.535%} {A→} {A0.607%}','h3 center');
+T('8.7','8.7',800,670,'Simple priority rule beat AI on local error in {L3} {Lof} {L6} {Lcases.}','h3 center');
+T('8.8','8.8',80,120,'What this comparison covers','h1');
 [
-  ['Measured','Three test models\nwith known regions','8.10'],
-  ['Still to compare','Weights chosen\nby artists','8.10'],
+  ['Measured','Three test models\nwith known regions','8.8'],
+  ['Still to compare','Weights chosen\nby artists','8.8'],
 ].forEach(([title,detail,step],i)=>A(`<div class="k">${title}</div><div class="h2" style="margin-top:24px">${detail.replace('\n','<br>')}</div>`,
-  'card',{x:80+i*740,y:320,w:700,h:218},{[step]:{o:1},'8.11':{o:0}}));
-T('8.11','8.11',800,260,'The LLM suggests weights.\n{LSpecialized} {LTools} reduce the mesh.','h1 center');
-wire('M525 615 H645','8.11','8.11','artist');wire('M955 615 H1075','8.11','8.11','llm');
-T('8.12','8.12',800,150,'Evaluate them {Aseparately}','h1 center');
+  'card',{x:80+i*740,y:320,w:700,h:218},{[step]:{o:1},'8.9':{o:0}}));
+T('8.9','8.9',800,260,'The LLM suggests weights.\n{LSpecialized} {LTools} reduce the mesh.','h1 center');
+wire('M525 615 H645','8.9','8.9','artist');wire('M955 615 H1075','8.9','8.9','llm');
+T('8.10','8.10',800,150,'Evaluate them {Aseparately}','h1 center');
 /* 09 roles */
-T('9.1','9.1',800,370,'My understanding\n{Lchanged.}','h0 center');
-T('9.2','9.3',80,120,'Planned from the start: {Mlanguage} {M≠} {Mexecution}','h2');
-T('9.3','9.3',80,200,'…but the focus was {Lflexibility}','h1');
-T('9.4','9.5',80,120,'What the two studies showed','h2');
-A('<div class="k">AssetChecker</div><div class="h2" style="margin-top:20px">Looks right,<br><span class="cB">checks wrong</span></div>','card',{x:200,y:300,w:540,h:300},{'9.4':{o:1},'9.6':{o:0,s:.8}});
-A('<div class="k">LOD study</div><div class="h2" style="margin-top:20px">Same tool and budget,<br><span class="cL">different trade-offs</span></div>','card',{x:860,y:300,w:540,h:300},{'9.5':{o:1},'9.6':{o:0,s:.8}});
-T('9.6','9.10',80,120,'Clearer roles','h1');
-wire('M460 480 H640','9.8','9.10','artist');wire('M960 480 H1140','9.9','9.10','llm');
-wire('M1300 645 C1300 860 300 860 300 645','9.10','9.10','ok');
-T('9.10','9.10',800,688,'Compare settings & result with the {Aoriginal} {Arequest}','h3 center');
-T('9.11','9.11',800,240,'{MWhere} {Mcan} {MAI} {Mhelp?}','h1 center');
-T('9.11','9.11',800,380,'↓','h1 center',200);
-T('9.11','9.11',800,510,'What should AI be {Lresponsible} {Lfor}\n— and how do we {Lcontrol} it?','h1 center',350);
+T('9.1','9.1',80,120,'What the two studies showed','h2');
+A('<div class="k">AssetChecker</div><div class="h2" style="margin-top:20px">Looks right,<br><span class="cB">checks wrong</span></div>','card',{x:200,y:300,w:540,h:300},{'9.1':{o:1},'9.2':{o:0,s:.8}});
+A('<div class="k">LOD study</div><div class="h2" style="margin-top:20px">Same tool and budget,<br><span class="cL">different trade-offs</span></div>','card',{x:860,y:300,w:540,h:300},{'9.1':{o:1},'9.2':{o:0,s:.8}});
+T('9.2','9.5',80,120,'Clearer roles','h1');
+wire('M460 480 H640','9.3','9.5','artist');wire('M960 480 H1140','9.4','9.5','llm');
+wire('M1300 645 C1300 860 300 860 300 645','9.5','9.5','ok');
+T('9.5','9.5',800,688,'Compare settings & result with the {Aoriginal} {Arequest}','h3 center');
+T('9.6','9.6',800,240,'{MWhere} {Mcan} {MAI} {Mhelp?}','h1 center');
+T('9.6','9.6',800,380,'↓','h1 center',200);
+T('9.6','9.6',800,510,'What should AI be {Lresponsible} {Lfor}\n— and how do we {Lcontrol} it?','h1 center',350);
 
 /* 10 MayaAgent hub */
 T('10.1','10.1',800,370,'MayaAgent','h0 center chars').style.fontSize='150px';
 T('10.1','10.1',800,570,'Working prototype · in development','h3 center cM');
-wire('M375 470 H605','10.3','10','artist');
+wire('M375 470 H605','10.3','10.6','artist');
 [['Asset check','10.4'],['Mesh optimization (LOD)','10.4'],['Read-only research','10.6'],['Other existing functions','10.6']].forEach(([n,k],r)=>{
-  A(n,'pill',{x:1120,y:250+r*130,w:380},{'10.3':{o:.35},[k]:{o:1},'10.5':{o:r<2?1:.35},'10.6':{o:1},'11.1':{o:0}});
-  wire(`M885 470 C1000 470 1000 ${280+r*130} 1112 ${280+r*130}`,r<2?'10.4':'10.6','10','llm')});
+  A(n,'pill',{x:1120,y:250+r*130,w:380},{'10.3':{o:.35},[k]:{o:1},'10.5':{o:r<2?1:.35},'10.6':{o:1},'10.7':{o:0}});
+  wire(`M885 470 C1000 470 1000 ${280+r*130} 1112 ${280+r*130}`,r<2?'10.4':'10.6','10.6','llm')});
 T('10.5','10.5',800,780,'No new operation generated every time','h2 center');
 T('10.6','10.6',800,780,'One interface, {Lseveral} {Lspecialized} {Ltools}','h2 center');
-A('','dot',{x:230,y:560},{'10.2':{o:1},'10.3':{x:738,y:590},'10.4':{x:1095,y:268},'11.1':{o:0}});
+A('','dot',{x:230,y:560},{'10.2':{o:1},'10.3':{x:738,y:590},'10.4':{x:1095,y:268},'10.7':{o:0}});
 
 /* 11 controlled flow */
-T('11.1','11.1',800,370,'Clear roles are\n{Bnot} {Benough.}','h0 center');
-T('11.2','11.2',80,120,'Wrong settings can lead to a {Bwrong} {Bresult}','h1');
-A('<div class="mono" style="font-size:26px">wrong settings</div>','card',{x:220,y:400,w:340,h:110,bc:'var(--bad)'},{'11.2':{o:1},'11.3':{o:0}});
-A('<div class="mono cB" style="font-size:26px">wrong result</div>','card',{x:1040,y:400,w:340,h:110,bc:'var(--bad)'},{'11.2':{o:1},'11.3':{o:0}});
-wire('M565 455 H675','11.2','11.2','bad');wire('M925 455 H1035','11.2','11.2','bad');
-T('11.3','11.7',80,120,'Controlled assistance','h1');
-A('<div class="k cO">Read-only</div><div class="h3" style="margin-top:14px">Investigate<br>No scene changes</div>','card',{x:100,y:260,w:400,h:180},{'11.3':{o:1},'11.4':{o:.35},'11.8':{o:0}});
-[['Plan','review',  '11.4'],['Approve','by the artist','11.4'],['Execute','change the scene','11.3'],['Verify','check the result','11.5']].forEach(([b,s,k],n)=>{
-  A(`<b>${b}</b><span>${s}</span>`,'node '+(n<2?'nA':n===2?'nE':'nL'),{x:100+n*370,y:520,w:290,h:150},{'11.3':{o:.35},[k]:{o:1},'11.6':{o:.45},'11.7':{o:n<2?1:.25},'11.8':{o:0}})});
-[0,1,2].forEach(n=>wire(`M${395+n*370} 595 H${465+n*370}`,'11.4','11.7'));
-wire('M990 675 C990 800 250 800 250 675','11.6','11.6','artist');
-T('11.6','11.6',620,790,'↶ Undo supported operations','h3 center cA');
-A('■ STOP — required information is missing','pill',{x:470,y:760},{'11.7':{o:1},'11.8':{o:0}}).style.cssText+=';color:#fff;background:var(--bad);border-color:var(--bad)';
-T('11.8','11.8',800,370,'{MNot} {Mfull} {Mautomation.}','h0 center');
-T('11.9','11.9',800,330,'Useful help —\nimportant decisions\nstay in the {Aartist\'s} {Ahands.}','h0 center');
+T('11.1','11.1',80,120,'Wrong settings can lead to a {Bwrong} {Bresult}','h1');
+A('<div class="mono" style="font-size:26px">wrong settings</div>','card',{x:220,y:400,w:340,h:110,bc:'var(--bad)'},{'11.1':{o:1},'11.2':{o:0}});
+A('<div class="mono cB" style="font-size:26px">wrong result</div>','card',{x:1040,y:400,w:340,h:110,bc:'var(--bad)'},{'11.1':{o:1},'11.2':{o:0}});
+wire('M565 455 H675','11.1','11.1','bad');wire('M925 455 H1035','11.1','11.1','bad');
+T('11.2','11.6',80,120,'Controlled assistance','h1');
+A('<div class="k cO">Read-only</div><div class="h3" style="margin-top:14px">Investigate<br>No scene changes</div>','card',{x:100,y:260,w:400,h:180},{'11.2':{o:1},'11.3':{o:.35},'11.7':{o:0}});
+[['Plan','review',  '11.3'],['Approve','by the artist','11.3'],['Execute','change the scene','11.2'],['Verify','check the result','11.4']].forEach(([b,s,k],n)=>{
+  A(`<b>${b}</b><span>${s}</span>`,'node '+(n<2?'nA':n===2?'nE':'nL'),{x:100+n*370,y:520,w:290,h:150},{'11.2':{o:.35},[k]:{o:1},'11.5':{o:.45},'11.6':{o:n<2?1:.25},'11.7':{o:0}})});
+[0,1,2].forEach(n=>wire(`M${395+n*370} 595 H${465+n*370}`,'11.3','11.6'));
+wire('M990 675 C990 800 250 800 250 675','11.5','11.5','artist');
+T('11.5','11.5',620,790,'↶ Undo supported operations','h3 center cA');
+A('■ STOP — required information is missing','pill',{x:470,y:760},{'11.6':{o:1},'11.7':{o:0}}).style.cssText+=';color:#fff;background:var(--bad);border-color:var(--bad)';
+T('11.7','11.7',800,330,'Useful help —\nimportant decisions\nstay in the {Aartist\'s} {Ahands.}','h0 center');
 
-/* 12 prototype capabilities; 13 planned evaluation with artists */
-T('12.1','12.5',80,120,'Working in Maya','h1');
-[
-  ['Inspect','Read the scene without changing it','12.2'],
-  ['Edit','Run an individual edit with approval','12.3'],
-  ['Undo','Restore a supported edit','12.4'],
-].forEach(([title,detail,step],i)=>A(
-  `<div class="h2">${title}</div><div class="p" style="margin-top:20px">${detail}</div>`,
-  'card',{x:80+i*490,y:300,w:460,h:190},{[step]:{o:1},'12.4':{o:0},'12.5':{o:1},'13.1':{o:0}}));
-art('12.4','12.4',[['undo-request',398,190,225,'Request: move every mesh to the origin'],['undo-result',754,189,436,'Done · post-check passed'],['undo-undone',488,149,643,'The last operation was undone']].map(([n,w,h,y,label],i)=>
-  `<g class="g" data-in="12.4" style="transition-delay:${i*.35}s"><image href="${SHOT[n]}" x="${n==='undo-request'?436:80}" y="${y}" width="${w}" height="${h}"/><text x="900" y="${y+h/2+10}" font-size="30">${label}</text></g>`).join('')+
+/* 10 (last beat) where the prototype stands */
+T('10.7','10.7',80,120,'Working in Maya','h1');
+art('10.7','10.7',[['undo-request',398,190,225,'Request: move every mesh to the origin'],['undo-result',754,189,436,'Done · post-check passed'],['undo-undone',488,149,643,'The last operation was undone']].map(([n,w,h,y,label],i)=>
+  `<g class="g" data-in="10.7" style="transition-delay:${i*.35}s"><image href="${SHOT[n]}" x="${n==='undo-request'?436:80}" y="${y}" width="${w}" height="${h}"/><text x="900" y="${y+h/2+10}" font-size="30">${label}</text></g>`).join('')+
   '<text class="mu" x="900" y="790" font-size="24">Prototype chat screen · impact not measured</text>');
-T('12.5','12.5',80,615,'Multi-tool workflows are still in development.','h2 cM');
-T('13.1','13.4',80,120,'Does it help artists in practice?','h1');
-T('13.1','13.4',80,220,'Production impact has yet to be measured.','h3 cM');
-T('13.2','13.4',80,340,'Planned comparison · same Maya tasks with and without MayaAgent','h2');
-['Task completion','Working time','Artist control'].forEach((title,i)=>A(
-  `<div class="h3">${title}</div>`,'card',{x:80+i*490,y:485,w:460,h:100},
-  {'13.3':{o:1},'14.1':{o:0}}));
-T('13.4','13.4',80,670,'When does the prototype help in a real workflow?','h2 cL');
+T('10.7','10.7',800,826,'Multi-tool workflows are still in development.','h3 center cM');
 
 /* 14 answers (RQ cards return from slide 04) */
-T('14.1','14.4',80,100,'Back to the three questions','h1');
+T('12.1','12.4',80,100,'Back to the three questions','h1');
 /* each card keeps its question in a few words; the answer pops in under it, one beat at a time */
 [['Which AI use is\nacceptable?','Not tested yet','Surveys set the focus'],
  ['Who does what?','A clearer division','Check settings and results'],
- ['One system the\nartist controls?','Working prototype','Impact on artists: open']].forEach(([q,answer,detail],n)=>{const x=80+n*490,step='14.'+(n+2);
-  T('14.1','14.4',x+30,358,q,'h3',n*120);
-  const keys={[step]:{o:1,s:1,y:463},'14.5':{o:0}};if(n<2)keys['14.'+(n+3)]={y:474};
+ ['One system the\nartist controls?','Working prototype','Impact on artists: open']].forEach(([q,answer,detail],n)=>{const x=80+n*490,step='12.'+(n+2);
+  T('12.1','12.4',x+30,358,q,'h3',n*120);
+  const keys={[step]:{o:1,s:1,y:463},'12.5':{o:0}};if(n<2)keys['12.'+(n+3)]={y:474};
   A(`<div class="h3 cL">→ ${answer}</div><div class="s" style="margin-top:10px;font-size:24px">${detail}</div>`,'card',{x:x+20,y:480,w:420,h:122,s:.6,bc:'var(--llm)'},keys).style.padding='16px 28px';
 });
-T('14.5','14.6',800,280,'Then: {Lflexibility}','h0 center');
-T('14.6','14.6',800,450,'Now: flexibility\n+ {Overifiability} + {Acontrol}','h0 center',200);
+T('12.5','12.6',800,280,'Then: {Lflexibility}','h0 center');
+T('12.6','12.6',800,450,'Now: flexibility\n+ {Overifiability} + {Acontrol}','h0 center',200);
 
 /* 15 conclusion (dark, the head returns) */
-T('15.1','15.1',80,110,'Next steps','h1');
-['Player acceptance','Benefit for artists','Complete multi-tool workflows'].forEach((w,n)=>A(w,'pill',{x:80,y:280+n*110},{'15.1':{o:1},'15.2':{o:0}}).style.fontSize='32px');
-T('15.2','15.2',80,370,'My conclusion\nis simple.','h0');
-T('15.3','15.4',80,230,'Connect what the\n{Aartist} {Awants}\nto what existing tools\ncan do {Lreliably.}','h1');
-T('15.4','15.4',80,650,'The important decisions stay with the {Aartist.}','h3');
-T('15.5','15.5',80,330,'Thank you\nfor listening.','h0');
-T('15.5','15.5',84,580,'Sota Suzuki — Q&A','h3 cM');
+T('13.1','13.1',80,110,'Next steps','h1');
+['Player acceptance','Benefit for artists','Complete multi-tool workflows'].forEach((w,n)=>A(w,'pill',{x:80,y:280+n*110},{'13.1':{o:1},'13.2':{o:0}}).style.fontSize='32px');
+T('13.2','13.2',80,370,'My conclusion\nis simple.','h0');
+T('13.3','13.4',80,230,'Connect what the\n{Aartist} {Awants}\nto what existing tools\ncan do {Lreliably.}','h1');
+T('13.4','13.4',80,650,'The important decisions stay with the {Aartist.}','h3');
+T('13.5','13.5',80,330,'Thank you\nfor listening.','h0');
+T('13.5','13.5',84,580,'Sota Suzuki — Q&A','h3 cM');
 
 /* ================= CANVAS: particles and head mesh ================= */
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),N=1799;
@@ -469,15 +440,15 @@ function paint(k){pen.fillStyle=k.style;pen.fill(k.path);k.path=new Path2D();k.n
 function flushDots(){for(const k of inks.values())if(k.n)paint(k);inks.clear()}
 const P=Array.from({length:N},()=>({x:rnd()*1600,y:rnd()*900,a:0,r:2,c:[120,130,150],d:.03+rnd()*.07,rx:rnd()*1600,ry:rnd()*900,ph:rnd()*6.28,j:rnd()}));
 /* each entry holds until the next one */
-const PK=[['1.1',{m:'head',x:1235,y:455,R:285,a:.95}],['1.3',{m:'head',x:1190,y:450,R:300,a:.45}],['1.5',{m:'head',x:1220,y:450,R:330,a:.8}],
+const PK=[['1.1',{m:'head',x:1235,y:455,R:285,a:.95}],['1.3',{m:'head',x:1190,y:450,R:300,a:.45}],['1.4',{m:'head',x:1220,y:450,R:330,a:.8}],
   ['2.1',{m:'ambient',a:.5}],['2.2',{m:'grid',a:1,t:0}],['2.3',{m:'grid',a:1,t:1}],['2.4',{m:'grid',a:1,t:2}],['2.5',{m:'grid',a:.55,t:2}],['2.6',{m:'ambient',a:.3}],
   ['3.1',{m:'two',a:.28}],['3.2',{m:'two',a:.8}],['3.3',{m:'two',a:.8,focus:1}],['3.4',{m:'ambient',a:.18,focus:0}],['4.1',{m:'ambient',a:.14}],['6.1',{m:'ambient',a:.2,red:1}],['7.1',{m:'ambient',a:.1,red:0}],
-  ['9.1',{m:'head',x:800,y:450,R:380,a:.16}],['9.2',{m:'ambient',a:.14}],['10.1',{m:'ring',a:.45}],['10.2',{m:'ambient',a:.14}],['15.1',{m:'head',x:1180,y:450,R:310,a:.7}],['15.5',{m:'head',x:1150,y:450,R:340,a:1}]].map(([k,v])=>[at(k),v]);
-const MK=[['1.1',{x:1235,y:455,r:285,hi:0,lo:.35,sem:0}],['1.3',{lo:.15}],['1.5',{x:1220,r:330,lo:.3}],['2.1',{lo:0}],
-  ['3.2',{x:1200,y:430,r:190,hi:.8,lo:0}],['3.3',{x:1080,y:462,r:216,hi:.9}],['3.4',{hi:0}],['3.7',{lo:.1}],['4.1',{lo:0}],
+  ['9.1',{m:'ambient',a:.14}],['10.1',{m:'ring',a:.45}],['10.2',{m:'ambient',a:.14}],['13.1',{m:'head',x:1180,y:450,R:310,a:.7}],['13.5',{m:'head',x:1150,y:450,R:340,a:1}]].map(([k,v])=>[at(k),v]);
+const MK=[['1.1',{x:1235,y:455,r:285,hi:0,lo:.35,sem:0}],['1.3',{lo:.15}],['1.4',{x:1220,r:330,lo:.3}],['2.1',{lo:0}],
+  ['3.2',{x:1200,y:430,r:190,hi:.8,lo:0}],['3.3',{x:1080,y:462,r:216,hi:.9}],['3.4',{hi:0}],['4.1',{lo:0}],
   ['7.1',{x:1100,y:545,r:265,hi:.9,lo:0}],['7.2',{x:800,y:545,hi:0,lo:1}],['7.3',{hi:.9,lo:0}],['7.4',{x:470,y:520,r:235,hi:.9,twin:1}],
   ['7.5',{x:1050,y:545,r:265,twin:0,hi:.85}],['7.6',{heat:1}],['7.7',{hi:0,sem:1}],['7.8',{x:800,heat:.6}],['8.1',{sem:0,heat:0}],
-  ['15.1',{x:1180,y:450,r:310,sem:.3,heat:0}],['15.3',{sem:.55,heat:.5}],['15.5',{x:1150,r:340,sem:.7}]].map(([k,v])=>[at(k),v]);
+  ['13.1',{x:1180,y:450,r:310,sem:.3,heat:0}],['13.3',{sem:.55,heat:.5}],['13.5',{x:1150,r:340,sem:.7}]].map(([k,v])=>[at(k),v]);
 const stateAt=(list,i)=>list.reduce((s,[k,v])=>k<=i?Object.assign(s,v):s,{});
 const M={x:1170,y:450,r:300,hi:0,lo:0,sem:0,heat:0,twin:0};
 const col={grey:[140,146,158],red:[224,50,43],pink:[244,150,140],blue:[36,87,230],light:[109,147,255],orange:[232,130,12]};
@@ -586,15 +557,15 @@ const ICON={
   nE:'<svg class="ic" viewBox="0 0 64 64"><g class="gear"><circle cx="32" cy="32" r="9"/><path d="M28 4h8l1.5 8 6 2.5 7-4.5 5.500 5.500-4.500 7 2.500 6 8 1.500v8l-8 1.500-2.500 6 4.500 7-5.500 5.500-7-4.500-6 2.500-1.500 8h-8l-1.500-8-6-2.500-7 4.500-5.500-5.500 4.500-7-2.500-6-8-1.500v-8l8-1.500 2.500-6-4.500-7 5.500-5.500 7 4.500 6-2.500z"/></g></svg>'};
 function role(cls,name,subs,keys){const d=A(ICON[cls]+`<b>${name}</b><span class="sub">${subs.map(([a,b,t])=>`<em data-in="${a}" data-out="${b}">${t}</em>`).join('')}</span>`,'node '+cls,{x:-400,y:300,w:300,h:240},keys);return d}
 const big9={w:300,h:300,y:330};
-role('nA','Artist',[['5.2','7.5','“Under 10,000 triangles”'],['7.5','8.11','“Protect the face”'],['8.11','9.2','what you want'],['9.2','10.2','decides what matters'],['10.2','11.1','“Check this asset.”']],
-  {'5.2':{o:1,x:100,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:1,x:70,y:240,w:300,h:192},'8.1':{o:0},'8.11':{o:1,x:220,y:500,w:300,h:230},'8.12':{o:0},
-   '9.2':{o:.45,x:150,...big9},'9.4':{o:0},'9.6':{o:.3},'9.7':{o:1,s:1.1},'9.8':{o:.55,s:1},'9.10':{o:1},'9.11':{o:0},'10.2':{o:1,x:90,y:345,w:280,h:250},'11.1':{o:0}});
-role('nL','LLM',[['5.4','7.5','drafts the rule'],['7.5','8.11','importance settings'],['8.11','8.12','clear instructions'],['8.12','9.2','Did it understand?'],['9.2','10.2','interprets & connects'],['10.2','11.1','selects a function']],
-  {'5.4':{o:1,x:640,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:455,w:300,h:192},'7.6':{o:1,s:1.05},'7.7':{o:.45,s:1},'8.1':{o:0},'8.11':{o:1,x:650,y:500,w:300,h:230},'8.12':{x:330,y:350,w:330,h:340},
-   '9.1':{o:0},'9.2':{o:.45,x:650,...big9},'9.4':{o:0},'9.6':{o:.3},'9.8':{o:1,s:1.1},'9.9':{o:.55,s:1},'9.10':{o:1},'9.11':{o:0},'10.3':{o:1,x:610,y:330,w:280,h:280},'11.1':{o:0}});
-role('nE','Specialized Tools',[['5.4','7.5','check the scene'],['7.5','8.11','reduce the mesh'],['8.11','8.12','mesh reduction'],['8.12','9.2','How well do they reduce?'],['9.2','11.1','do the technical work'],['11.2','11.3','work as designed']],
-  {'5.4':{o:1,x:1180,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:670,w:300,h:192},'7.7':{o:1,s:1.05},'8.1':{o:0},'8.11':{o:1,s:1,x:1080,y:500,w:300,h:230},'8.12':{x:940,y:350,w:330,h:340},
-   '9.1':{o:0},'9.2':{o:.45,x:1150,...big9},'9.4':{o:0},'9.6':{o:.3},'9.9':{o:1,s:1.1},'9.10':{s:1},'9.11':{o:0},'11.2':{o:1,x:660,y:310,w:280,h:270},'11.3':{o:0}});
+role('nA','Artist',[['5.2','7.5','“Under 10,000 triangles”'],['7.5','8.9','“Protect the face”'],['8.9','9.2','what you want'],['9.2','10.2','decides what matters'],['10.2','11.1','“Check this asset.”']],
+  {'5.2':{o:1,x:100,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:1,x:70,y:240,w:300,h:192},'8.1':{o:0},'8.9':{o:1,x:220,y:500,w:300,h:230},'8.10':{o:0},
+   '9.1':{o:0},'9.2':{o:1,s:1.1,x:150,...big9},'9.3':{o:.55,s:1},'9.5':{o:1},'9.6':{o:0},'10.2':{o:1,x:90,y:345,w:280,h:250},'10.7':{o:0}});
+role('nL','LLM',[['5.4','7.5','drafts the rule'],['7.5','8.9','importance settings'],['8.9','8.10','clear instructions'],['8.10','9.2','Did it understand?'],['9.2','10.2','interprets & connects'],['10.2','11.1','selects a function']],
+  {'5.4':{o:1,x:640,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:455,w:300,h:192},'7.6':{o:1,s:1.05},'7.7':{o:.45,s:1},'8.1':{o:0},'8.9':{o:1,x:650,y:500,w:300,h:230},'8.10':{x:330,y:350,w:330,h:340},
+   '9.1':{o:0},'9.2':{o:.3,x:650,...big9},'9.3':{o:1,s:1.1},'9.4':{o:.55,s:1},'9.5':{o:1},'9.6':{o:0},'10.3':{o:1,x:610,y:330,w:280,h:280},'10.7':{o:0}});
+role('nE','Specialized Tools',[['5.4','7.5','check the scene'],['7.5','8.9','reduce the mesh'],['8.9','8.10','mesh reduction'],['8.10','9.2','How well do they reduce?'],['9.2','10.7','do the technical work'],['11.1','11.2','work as designed']],
+  {'5.4':{o:1,x:1180,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:670,w:300,h:192},'7.7':{o:1,s:1.05},'8.1':{o:0},'8.9':{o:1,s:1,x:1080,y:500,w:300,h:230},'8.10':{x:940,y:350,w:330,h:340},
+   '9.1':{o:0},'9.2':{o:.3,x:1150,...big9},'9.4':{o:1,s:1.1},'9.5':{s:1},'9.6':{o:0},'11.1':{o:1,x:660,y:310,w:280,h:270},'11.2':{o:0}});
 
 /* ================= ILLUSTRATIONS ================= */
 function art(from,to,inner){const e=document.createElementNS(NS,'svg');e.setAttribute('class','art');e.innerHTML=`<g class="f" data-in="${from}" data-end="${to}">${inner}</g>`;stage.appendChild(e);return e}
@@ -638,16 +609,16 @@ function patch(x0,y0,cw,ch,cols,rows,hole){let o='';for(let j=0;j<rows;j++)for(l
   const q=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)];[[0,1,2],[0,2,3]].forEach((t,k)=>{if(i===hole[0]&&j===hole[1])return;const sh=188+Math.round(34*Math.sin(i*.8+j*1.3+k*.6));o+=`<path d="M${t.map(n=>q[n].map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="rgb(${sh-14},${sh-6},${sh+14})" stroke="#3d4450" stroke-width="1.2"/>`})}
   const h=hole,c=[x0+(h[0]+.5)*cw+(h[1]+.5)*cw*.18+Math.sin((h[1]+.5)*1.7+h[0]+.5)*5,y0+(h[1]+.5)*ch+Math.sin((h[0]+.5)*.9+(h[1]+.5)*.6)*14];return{o,c}}
 const p35=patch(560,310,70,62,6,6,[4,3]);
-art('3.5','3.5',`<g class="g" data-in="3.5">${win(470,220,660,520,'AI-generated check')}${p35.o}</g>
+art('3.4','3.4',`<g class="g" data-in="3.4">${win(470,220,660,520,'AI-generated check')}${p35.o}</g>
   <g class="scan" style="--d:390px"><path d="M495 290H1105" stroke="var(--ok)" stroke-width="4"/></g>
-  ${tick(1070,330,'var(--ok)','3.5')}
+  ${tick(1070,330,'var(--ok)','3.4')}
   <circle class="ping" cx="${p35.c[0]}" cy="${p35.c[1]}" r="38" stroke="var(--bad)" stroke-width="5"/><circle cx="${p35.c[0]}" cy="${p35.c[1]}" r="38" stroke="var(--bad)" stroke-width="3"/>`);
 versus();
 /* 03 optimisation flattens an important shape */
-art('3.6','3.6',`<g class="g" data-in="3.6">${solid(470,490,200,40,30,1.35,BLUE)}<text x="470" y="252" text-anchor="middle" font-size="28">before</text></g>
-  <path class="draw" data-in="3.6" pathLength="1" d="M700 450H880m-28-24l30 24-30 24" stroke="var(--mute)" stroke-width="5" style="transition-delay:.4s"/>
-  <g class="g" data-in="3.6" style="transition-delay:.6s">${solid(1110,490,200,9,7,1.35,CLAY)}<text x="1110" y="252" text-anchor="middle" font-size="28">after “optimization”</text></g>
-  <g class="pop" data-in="3.6" style="transition-delay:1.3s"><circle cx="1262" cy="520" r="54" stroke="var(--bad)" stroke-width="5" stroke-dasharray="12 9"/></g>`);
+art('3.5','3.5',`<g class="g" data-in="3.5">${solid(470,490,200,40,30,1.35,BLUE)}<text x="470" y="252" text-anchor="middle" font-size="28">before</text></g>
+  <path class="draw" data-in="3.5" pathLength="1" d="M700 450H880m-28-24l30 24-30 24" stroke="var(--mute)" stroke-width="5" style="transition-delay:.4s"/>
+  <g class="g" data-in="3.5" style="transition-delay:.6s">${solid(1110,490,200,9,7,1.35,CLAY)}<text x="1110" y="252" text-anchor="middle" font-size="28">after “optimization”</text></g>
+  <g class="pop" data-in="3.5" style="transition-delay:1.3s"><circle cx="1262" cy="520" r="54" stroke="var(--bad)" stroke-width="5" stroke-dasharray="12 9"/></g>`);
 
 /* 05 the tool, inside a viewport */
 const code=(x,y,t,d,delay,extra)=>`<text class="mono type ${extra||''}" data-in="${d}" x="${x}" y="${y}" font-size="24" style="transition-delay:${delay}ms">${t}</text>`;
@@ -660,48 +631,39 @@ art('5.2','5.7',`<g class="g" data-in="5.2">${win(330,520,420,300,'Maya · scene
 
 /* 06 false success: the check is green, a magnifier finds the hole */
 const p6=patch(590,330,62,52,6,6,[4,3]);
-const s6=art('6.2','6.4',`<g class="g" data-in="6.2">${win(80,300,400,250,'the request')}${code(115,420,'“Catch this','6.2',300)}${code(115,462,' problem.”','6.2',800)}</g>
+const s6=art('6.2','6.3',`<g class="g" data-in="6.2">${win(80,300,400,250,'the request')}${code(115,420,'“Catch this','6.2',300)}${code(115,462,' problem.”','6.2',800)}</g>
   <g class="g" data-in="6.2" style="transition-delay:.15s">${win(530,230,540,500,'Maya · scene')}${p6.o}</g>
-  <g class="g" data-in="6.3">${win(1120,300,400,250,'the check')}${code(1150,400,'run validator …','6.3',100)}${code(1150,450,'done','6.3',900)}<text class="mono f" data-in="6.3" x="1150" y="510" font-size="26" style="fill:var(--ok);transition-delay:1.5s">✓ 0 problems found</text></g>
-  <g style="opacity:1">${tick(1010,320,'var(--ok)','6.3')}</g>
-  <g class="f" data-in="6.4"><g class="lens" style="transform:translate(-190px,-150px)"><circle cx="${p6.c[0]}" cy="${p6.c[1]}" r="74" stroke="var(--bad)" stroke-width="10"/><path d="M${p6.c[0]+54} ${p6.c[1]+54}l64 64" stroke="var(--bad)" stroke-width="18" stroke-linecap="round"/></g>
+  <g class="g" data-in="6.2">${win(1120,300,400,250,'the check')}${code(1150,400,'run validator …','6.2',1300)}${code(1150,450,'done','6.2',2000)}<text class="mono f" data-in="6.2" x="1150" y="510" font-size="26" style="fill:var(--ok);transition-delay:2.5s">✓ 0 problems found</text></g>
+  <g style="opacity:1">${tick(1010,320,'var(--ok)','6.2')}</g>
+  <g class="f" data-in="6.3"><g class="lens" style="transform:translate(-190px,-150px)"><circle cx="${p6.c[0]}" cy="${p6.c[1]}" r="74" stroke="var(--bad)" stroke-width="10"/><path d="M${p6.c[0]+54} ${p6.c[1]+54}l64 64" stroke="var(--bad)" stroke-width="18" stroke-linecap="round"/></g>
     <circle class="ping" cx="${p6.c[0]}" cy="${p6.c[1]}" r="40" stroke="var(--bad)" stroke-width="5" style="animation-delay:1.3s"/></g>
-  <g class="g" data-in="6.4"><text x="280" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">the problem is still there</text></g>
-  <g class="g" data-in="6.4"><text x="1320" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">a different condition was checked</text></g>`);
-{const lens=s6.querySelector('.lens'),a=at('6.4');hooks.push(i=>lens.style.transform=i>=a?'translate(0,0)':'translate(-190px,-150px)')}
-art('6.8','6.8',`<g class="g" data-in="6.8"><text class="mu" x="90" y="262" font-size="30">Maya Outliner · the prefixes differ</text>
-    <image href="{{img:outliner}}" x="90" y="300" width="680" height="172"/></g>
-  <g class="pop" data-in="6.8" style="transition-delay:.7s"><ellipse cx="238" cy="358" rx="62" ry="33" stroke="var(--bad)" stroke-width="6"/><ellipse cx="303" cy="438" rx="78" ry="33" stroke="var(--bad)" stroke-width="6"/></g>
-  <g class="g" data-in="6.8" style="transition-delay:.25s"><text class="mu" x="870" y="262" font-size="30">Check result · success, 0 problems</text>
-    <image href="{{img:success-panel}}" x="870" y="300" width="640" height="162"/><image href="{{img:success-row}}" x="870" y="482" width="640" height="66"/>
-    <text x="870" y="596" font-size="28">Name-prefix check · 7 items checked</text></g>
-  <g class="g" data-in="6.8" style="transition-delay:.4s"><text class="mu" x="800" y="720" text-anchor="middle" font-size="26">Screens from the tool</text></g>
-  <g class="g" data-in="6.8" style="transition-delay:.9s"><text x="430" y="560" text-anchor="middle" font-size="36" style="fill:var(--bad)">CHR ≠ CHAR</text></g>`);
-
+  <g class="g" data-in="6.3"><text x="280" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">the problem is still there</text></g>
+  <g class="g" data-in="6.3"><text x="1320" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">a different condition was checked</text></g>`);
+{const lens=s6.querySelector('.lens'),a=at('6.3');hooks.push(i=>lens.style.transform=i>=a?'translate(0,0)':'translate(-190px,-150px)')}
 /* 06 a recorded case: "starts with" became "contains" (validation/raw/asset-follow-up) */
 const big=(x,y,t,size,extra)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${extra||''}>${t}</text>`;
 const nameCard=(x,name,mark,tone,d,delay)=>`<g class="g" data-in="${d}" style="transition-delay:${delay}s"><rect class="win" x="${x}" y="500" width="560" height="170" rx="26" style="stroke:var(--${tone});stroke-width:4"/>${big(x+280,578,name,52,'class="mono"')}${big(x+280,638,mark,30,`style="fill:var(--${tone})"`)}</g>`;
-art('6.9','6.11',`<g class="g" data-in="6.9"><text class="mu" x="160" y="200" font-size="28">What I asked for</text>
+art('6.7','6.9',`<g class="g" data-in="6.7"><text class="mu" x="160" y="200" font-size="28">What I asked for</text>
     <rect class="win" x="160" y="222" width="560" height="170" rx="26"/>${big(440,300,'Mesh names must',36)}${big(440,354,'<tspan style="fill:var(--artist)">start with</tspan> GEO_',42)}</g>
-  <g class="g" data-in="6.10"><text class="mu" x="880" y="200" font-size="28">What the AI checked</text>
+  <g class="g" data-in="6.8"><text class="mu" x="880" y="200" font-size="28">What the AI checked</text>
     <rect class="win" x="880" y="222" width="560" height="170" rx="26"/>${big(1160,300,'Mesh names must',36)}${big(1160,354,'<tspan style="fill:var(--bad)">contain</tspan> GEO_',42)}</g>
-  <g class="pop" data-in="6.10" style="transition-delay:.5s">${big(800,328,'≠',76,'style="fill:var(--bad)"')}</g>
-  ${nameCard(160,'GEO_pass','correct name → passes','ok','6.10',.9)}
-  <g class="g" data-in="6.10" style="transition-delay:1.2s"><rect class="win" x="880" y="500" width="560" height="170" rx="26" style="stroke:var(--bad);stroke-width:4"/>${big(1160,578,'<tspan style="fill:var(--bad)">X</tspan>GEO_fail',52,'class="mono"')}${big(1160,638,'wrong name → also passes',30,'style="fill:var(--bad)"')}</g>
-  <g class="pop" data-in="6.11"><rect x="520" y="718" width="560" height="62" rx="31" fill="var(--ok)"/>${big(800,760,'✓ SUCCESS · 0 problems · 5 / 5 runs',30,'style="fill:#fff"')}</g>
-  <g class="g" data-in="6.11" style="transition-delay:.6s">${big(800,832,'A fixed pattern (^GEO_) caught XGEO_fail 5 / 5',28,'class="mu"')}</g>`);
-T('6.9','6.11',800,110,'A concrete example','h2 center');
-T('6.9','6.11',800,66,'V-02 · naming check (follow-up test)','s center');
+  <g class="pop" data-in="6.8" style="transition-delay:.5s">${big(800,328,'≠',76,'style="fill:var(--bad)"')}</g>
+  ${nameCard(160,'GEO_pass','correct name → passes','ok','6.8',.9)}
+  <g class="g" data-in="6.8" style="transition-delay:1.2s"><rect class="win" x="880" y="500" width="560" height="170" rx="26" style="stroke:var(--bad);stroke-width:4"/>${big(1160,578,'<tspan style="fill:var(--bad)">X</tspan>GEO_fail',52,'class="mono"')}${big(1160,638,'wrong name → also passes',30,'style="fill:var(--bad)"')}</g>
+  <g class="pop" data-in="6.9"><rect x="520" y="718" width="560" height="62" rx="31" fill="var(--ok)"/>${big(800,760,'✓ SUCCESS · 0 problems · 5 / 5 runs',30,'style="fill:#fff"')}</g>
+  <g class="g" data-in="6.9" style="transition-delay:.6s">${big(800,832,'A fixed pattern (^GEO_) caught XGEO_fail 5 / 5',28,'class="mu"')}</g>`);
+T('6.7','6.9',800,110,'A concrete example','h2 center');
+T('6.7','6.9',800,66,'V-02 · naming check (follow-up test)','s center');
 
 /* 06 other requests that did not work, from the trial notes on the ten cases */
-art('6.12','6.12',[['V-09','“Report meshes whose vertex count changed.”','Said success. Nothing was compared.','False success','bad'],
+art('6.10','6.10',[['V-09','“Report meshes whose vertex count changed.”','Said success. Nothing was compared.','False success','bad'],
   ['V-08','“Find a root moving 100 cm in one frame.”','Tried to move the timeline. Read-only fix not added yet.','Stopped by test','mute'],
   ['V-10','“Is this scene ready for Unreal Engine?”','0 of 4 attempts finished.','Not completed','mute']].map(([id,ask,got,kind,tone],i)=>{const y=300+i*142;
-  return`<g class="g" data-in="6.12" style="transition-delay:${i*.18}s"><rect class="win" x="90" y="${y}" width="1420" height="124" rx="22" style="stroke:var(--${tone});stroke-width:3"/>
+  return`<g class="g" data-in="6.10" style="transition-delay:${i*.18}s"><rect class="win" x="90" y="${y}" width="1420" height="124" rx="22" style="stroke:var(--${tone});stroke-width:3"/>
     <text x="130" y="${y+74}" font-size="34" font-weight="600" style="fill:var(--${tone})">${id}</text><text x="270" y="${y+52}" font-size="32">${ask}</text><text class="mu" x="270" y="${y+98}" font-size="28">→ ${got}</text>
     <text x="1470" y="${y+74}" text-anchor="end" font-size="28" style="fill:var(--${tone})">${kind}</text></g>`}).join(''));
-T('6.12','6.12',800,110,'Other checks that did not work','h2 center');
-T('6.12','6.12',800,815,'From the trial notes · requests shortened in English','s center');
+T('6.10','6.10',800,110,'Other checks that did not work','h2 center');
+T('6.10','6.10',800,815,'From the trial notes · requests shortened in English','s center');
 
 /* 10 the Maya window that holds MayaAgent */
 art('10.2','10.6',`<g class="f" data-in="10.2">${win(50,175,1500,570,'Autodesk Maya — MayaAgent')}</g>`);
