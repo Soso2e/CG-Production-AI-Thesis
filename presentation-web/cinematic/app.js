@@ -1,0 +1,43 @@
+
+"use strict";
+const $=q=>document.querySelector(q), stage=$('#stage'), slides=window.SLIDES;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg=(inner,alt)=>'<svg viewBox="0 0 720 530" role="img" aria-label="'+esc(alt)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';
+const meter=n=>'<div class="meter"><span style="width:'+n+'%"></span></div>';
+const lab=(x,y,s,size=25,color='#13223a')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="750" fill="'+color+'">'+esc(s)+'</text>';
+const parse=()=>{const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/);return m?[Math.min(slides.length-1,Math.max(0,+m[1]-1)),+(m[2]??1)-1]:[0,0];};
+let [p,k]=parse(), previous=-1;
+const pad=n=>String(n).padStart(2,'0');
+function draw(){
+ const s=slides[p];k=Math.max(0,Math.min(s[4].length-1,k));const b=s[4][k];
+ const changed=previous!==p;
+ if(changed){
+   stage.innerHTML='<article class="'+(p>=previous?'forward':'back')+'"><div class="sceneTop"><div class="eyebrow"></div><h1></h1></div><div class="visual '+s[3]+'"></div></article>';
+   $('.eyebrow').textContent=s[0];previous=p;
+ }
+ $('h1').textContent=headlines[p][k];
+ const v=$('.visual');v.dataset.beat=k;
+ if(changed||![0,5,6].includes(p)||!v.firstChild)v.innerHTML=stageArt(s,p,k);
+ else v.querySelector('.sceneFoot').textContent=sceneFoot[p][k];
+ $('#count').textContent=pad(p+1)+' / '+slides.length+' · '+(k+1)+' / '+s[4].length;
+ $('#progress').style.width=100*(p+(k+1)/s[4].length)/slides.length+'%';
+ for(const [id,disabled] of [['prev',p===0],['next',p===slides.length-1],['up',k===0],['down',k===s[4].length-1]]) $('[data-act="'+id+'"]').disabled=disabled;
+ history.replaceState(null,'','#'+(p+1)+'.'+(k+1));
+ document.title=(p+1)+' · '+s[1]+' | CG Production';
+}
+function slide(n,last=false){if(n<0||n>=slides.length)return;p=n;k=last?slides[p][4].length-1:0;draw();}
+function step(d){const n=k+d;if(n<0||n>=slides[p][4].length)return;k=n;draw();}
+function walk(d){if(k+d>=0&&k+d<slides[p][4].length)step(d);else slide(p+d,d<0);}
+function full(){if(document.fullscreenElement){document.exitFullscreen?.();return;}if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}else if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();}}
+function overview(){const dlg=$('#index');if(dlg.open){dlg.close();return;}$('#grid').innerHTML=slides.map((s,i)=>'<button data-to="'+i+'" aria-current="'+(i===p)+'">'+pad(i+1)+' · '+esc(s[1])+'</button>').join('');dlg.showModal();$('#grid button[aria-current=true]').focus();}
+function notes(){const dlg=$('#notes');if(dlg.open){dlg.close();return;}const lines=window.PRIVATE_NOTES?.[p];$('#noteBody').innerHTML='<h3>Slide '+pad(p+1)+' · '+esc(slides[p][1])+'</h3><ol>'+slides[p][4].map(b=>'<li>'+esc(b[1])+'</li>').join('')+'</ol>'+(lines?'<h3>Full rehearsal script</h3>'+lines.map(t=>'<p>'+esc(t)+'</p>').join(''):'');dlg.showModal();}
+function showEvidence(){
+ const dlg=$('#evidence');
+ if(dlg.open){dlg.close();return;}
+ $('#evidenceBody').innerHTML=sourceNotes.map(([name,claim])=>'<section><h3>'+esc(name)+'</h3><p>'+esc(claim)+'</p></section>').join('');
+ dlg.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {act,to,close}=b.dataset;if(close)$('#'+close).close();else if(to!=null){$('#index').close();slide(+to);}else if(act==='prev')slide(p-1);else if(act==='next')slide(p+1);else if(act==='up')step(-1);else if(act==='down')step(1);else if(b.id==='full')full();else if(b.id==='overview')overview();else if(b.id==='notesButton')notes();});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const dialog=$('dialog[open]');if(dialog){if(['o','n','e'].includes(e.key.toLowerCase()))dialog.close();return;}if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;const actions={ArrowRight:()=>slide(p+1),ArrowLeft:()=>slide(p-1),ArrowDown:()=>step(1),ArrowUp:()=>step(-1),' ':()=>walk(e.shiftKey?-1:1),PageDown:()=>walk(1),PageUp:()=>walk(-1),Home:()=>slide(0),End:()=>slide(slides.length-1),f:full,o:overview,n:notes,e:showEvidence,h:()=>document.body.classList.toggle('showControls'),l:()=>document.body.classList.toggle('lightStage')};const key=e.key.length===1?e.key.toLowerCase():e.key;if(key===' '&&e.target.closest('button'))return;if(actions[key]){e.preventDefault();actions[key]();}});
+window.addEventListener('hashchange',()=>{[p,k]=parse();draw();});
+
