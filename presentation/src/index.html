@@ -498,34 +498,34 @@ let last=performance.now();
 /* Background dust floats as three whole layers: moving a layer costs almost nothing,
    the dots on it are not repainted. Every other layout draws on the main canvas. */
 const dust=[...document.querySelectorAll('canvas.dust')],dustCtx=dust.map(c=>c.getContext('2d'));
-const FLOAT=[[6,19,0],[9,15,2.1],[12,13,4.2]];          /* reach in px, seconds per cycle, phase */
-let sway=0,dusting=false,clock=0,moved=0;
+const FLOAT=[[6,19],[9,15],[12,13]];          /* reach in px, seconds per loop */
+let dusting=false,floats=[];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function drift(now){
-  const step=Math.min(.05,(now-(clock||now))/1000);clock=now;
-  const want=stateAt(PK,cur).m==='ambient'&&!calm.matches?1:0;
-  sway+=(want-sway)*(1-Math.exp(-step*(want?1.2:6)));if(!want&&sway<.02)sway=0;
-  if(sway&&now-moved<80)return;moved=now;        /* a few px per second: 12 moves a second are enough */
-  dust.forEach((c,n)=>{const[r,period,ph]=FLOAT[n],a=now/1000*6.2832/period+ph;
-    c.style.transform=sway?`translate(${Math.round(Math.sin(a)*r*sway)}px,${Math.round(Math.cos(a*.8)*r*.7*sway)}px)`:''});   /* whole pixels: no resampling */
+/* the browser's compositor moves the layers: smooth at the screen's own rate, no script per frame */
+function float(on){
+  if(on===dusting)return;
+  if(on){dust.forEach((c,n)=>{const[r,period]=FLOAT[n],turn=n===1?-1:1;c.style.display='';
+    floats[n]=c.animate(Array.from({length:49},(_,i)=>{const a=i/48*6.2832;return{transform:`translate3d(${(turn*Math.sin(a)*r).toFixed(2)}px,${((1-Math.cos(a))*r*.6).toFixed(2)}px,0)`}}),{duration:period*1000,iterations:Infinity})})}
+  else dust.forEach((c,n)=>{const m=new DOMMatrix(getComputedStyle(c).transform);      /* hand the dots back where they are now */
+    for(let i=n;i<N;i+=3){P[i].x+=m.m41;P[i].y+=m.m42}
+    floats[n].cancel();c.style.display='none'});
+  dusting=on;
 }
 let idle=false,drawn='',slow=0,frames=0,quality=1;
 /* if this computer cannot keep up, paint the canvas at a lower resolution */
 function adapt(dt){if(document.hidden)return;slow+=dt;if(++frames<60)return;
   if(slow/frames>1/34&&quality>.6){quality=Math.max(.6,quality-.2);fit()}slow=0;frames=0}
 function frame(now){
-  drift(now);
   if(now-last<15){requestAnimationFrame(frame);return}          /* never more than ~60 fps */
   const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   const f=1-Math.exp(-dt*4),dark=document.body.classList.contains('dark');
   /* switch canvases only while the layers are not offset, so nothing jumps */
-  const layered=sway>0||stateAt(PK,cur).m==='ambient'&&!calm.matches;
+  const layered=stateAt(PK,cur).m==='ambient'&&!calm.matches;
   const sig=cur+'|'+dark+'|'+cv.width+'|'+layered;
   if(idle&&sig===drawn){requestAnimationFrame(frame);return}  /* nothing on the canvas is changing */
   adapt(dt);let moving=0;
-  if(dusting||layered)dust.forEach((c,n)=>{if(c.width!==cv.width){c.width=cv.width;c.height=cv.height}const x=dustCtx[n];x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,1600,900)});
-  if(dusting!==layered)dust.forEach(c=>c.style.display=layered?'':'none');   /* an unused layer still costs a composite */
-  dusting=layered;
+  float(layered);          /* an unused layer is hidden: it would still cost a composite */
+  if(layered)dust.forEach((c,n)=>{if(c.width!==cv.width){c.width=cv.width;c.height=cv.height}const x=dustCtx[n];x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,1600,900)});
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,1600,900);
   const S=stateAt(PK,cur),yaw=Math.sin(time*.4)*.85;
   /* start a wave only when the colouring changes while the dots are already in the grid */
