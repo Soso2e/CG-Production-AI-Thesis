@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requirement-Adaptive AI Assistance in CG Production</title>
+<style>/*FONTS*/</style>
+<style>
+:root{--ink:#111418;--mute:#6b7280;--line:#d6d8de;--paper:#f4f3ef;--card:#fff;--artist:#e8820c;--llm:#2457e6;--engine:#3d4450;--bad:#e0322b;--ok:#0d8a6a}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--paper)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);transition:background .9s,color .9s;user-select:none;touch-action:none}
+body.dark{--ink:#f4f3ef;--mute:#9aa1ad;--line:#2c323c;--paper:#0c0e12;--card:#161a21;--engine:#c6ccd6;--llm:#6d93ff;--ok:#2fc79c;--bad:#ff5a4f;--artist:#ffa033}
+#view{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+canvas{position:absolute;inset:0;width:1600px;height:900px}
+.a{position:absolute;left:0;top:0;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.7,0,.15,1),opacity .7s ease,width 1s cubic-bezier(.7,0,.15,1),height 1s cubic-bezier(.7,0,.15,1),background-color .7s,border-color .7s,color .7s,filter .7s}
+.t{position:absolute;pointer-events:none}
+.t .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .14em;margin-bottom:-.14em}
+.t .w>i{display:inline-block;font-style:normal;transform:translateY(120%);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.1,1),opacity .4s}
+.t.on .w>i{transform:none;opacity:1}
+.t.past .w>i{transform:translateY(-120%);opacity:0;transition-duration:.45s,.3s;transition-delay:0s!important}
+.t.center{transform:translateX(-50%);text-align:center;white-space:nowrap}
+.h0{font:700 92px/1.04 InterDisplay,Inter,sans-serif;letter-spacing:-.035em}
+.h1{font:700 68px/1.08 InterDisplay,Inter,sans-serif;letter-spacing:-.03em}
+.h2{font:600 42px/1.2 InterDisplay,Inter,sans-serif;letter-spacing:-.015em}
+.h3{font:600 34px/1.3 Inter,sans-serif}
+.p{font:400 28px/1.45 Inter,sans-serif;color:var(--mute)}
+.s{font:400 21px/1.4 Inter,sans-serif;color:var(--mute)}
+.k{font:600 20px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.num{font:800 200px/1 InterDisplay,Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.cA{color:var(--artist)}.cL{color:var(--llm)}.cE{color:var(--engine)}.cB{color:var(--bad)}.cO{color:var(--ok)}.cM{color:var(--mute)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;padding:24px 28px}
+.node{border-radius:999px;border:2.5px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--card);overflow:hidden;white-space:nowrap}
+.node b{font:700 42px/1.2 InterDisplay,Inter,sans-serif}
+.node span{font:400 22px/1.4 Inter,sans-serif;color:var(--mute)}
+.nA{border-color:var(--artist)}.nA b{color:var(--artist)}
+.nL{border-color:var(--llm)}.nL b{color:var(--llm)}
+.nE{border-color:var(--engine)}.nE b{color:var(--engine)}
+.pill{border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:12px 24px;font:600 28px Inter,sans-serif;white-space:nowrap}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--llm);box-shadow:0 0 0 9px color-mix(in srgb,var(--llm) 22%,transparent)}
+svg.wires{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;fill:none}
+svg.wires path{stroke:var(--mute);stroke-width:2.5;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .9s cubic-bezier(.7,0,.2,1),opacity .3s}
+svg.wires path.on{stroke-dashoffset:0;opacity:1}
+.bar{height:34px;border-radius:6px;transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.7,0,.15,1)}
+/* HUD */
+#rail{position:fixed;left:24px;right:24px;bottom:14px;display:flex;gap:6px;z-index:5}
+#rail button{flex:1;height:14px;border:0;background:none;cursor:pointer;padding:5px 0}
+#rail button i{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+#rail button i::after{content:"";display:block;height:100%;width:var(--f,0%);background:var(--ink);transition:width .6s}
+#cap{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);width:min(1100px,90vw);text-align:center;font:400 20px/1.5 Inter,sans-serif;background:#000d;color:#fff;border-radius:12px;padding:14px 22px;display:none;z-index:6}
+#black{position:fixed;inset:0;background:#000;z-index:9;display:none}
+#help{position:fixed;right:24px;top:20px;font:400 13px Inter,sans-serif;color:var(--mute);z-index:5;transition:opacity 1s}
+@media (prefers-reduced-motion:reduce){.a,.t .w>i,.bar,svg.wires path{transition-duration:.01s!important}}
+</style>
+</head>
+<body class="dark">
+<div id="view"><canvas id="cv"></canvas><div id="stage"></div></div>
+<div id="rail"></div><div id="cap"></div><div id="black"></div>
+<div id="help">→ / Space / scroll: next · ← back · P presenter view · C captions · F fullscreen · B black</div>
+<script>
+'use strict';
+/* ================= SCRIPT (one entry = one spoken beat) ================= */
+const SLIDES=['Title','Why Are Players Concerned About AI?','From Creative Generation to Production Support','Research Questions and Approach','Case A: AssetChecker','Discovery 1: False Success','Case B: Intent-Aware LOD Generation','Discovery 2: The Value of Existing Engines','Rethinking the Role of AI','MayaAgent: Connecting Artists and Tools','Designing Controlled Assistance','Evaluation Scenarios','Results: What Worked and What Did Not','How My Understanding of AI Changed','Conclusion and Future Work'];
+const SCRIPT=[
+['Good afternoon, everyone. I\'m Sota Suzuki.','Today, I\'ll talk about how AI can support artists in 3D production.','I started with a simple question: Where can AI help?','After two case studies, I realized another question mattered just as much.','What should we let AI do?'],
+['I started thinking about this as generative AI became more common in games.','Quantic Foundry surveyed 1,799 players.','Of all respondents, 85.4 percent had a negative attitude.','That figure includes the 62.7 percent who were very negative.','Artwork and music were particular concerns.','That led me to ask a different question.','Could AI support the people making the content, instead of making it for them?','The survey motivated that question. It didn\'t tell me whether players would accept the kinds of support I studied.'],
+['I drew a line between creating content and supporting production.','For example, generating character artwork is very different from checking whether a character mesh meets a production requirement.','I focused on the second kind of task. I wanted creative decisions to stay with the artist.','But production support can go wrong, too.','An AI-generated check might miss an error.','Mesh optimization might damage an important shape, and the artist might not notice.','So I needed to ask when we can trust AI assistance.'],
+['I organized the research around three questions.','First, what kinds of AI use might players be more willing to accept?','Second, which parts should a large language model, or LLM, handle? Which parts should a specialized engine handle?','Third, can we put those roles together in a system the artist can control?','I studied two tasks. Asset validation needs accurate checks.','Mesh optimization needs settings that reflect what the model will be used for.','In both cases, someone has to turn a request in everyday language into technical conditions.'],
+['The first case study was AssetChecker.','Artists often need to check assets against production requirements.','For example, a mesh may have to stay below a fixed triangle count.','I built a tool in Maya that turns a request into a validation rule.','The LLM drafts the rule, and a separate engine checks the scene.','At first, I wanted artists to be able to ask for new checks without writing every rule by hand.','Then I looked at whether the generated rules actually checked what the artist had asked for.'],
+['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.','A visible error tells the artist something went wrong. With false success, there\'s no obvious warning.','In the ten saved validator definitions I reviewed, four showed false success.','V-02 and V-09 were two examples.','That\'s four of the saved definitions I reviewed, not a failure rate for all generation attempts.','I started out trying to make rule generation more flexible. But this showed me that running without errors isn\'t enough.','We have to check what the rule actually tests, and whether the result answers the original request.'],
+['The second case study was about LOD, or level of detail.','Using fewer polygons can reduce rendering costs.','But which details should we keep? That depends on how the model will be used.','For a close-up, for example, detail around a character\'s face may matter more than it would for a distant shot.','I designed the system to handle two steps separately.','In the proposed design, the LLM turns the artist\'s request into settings for which areas matter most.','Then a geometric engine uses those settings to reduce the mesh.','I wanted to see whether those settings could help preserve the areas that matter for a particular use.'],
+['I ran two separate experiments.','First, I compared Standard QEM, Semantic QEM, and Maya\'s polyReduce at the same target triangle count.','Compared with Standard QEM, Semantic QEM preserved the silhouette slightly better and had slightly lower surface error.','But polyReduce was much faster and had lower overall surface error.','In the second experiment, I picked an important region on a UV sphere by hand.','At LOD two, Standard QEM kept 37.1 percent of the vertices in that region.','Semantic QEM kept 82.8 percent.','So the settings changed what the engine kept in this test. But I chose the region myself.','This did not show that the LLM correctly understood what the artist wanted, or that the whole process could do that on its own.','That distinction shifted my focus. Instead of replacing existing algorithms, I wanted to help artists give existing tools better instructions.','The language model and the geometric engine need to be evaluated separately.'],
+['These two studies changed how I thought about AI assistance.','I\'d already planned to separate language interpretation from technical execution.','At first, though, I was mainly interested in how flexibly the model could turn requests into settings.','AssetChecker showed that a result can look right even when the check is wrong.','The LOD study showed the value of existing engines, and why good results from an engine don\'t prove that the AI understood the request.','So I made the roles clearer.','The artist decides what matters.','The LLM interprets the request and connects it to the right tool.','The specialized engine does the technical work.','We still have to compare the settings and the result with the original request.','My question changed from where AI could help to what it should be responsible for, and how we keep it under control.'],
+['I put those ideas into MayaAgent, a system that runs inside Autodesk Maya.','The artist describes a task in their own words.','The language model interprets it and selects a function from the tools the system already has.','For example, it can connect a request to an asset check or a mesh optimization function.','It doesn\'t have to generate a new operation every time.','MayaAgent gives the artist one way to work with several specialized tools.'],
+['Giving each part a clear job isn\'t enough.','An engine can work exactly as designed and still give the wrong result if it gets the wrong settings.','MayaAgent separates read-only investigation from actions that change the scene.','When an action needs approval, the artist can review the plan before it runs.','The system can check the result afterward.','Supported operations can be undone.','And if required information is missing, the system can stop.','The goal is not to automate everything.','It\'s to give artists useful help while keeping important decisions in their hands.'],
+['I evaluated MayaAgent in three kinds of scenarios.','The first was read-only investigation.','The second was a single operation that needed approval.','The third was a task that used multiple tools.','I looked at whether the system could carry out those tasks, and what happened when it needed to ask for approval, check a result, stop, or undo a change.','I did not measure artists\' productivity or compare how long they took.'],
+['In these tests, I demonstrated read-only investigation and an operation with user approval, within a limited scope.','I also recorded an Undo operation.','The multi-tool task, however, did not finish.','The artist had approved the plan, but it still lacked information required for LOD generation.','The system stopped rather than continue without that information.','That\'s an example of the intended stopping behavior, not a successful end-to-end run.','I also used a separate set of 179 automated tests to evaluate the implementation.','Those are not 179 completed production tasks in Maya.','The results show that parts of the design work, not that the system is ready for production.'],
+['Let me return to the three questions.','First, existing surveys motivated the focus on production support. I did not test whether players actually accept the support tasks I studied.','Second, I proposed a clearer way to divide the work, with an emphasis on checking both the settings and the result.','Third, MayaAgent showed part of that design in action, but only within a limited scope.','At the start, I cared most about flexibility.','Now I think it\'s just as important to be able to check what the system did and stay in control of it.'],
+['The next steps are to study player acceptance, measure whether artists benefit, and test complete workflows that use multiple tools.','My conclusion is simple.','AI should help connect what the artist wants to what existing tools can do reliably.','The important decisions should stay with the artist.','Thank you for listening.']
+];
+const STEPS=[];SCRIPT.forEach((a,s)=>a.forEach((say,k)=>STEPS.push({s:s+1,k:k+1,say})));
+/* "6.3" -> step index. A bare slide number means its first (from) or last (to) beat. */
+function at(id,end){const[s,k]=String(id).split('.').map(Number);const i=STEPS.findIndex(x=>x.s===s&&x.k===(k||(end?SCRIPT[s-1].length:1)));if(i<0)throw Error('bad step '+id);return i}
+
+/* ================= ENGINE ================= */
+const stage=document.getElementById('stage');
+const actors=[],texts=[],hooks=[];
+function el(html,cls){const d=document.createElement('div');d.className=cls||'';d.innerHTML=html||'';stage.appendChild(d);return d}
+/* morphing element: keyframes accumulate, so it keeps its place until told otherwise */
+function A(html,cls,base,keys){const d=el(html,'a '+(cls||''));const a={d,base:Object.assign({x:0,y:0,s:1,o:0,r:0},base),keys:Object.entries(keys).map(([k,v])=>[at(k),v]).sort((p,q)=>p[0]-q[0])};actors.push(a);return d}
+/* text that rises in during [from,to] and leaves upward afterwards */
+function T(from,to,x,y,str,cls,delay){const d=el('','t '+(cls||'h2'));let n=0,tone='';
+  d.innerHTML=str.split('\n').map(line=>line.split(' ').map(w=>{const m=w.match(/^\{(\w)/);if(m){tone='c'+m[1];w=w.slice(2)}const end=w.includes('}');w=w.replace('}','');const h=`<span class="w ${tone}"><i style="transition-delay:${(delay||0)+n++*45}ms">${w}</i></span>`;if(end)tone='';return h}).join(' ')).join('<br>');
+  d.style.left=x+'px';d.style.top=y+'px';texts.push({d,a:at(from),b:at(to,true)});return d}
+function apply(i){
+  for(const a of actors){
+    let st={...a.base},seen=false;
+    for(const[k,v]of a.keys){if(k>i)break;Object.assign(st,v);if(st.o>0)seen=true}
+    const hidden=st.o===0,dy=hidden?(seen?-40:40):0;
+    a.d.style.transform=`translate(${st.x}px,${st.y+dy}px) scale(${st.s}) rotate(${st.r}deg)`;
+    a.d.style.opacity=st.o;
+    if(st.w!=null)a.d.style.width=st.w+'px';if(st.h!=null)a.d.style.height=st.h+'px';
+    a.d.style.borderColor=st.bc||'';
+  }
+  for(const t of texts){t.d.classList.toggle('on',i>=t.a&&i<=t.b);t.d.classList.toggle('past',i>t.b)}
+  for(const h of hooks)h(i);
+}
+const within=(i,a,b)=>i>=at(a)&&i<=at(b,true);
+/* wires */
+const NS='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','wires');stage.appendChild(svg);
+function wire(d,from,to,color){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('pathLength','1');if(color)p.style.stroke=`var(--${color})`;svg.appendChild(p);const a=at(from),b=at(to,true);hooks.push(i=>p.classList.toggle('on',i>=a&&i<=b));return p}
+
+/* ================= CONTENT ================= */
+/* persistent slide label */
+SLIDES.forEach((name,n)=>{if(n)T(n+1,n+1,80,56,String(n+1).padStart(2,'0')+' — '+name,'k')});
+
+/* 01 title (dark, rotating head on the right) */
+T('1.1','1.2',80,250,'Requirement-Adaptive\nAI Assistance\nin CG Production','h0');
+T('1.1','1.1',84,600,'Sota Suzuki','h3',400);
+T('1.2','1.2',84,600,'How can AI {Lsupport} {Aartists} in 3D production?','h3');
+T('1.3','1.3',84,330,'Where can AI\n{Lhelp?}','h0');
+T('1.4','1.5',84,250,'Where can AI help?','h2 cM');
+T('1.5','1.5',84,360,'What should we\n{Llet} {LAI} {Ldo?}','h0',150);
+
+/* 02 survey: 1,799 particles = 1,799 players */
+T('2.1','2.1',80,96,'Generative AI is becoming common in games','h1');
+T('2.2','2.5',80,96,'{M1} {Mdot} {M=} {M1} {Mplayer}','h3');
+T('2.2','2.2',120,790,'1,799 players surveyed by Quantic Foundry','h2');
+T('2.3','2.3',1210,230,'{B85.4%}','num',0).style.fontSize='104px';
+T('2.3','2.4',1216,350,'negative','h2 cB');
+T('2.4','2.4',1210,450,'{B62.7%}','num').style.fontSize='104px';
+T('2.4','2.4',1216,570,'very negative','h2 cB');
+A('85.4%','num cB',{x:1210,y:230},{'2.4':{o:.35},'2.5':{o:0}}).style.fontSize='104px';
+T('2.3','2.5',120,790,'{Bdark} = very negative · {Bdark + light} = negative (all) · grey = others','s');
+A('Artwork','pill',{x:1230,y:340,s:.6},{'2.5':{o:1,s:1.5},'2.6':{o:0}});
+A('Music','pill',{x:1270,y:480,s:.6},{'2.5':{o:1,s:1.5},'2.6':{o:0}});
+T('2.5','2.5',1200,220,'Particular concerns','k');
+T('2.6','2.6',800,380,'A different question','h1 center');
+T('2.7','2.8',800,130,'Could AI {Lsupport} the people making content,\ninstead of making it {Mfor} {Mthem?}','h2 center');
+A('<b>AI</b><span>supports</span>','node nL',{x:520,y:400,w:190,h:190},{'2.7':{o:1},'3.1':{o:0}});
+A('<b>Creators</b><span>make the content</span>','node nA',{x:890,y:400,w:190,h:190},{'2.7':{o:1},'3.1':{o:0}});
+wire('M712 495 H888','2.7','2.8','llm');
+T('2.8','2.8',800,700,'A motivation — {Mnot} {Mevidence} {Mthat} {Mplayers} {Mwould} {Maccept} {Mthis} {Msupport.}','h3 center');
+
+/* 03 creation | support */
+A('',' ',{x:799,y:200,w:2,h:0},{'3.1':{o:1,h:600},'3.4':{o:0,h:0}}).style.background='var(--ink)';
+T('3.1','3.3',400,130,'Creating content','h2 center');
+T('3.1','3.3',1200,130,'Supporting production','h2 center');
+T('3.2','3.3',400,720,'Generating character artwork','h3 center');
+T('3.2','3.3',1200,720,'Checking a character mesh','h3 center');
+/* a brush stroke (creation) drawn as a path */
+wire('M250 560 C300 300 420 260 440 400 S560 560 590 330','3.2','3.3','artist');
+A('✓ meets requirement?','pill',{x:1060,y:645,s:.7},{'3.2':{o:1,s:1},'3.4':{o:0}});
+A('My focus','pill',{x:1330,y:250,s:.8},{'3.3':{o:1,s:1},'3.4':{o:0}}).style.cssText+=';background:var(--llm);color:#fff;border-color:var(--llm)';
+T('3.3','3.3',800,800,'Creative decisions stay with the {Aartist.}','h2 center');
+T('3.4','3.6',80,120,'Support can go wrong, {Btoo.}','h1');
+const chk=A('<div class="k">AI-generated check</div><div class="h2" style="margin-top:22px">✓ No problems</div><div class="p" style="margin-top:14px">…but one error was missed</div>','card',{x:240,y:330,w:470,h:270},{'3.5':{o:1},'3.6':{o:.3},'3.7':{o:0}});
+A('','',{x:640,y:350,w:34,h:34,s:.2},{'3.5':{o:1,s:1},'3.6':{o:.3},'3.7':{o:0}}).style.cssText+=';background:var(--bad);border-radius:50%';
+T('3.6','3.6',1180,740,'An important shape, damaged — {Bunnoticed?}','h3 center');
+T('3.7','3.7',800,360,'When can we {Ltrust}\nAI assistance?','h0 center');
+
+/* 04 three research questions + the role trio */
+const RQ=[['RQ1','What kinds of AI use might players be more willing to accept?','Acceptance'],['RQ2','Which parts should the LLM handle — and which a specialized engine?','Responsibility'],['RQ3','Can these roles work in one system the artist can control?','Integration']];
+RQ.forEach(([id,q,w],n)=>{const x=80+n*490,fk='4.'+(n+2);
+  const keys={'4.1':{o:1,x,y:250,h:380},'4.5':{o:0,y:110,h:100},'14.1':{o:1,x,y:200,h:420},'15.1':{o:0}};keys[fk]={...keys[fk],bc:'var(--llm)',y:220};if(n<2)keys['4.'+(n+3)]={bc:'',y:250};
+  keys['14.'+(n+2)]={bc:'var(--llm)',y:180};if(n<2)keys['14.'+(n+3)]={bc:'',y:200};keys['14.5']={bc:'',y:120,o:0};
+  A(`<div class="h1 cL">${id}</div><div class="k" style="margin-top:20px">${w}</div>`,'card',{x,y:300,w:460,h:380},keys);
+  T(fk,'4.4',x+30,420,wrap(q,23),'h3');
+});
+function wrap(s,n){const out=[''];for(const w of s.split(' ')){const c=out[out.length-1];if(c&&(c+' '+w).length>n)out.push(w);else out[out.length-1]=c?c+' '+w:w}return out.join('\n')}
+T('4.1','4.4',80,120,'Three questions','h1');
+T('4.5','4.7',80,120,'Two tasks','h1');
+A('<div class="k">Task A</div><div class="h2" style="margin-top:18px">Asset validation</div><div class="p" style="margin-top:12px">needs accurate checks</div>','card',{x:200,y:260,w:520,h:240},{'4.5':{o:1},'4.7':{y:220},'5.1':{o:0}});
+A('<div class="k">Task B</div><div class="h2" style="margin-top:18px">Mesh optimization</div><div class="p" style="margin-top:12px">needs settings that fit the use</div>','card',{x:880,y:260,w:520,h:240},{'4.6':{o:1},'4.7':{y:220},'5.1':{o:0}});
+A('“Keep it under the triangle limit”','pill',{x:560,y:600},{'4.7':{o:1},'5.1':{o:0}});
+T('4.7','4.7',800,685,'↓','h2 center');
+A('metric: triangles · operator: ≤','pill mono',{x:600,y:760},{'4.7':{o:1},'5.1':{o:0}});
+
+/* 05 AssetChecker pipeline (the request travels through the roles) */
+T('5.1','5.1',800,390,'AssetChecker','h0 center').style.fontSize='130px';
+T('5.1','5.1',800,540,'Case study A','k center');
+T('5.2','5.3',80,120,'Does the asset meet the requirement?','h1');
+T('5.4','5.5',80,120,'Request → rule → check','h1');
+T('5.6','5.6',80,120,'Goal: new checks, {Mwithout} {Mhand-written} {Mrules}','h1');
+T('5.7','5.7',80,120,'But do the rules check what was {Aasked?}','h1');
+A('<b>Artist</b><span>“Under 10,000 triangles”</span>','node nA',{x:100,y:380,w:320,h:220},{'5.2':{o:1},'6.1':{o:0}});
+A('<b>LLM</b><span>drafts the rule</span>','node nL',{x:640,y:380,w:320,h:220},{'5.4':{o:1},'6.1':{o:0}});
+A('<b>Engine</b><span>checks the scene</span>','node nE',{x:1180,y:380,w:320,h:220},{'5.4':{o:1},'6.1':{o:0}});
+A('triangle_count ≤ 10000','pill mono',{x:640,y:660},{'5.4':{o:1},'6.1':{o:0}});
+wire('M425 490 H635','5.4','5.7','artist');wire('M965 490 H1175','5.5','5.7','llm');
+wire('M1340 610 C1340 850 260 850 260 610','5.7','5.7','bad');
+T('5.7','5.7',800,820,'same meaning?','h3 center cB');
+T('5.3','5.3',260,660,'Illustrative example','s center');
+
+/* 06 False Success (dark) */
+T('6.1','6.1',800,300,'False\n{BSuccess}','h0 center').style.fontSize='170px';
+const term=(t)=>`<div class="mono" style="font-size:30px;line-height:2">${t}</div>`;
+A('<div class="k">The request</div>'+term('“Catch this problem.”'),'card',{x:120,y:290,w:620,h:230},{'6.2':{o:1},'6.5':{o:0}});
+A('<div class="k">The check</div>'+term('run validator … <span class="cO">done</span><br><span class="cO">✓ 0 problems found</span>'),'card',{x:860,y:290,w:620,h:230},{'6.3':{o:1},'6.4':{bc:'var(--bad)'},'6.5':{o:0}});
+A('<div class="k cB">What was actually checked</div>'+term('a <span class="cB">different condition</span>'),'card',{x:860,y:550,w:620,h:160},{'6.4':{o:1},'6.5':{o:0}});
+A('<div class="k cB">The real problem</div>'+term('still in the scene'),'card',{x:120,y:550,w:620,h:160,bc:'var(--bad)'},{'6.4':{o:1},'6.5':{o:0}});
+T('6.3','6.3',800,130,'Runs without errors. “Everything is fine.”','h2 center');
+T('6.4','6.4',800,130,'…but the condition was {Bwrong.}','h2 center');
+A('<div class="h2 cB">✕ Error</div><div class="p" style="margin-top:14px">The artist knows something broke.</div>','card',{x:180,y:320,w:560,h:220},{'6.5':{o:1},'6.6':{o:0}});
+A('<div class="h2 cO">✓ False success</div><div class="p" style="margin-top:14px">No obvious warning.</div>','card',{x:860,y:320,w:560,h:220},{'6.5':{o:1},'6.6':{o:0}});
+for(let n=0;n<10;n++){const x=150+(n%5)*270,y=260+Math.floor(n/5)*220,bad=[1,3,6,8].includes(n);
+  const keys={'6.6':{o:1,x,y,s:1},'6.9':{o:0,s:.8}};if(bad){keys['6.6']={o:1,x,y,s:1,bc:'var(--bad)'};keys['6.7']={s:[1,8].includes(n)?1.12:.92,o:[1,8].includes(n)?1:.4}}else keys['6.7']={o:.2};keys['6.8']={o:bad?1:.55,s:1};
+  A(`<div class="mono ${bad?'cB':'cM'}" style="font-size:44px;text-align:center;line-height:1.4">${bad?'✓?':'{ }'}</div><div class="s" style="text-align:center">${n===1?'<b class="cB">V-02</b>':n===8?'<b class="cB">V-09</b>':'saved definition'}</div>`,'card',{x,y:y+60,w:220,h:170,s:.8},keys)}
+T('6.6','6.8',800,130,'{B4} of {B10} saved definitions showed false success','h2 center');
+T('6.8','6.8',800,750,'Among the definitions reviewed — {Mnot} {Ma} {Mfailure} {Mrate} {Mfor} {Mall} {Mgeneration} {Mattempts.}','h3 center');
+T('6.9','6.9',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
+T('6.10','6.10',800,190,'Verify both','k center');
+A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.10':{o:1},'7.1':{o:0}});
+A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.10':{o:1},'7.1':{o:0}});
+A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.10':{o:1},'7.1':{o:0}});
+wire('M470 455 C470 540 650 520 700 598','6.10','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.10','6','artist');
+
+/* 07 LOD (the mesh itself is drawn on the canvas) */
+T('7.1','7.1',80,330,'LOD','h0').style.fontSize='220px';
+T('7.1','7.1',92,590,'Level of Detail — case study B','h3');
+T('7.2','7.2',80,120,'Fewer polygons, {Mlower} {Mrendering} {Mcost}','h1');
+T('7.3','7.3',80,120,'Which details should we {Akeep?}','h1');
+T('7.4','7.4',80,120,'It depends on the {Ashot.}','h1');
+T('7.4','7.4',470,770,'Close-up: the face matters','h3 center');
+T('7.4','7.4',1130,770,'Distant: less detail needed','h3 center');
+T('7.5','7.7',80,120,'Two separate steps {M(proposed} {Mdesign)}','h1');
+A('<b>Artist</b><span>“Protect the face”</span>','node nA',{x:80,y:250,w:260,h:150},{'7.5':{o:1},'8.1':{o:0}});
+A('<b>LLM</b><span>importance settings</span>','node nL',{x:80,y:470,w:260,h:150},{'7.5':{o:.3},'7.6':{o:1},'7.7':{o:.45},'8.1':{o:0}});
+A('<b>Engine</b><span>reduces the mesh</span>','node nE',{x:80,y:690,w:260,h:150},{'7.5':{o:.3},'7.7':{o:1},'8.1':{o:0}});
+wire('M210 405 V465','7.6','7.8','artist');wire('M210 625 V685','7.7','7.8','llm');
+T('7.8','7.8',80,120,'Can settings preserve what {Amatters?}','h1');
+
+/* 08 experiments, values from evidence/lod/reducer-comparison.csv at 25% */
+T('8.1','8.1',800,390,'Two separate experiments','h0 center');
+T('8.2','8.4',80,110,'Experiment 1 · same target: 4,136 triangles','h2');
+const cols=[['Silhouette IoU','higher is better',[.99050,.99221,.99421],.985,.996,v=>v.toFixed(4)],['Mean surface error','lower is better',[.1103,.1043,.0647],0,.12,v=>v.toFixed(3)],['Generation time','lower is better',[21.8,20.6,.20],0,23,v=>v.toFixed(1)+' s']];
+const names=['Standard QEM','Semantic QEM','Maya polyReduce'],tints=['var(--mute)','var(--llm)','var(--engine)'];
+cols.forEach(([title,hint,vals,lo,hi,fmt],c)=>{const x=80+c*490;
+  const d=A(`<div class="h3">${title}</div><div class="s">${hint}</div>`+vals.map((v,r)=>`<div style="margin-top:34px" class="row r${r}"><div style="display:flex;justify-content:space-between;font-size:23px"><span>${names[r]}</span><b class="mono">${fmt(v)}</b></div><div class="bar" style="margin-top:10px;background:${tints[r]};width:100%;transform:scaleX(0)"></div></div>`).join('')+(c?'':'<div class="s" style="margin-top:18px">axis starts at 0.985</div>'),'card',{x,y:260,w:460,h:470},{'8.2':{o:1},'8.5':{o:0}});
+  const s=at('8.2'),three=at('8.3'),four=at('8.4');
+  hooks.push(i=>{d.querySelectorAll('.bar').forEach((b,r)=>{const show=i>=s&&(r<2?i>=three:i>=four)&&within(i,'8.2','8.4');b.style.transform=`scaleX(${show?Math.max(.012,(vals[r]-lo)/(hi-lo)):0})`});
+    d.querySelectorAll('.row').forEach((row,r)=>{row.style.transition='opacity .6s';row.style.opacity=i===three&&r===2?.25:i===four&&r<2?.35:1})})});
+T('8.3','8.3',800,780,'Semantic QEM: {Lslightly} better than Standard QEM','h3 center');
+T('8.4','8.4',800,780,'polyReduce: much faster, lower overall surface error','h3 center');
+T('8.5','8.7',80,110,'Experiment 2 · region chosen {Aby} {Ahand} {Aon} {Aa} {AUV} {Asphere}','h2');
+T('8.6','8.9',450,690,'Standard QEM · LOD2','h3 center');
+T('8.7','8.9',1150,690,'Semantic QEM · LOD2','h3 center');
+T('8.6','8.9',450,732,'{M37.1%}','num center').style.fontSize='92px';
+T('8.7','8.9',1150,732,'{L82.8%}','num center').style.fontSize='92px';
+T('8.8','8.8',800,110,'The settings changed what was kept.\nBut {AI} {Achose} {Athe} {Aregion} {Amyself.}','h2 center');
+T('8.9','8.9',800,110,'This does {Bnot} show that the LLM\nunderstood the artist.','h2 center');
+T('8.10','8.10',800,260,'Not replacing algorithms —\n{Lbetter} {Linstructions} for existing tools','h1 center');
+A('<b>Intent</b><span>what the artist wants</span>','node nA',{x:250,y:520,w:280,h:170},{'8.10':{o:1},'8.11':{o:0}});
+A('<b>Settings</b><span>clear instructions</span>','node nL',{x:660,y:520,w:280,h:170},{'8.10':{o:1},'8.11':{o:0}});
+A('<b>Existing tool</b><span>proven algorithm</span>','node nE',{x:1070,y:520,w:280,h:170},{'8.10':{o:1},'8.11':{o:0}});
+wire('M535 605 H655','8.10','8.10','artist');wire('M945 605 H1065','8.10','8.10','llm');
+T('8.11','8.11',800,150,'Evaluate them {Aseparately}','h1 center');
+A('<b>LLM</b><span>Did it understand?</span>','node nL',{x:330,y:370,w:330,h:330},{'8.11':{o:1},'9.1':{o:0}});
+A('<b>Engine</b><span>How well does it reduce?</span>','node nE',{x:940,y:370,w:330,h:330},{'8.11':{o:1},'9.1':{o:0}});
+
+/* 09 roles */
+T('9.1','9.1',800,370,'My understanding\n{Lchanged.}','h0 center');
+T('9.2','9.3',80,120,'Planned from the start: {Mlanguage} {M≠} {Mexecution}','h2');
+T('9.3','9.3',80,200,'…but the focus was {Lflexibility}','h1');
+T('9.4','9.5',80,120,'What the two studies showed','h2');
+A('<div class="k">AssetChecker</div><div class="h2" style="margin-top:20px">Looks right,<br><span class="cB">checks wrong</span></div>','card',{x:200,y:300,w:540,h:300},{'9.4':{o:1},'9.6':{o:0,s:.8}});
+A('<div class="k">LOD study</div><div class="h2" style="margin-top:20px">Good engine result<br><span class="cL">≠ AI understood</span></div>','card',{x:860,y:300,w:540,h:300},{'9.5':{o:1},'9.6':{o:0,s:.8}});
+T('9.6','9.10',80,120,'Clearer roles','h1');
+const R=(html,cls,x,first,k)=>A(html,'node '+cls,{x,y:330,w:300,h:300,s:.7},{'9.2':{o:.45,s:.8},'9.4':{o:0},...k,'9.11':{o:0},'10.1':{o:0}});
+R('<b>Artist</b><span>decides what matters</span>','nA',150,0,{'9.6':{o:.3,s:1},'9.7':{o:1,s:1.1},'9.8':{o:.55,s:1},'9.10':{o:1}});
+R('<b>LLM</b><span>interprets &amp; connects</span>','nL',650,0,{'9.6':{o:.3,s:1},'9.8':{o:1,s:1.1},'9.9':{o:.55,s:1},'9.10':{o:1}});
+R('<b>Engine</b><span>does the technical work</span>','nE',1150,0,{'9.6':{o:.3,s:1},'9.9':{o:1,s:1.1},'9.10':{o:1,s:1}});
+wire('M460 480 H640','9.8','9.10','artist');wire('M960 480 H1140','9.9','9.10','llm');
+wire('M1300 645 C1300 860 300 860 300 645','9.10','9.10','ok');
+T('9.10','9.10',800,720,'Compare settings & result with the {Aoriginal} {Arequest}','h3 center');
+T('9.11','9.11',800,240,'{MWhere} {Mcan} {MAI} {Mhelp?}','h1 center');
+T('9.11','9.11',800,380,'↓','h1 center',200);
+T('9.11','9.11',800,510,'What should AI be {Lresponsible} {Lfor}\n— and how do we {Lcontrol} it?','h1 center',350);
+
+/* 10 MayaAgent hub */
+T('10.1','10.1',800,370,'MayaAgent','h0 center').style.fontSize='150px';
+T('10.1','10.1',800,570,'inside Autodesk Maya','h3 center cM');
+A('<b>Artist</b><span>“Check this asset.”</span>','node nA',{x:100,y:370,w:280,h:200},{'10.2':{o:1},'11.1':{o:0}});
+A('<b>LLM</b><span>selects a function</span>','node nL',{x:620,y:340,w:260,h:260},{'10.3':{o:1},'11.1':{o:0}});
+wire('M385 470 H615','10.3','10','artist');
+[['Asset check','10.4'],['Mesh optimization (LOD)','10.4'],['Read-only research','10.6'],['Other existing functions','10.6']].forEach(([n,k],r)=>{
+  A(n,'pill',{x:1120,y:250+r*130,w:380},{'10.3':{o:.35},[k]:{o:1},'10.5':{o:r<2?1:.35},'10.6':{o:1},'11.1':{o:0}});
+  wire(`M885 470 C1000 470 1000 ${280+r*130} 1112 ${280+r*130}`,r<2?'10.4':'10.6','10','llm')});
+T('10.5','10.5',800,780,'No new operation generated every time','h2 center');
+T('10.6','10.6',800,780,'One interface, {Lseveral} {Lspecialized} {Ltools}','h2 center');
+A('','dot',{x:230,y:560},{'10.2':{o:1},'10.3':{x:738,y:590},'10.4':{x:1095,y:268},'11.1':{o:0}});
+
+/* 11 controlled flow */
+T('11.1','11.1',800,370,'Clear roles are\n{Bnot} {Benough.}','h0 center');
+T('11.2','11.2',80,120,'Right engine + wrong settings = {Bwrong} {Bresult}','h1');
+A('<div class="mono" style="font-size:26px">wrong settings</div>','card',{x:220,y:400,w:340,h:110,bc:'var(--bad)'},{'11.2':{o:1},'11.3':{o:0}});
+A('<b>Engine</b><span>works as designed</span>','node nE',{x:680,y:350,w:240,h:220},{'11.2':{o:1},'11.3':{o:0}});
+A('<div class="mono cB" style="font-size:26px">wrong result</div>','card',{x:1040,y:400,w:340,h:110,bc:'var(--bad)'},{'11.2':{o:1},'11.3':{o:0}});
+wire('M565 455 H675','11.2','11.2','bad');wire('M925 455 H1035','11.2','11.2','bad');
+T('11.3','11.7',80,120,'Controlled assistance','h1');
+A('<div class="k cO">Read-only</div><div class="h3" style="margin-top:14px">Investigate<br>No scene changes</div>','card',{x:100,y:260,w:400,h:180},{'11.3':{o:1},'11.4':{o:.35},'11.8':{o:0}});
+[['Plan','review',  '11.4'],['Approve','by the artist','11.4'],['Execute','change the scene','11.3'],['Verify','check the result','11.5']].forEach(([b,s,k],n)=>{
+  A(`<b>${b}</b><span>${s}</span>`,'node '+(n<2?'nA':n===2?'nE':'nL'),{x:100+n*370,y:520,w:290,h:150},{'11.3':{o:.35},[k]:{o:1},'11.6':{o:.45},'11.7':{o:n<2?1:.25},'11.8':{o:0}})});
+[0,1,2].forEach(n=>wire(`M${395+n*370} 595 H${465+n*370}`,'11.4','11.7'));
+wire('M990 675 C990 800 250 800 250 675','11.6','11.6','artist');
+T('11.6','11.6',620,790,'↶ Undo supported operations','h3 center cA');
+A('■ STOP — required information is missing','pill',{x:470,y:760},{'11.7':{o:1},'11.8':{o:0}}).style.cssText+=';color:#fff;background:var(--bad);border-color:var(--bad)';
+T('11.8','11.8',800,370,'{MNot} {Mfull} {Mautomation.}','h0 center');
+T('11.9','11.9',800,330,'Useful help —\nimportant decisions\nstay in the {Aartist\'s} {Ahands.}','h0 center');
+
+/* 12 + 13 three scenario cards persist and fill with results */
+T('12.1','12.4',80,120,'Three kinds of scenarios','h1');
+[['S1','Read-only investigation'],['S2','Single operation with approval'],['S3','Task using multiple tools']].forEach(([id,name],n)=>{const x=80+n*490;
+  const k={'12.1':{o:.4},['12.'+(n+2)]:{o:1,y:260},'12.5':{o:1,y:240},'12.6':{o:.35},'13.1':{o:n<2?1:.3,y:240},'13.3':{o:n<2?.3:1},'13.6':{o:n<2?.3:1},'13.7':{o:0}};
+  if(n<2)k['13.1'].bc='var(--ok)';if(n===2)k['13.3'].bc='var(--bad)';
+  A(`<div class="h1 cM">${id}</div><div class="h3" style="margin-top:14px">${name}</div>`,'card',{x,y:290,w:460,h:400},k)});
+['Approval','Verification','Stop','Undo'].forEach((w,n)=>A(w,'pill',{x:420+n*220,y:700,s:.7},{'12.5':{o:1,s:1,y:720},'12.6':{o:.25},'13.1':{o:0}}));
+T('12.6','12.6',800,790,'Not measured: productivity · working time','h2 center');
+T('13.1','13.2',80,120,'What worked {M—} {Mwithin} {Ma} {Mlimited} {Mscope}','h1');
+T('13.3','13.6',80,120,'What did not','h1');
+A('✓ demonstrated','pill cO',{x:110,y:470},{'13.1':{o:1},'13.3':{o:.3},'13.7':{o:0}});
+A('✓ demonstrated','pill cO',{x:600,y:470},{'13.1':{o:1},'13.3':{o:.3},'13.7':{o:0}});
+A('↶ Undo recorded','pill cA',{x:600,y:550},{'13.2':{o:1},'13.3':{o:.3},'13.7':{o:0}});
+A('✕ not completed','pill cB',{x:1090,y:470},{'13.3':{o:1},'13.7':{o:0}});
+A('Plan approved, but LOD info missing','pill',{x:1080,y:550},{'13.4':{o:1},'13.7':{o:0}}).style.fontSize='22px';
+A('■ System stopped','pill',{x:1090,y:630},{'13.5':{o:1},'13.7':{o:0}}).style.cssText+=';color:#fff;background:var(--bad);border-color:var(--bad)';
+T('13.6','13.6',800,760,'Intended stop behavior — {Bnot} a successful end-to-end run','h2 center');
+T('13.7','13.8',80,120,'A separate set: 179 automated tests','h1');
+const grid=A(Array.from({length:179},(_,n)=>`<i style="width:34px;height:34px;border-radius:7px;background:var(--engine);transition:opacity .4s ${n*5}ms,transform .5s ${n*5}ms"></i>`).join(''),'',{x:208,y:270,w:1186},{'13.7':{o:1},'13.9':{o:0}});
+grid.style.cssText+=';display:flex;flex-wrap:wrap;gap:12px';
+hooks.push(i=>{const on=within(i,'13.7','13.8');for(const c of grid.children){c.style.opacity=on?1:0;c.style.transform=on?'none':'scale(.1)'}});
+T('13.8','13.8',800,760,'179 tests {B≠} 179 production tasks in Maya','h2 center');
+T('13.9','13.9',800,310,'Parts of the design work.\n{MNot} {Myet} {Mready} {Mfor} {Mproduction.}','h0 center');
+
+/* 14 answers (RQ cards return from slide 04) */
+T('14.1','14.4',80,100,'Back to the three questions','h1');
+T('14.2','14.4',110,420,wrap('Surveys motivated the focus. Acceptance of these tasks: not tested.',23),'h3');
+T('14.3','14.4',600,420,wrap('Proposed a clearer division: check both settings and results.',23),'h3');
+T('14.4','14.4',1090,420,wrap('MayaAgent showed part of it — within a limited scope.',23),'h3');
+T('14.5','14.6',800,280,'Then: {Lflexibility}','h0 center');
+T('14.6','14.6',800,450,'Now: flexibility\n+ {Overifiability} + {Acontrol}','h0 center',200);
+
+/* 15 conclusion (dark, the head returns) */
+T('15.1','15.1',80,110,'Next steps','h1');
+['Player acceptance','Benefit for artists','Complete multi-tool workflows'].forEach((w,n)=>A(w,'pill',{x:80,y:280+n*110},{'15.1':{o:1},'15.2':{o:0}}).style.fontSize='32px');
+T('15.2','15.2',80,370,'My conclusion\nis simple.','h0');
+T('15.3','15.4',80,230,'Connect what the\n{Aartist} {Awants}\nto what existing tools\ncan do {Lreliably.}','h1');
+T('15.4','15.4',80,650,'The important decisions stay with the {Aartist.}','h3');
+T('15.5','15.5',80,330,'Thank you\nfor listening.','h0');
+T('15.5','15.5',84,580,'Sota Suzuki — Q&A','h3 cM');
+
+/* ================= CANVAS: particles, head mesh, spheres ================= */
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),N=1799;
+let dpr=1,cur=0,time=0;
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+/* a low-poly head. u: longitude (0 = face), v: 0 crown .. 1 base of neck.
+   Each profile row: [y, half width, front depth, back depth] */
+const PROFILE=[[-1.12,.02,.02,.02],[-1.07,.34,.30,.36],[-.93,.57,.54,.66],[-.70,.72,.70,.84],[-.44,.77,.76,.89],[-.20,.75,.79,.86],[-.04,.71,.72,.80],[.14,.69,.74,.70],[.34,.65,.73,.55],[.52,.56,.72,.40],[.68,.44,.71,.28],[.80,.31,.66,.20],[.87,.24,.46,.26],[.94,.29,.27,.34],[1.14,.31,.27,.37],[1.30,.36,.31,.40]];
+function head(u,v){
+  const n=PROFILE.length-1,f=Math.min(n-1e-6,v*n),i=Math.floor(f),q=f-i,[y,w,zf,zb]=PROFILE[i].map((c,k)=>c+(PROFILE[i+1][k]-c)*q);
+  const c=Math.cos(u),sn=Math.sin(u),au=Math.abs(u);let x=sn*w,z=c*(c>0?zf:zb);
+  const bump=(du,dy,wu,wy)=>Math.exp(-((du/wu)**2)-((dy/wy)**2));
+  z+=.17*bump(u,y-.24,.19,.11)+.08*bump(u,y-.08,.13,.17);          /* nose */
+  z-=.17*bump(au-.42,y+.01,.19,.09);                               /* eyes */
+  z+=.07*bump(au-.35,y+.16,.40,.07);                               /* brow */
+  z+=.08*bump(u,y-.49,.28,.045)+.05*bump(u,y-.60,.26,.04)-.04*bump(u,y-.545,.30,.025); /* lips */
+  z+=.06*bump(u,y-.78,.30,.08);                                    /* chin */
+  x+=Math.sign(sn)*.15*bump(au-1.72,y-.10,.17,.17);                /* ears */
+  return[x,y-.08,z]}
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* parameter samples; "focus" packs edges toward the face */
+function samples(n,focus){const o=[];for(let i=0;i<=n;i++){let p=i/n*2-1;o.push(focus?p*(focus+(1-focus)*p*p):p)}return o}
+function mesh(nu,nv,fu,fv){const U=samples(nu,fu).map(p=>p*Math.PI),V=samples(nv,fv).map(p=>p*.5+.5);return V.map(v=>U.map(u=>head(u,v)))}
+const MESH={hi:mesh(52,38),lo:mesh(16,11),sem:mesh(28,20,.22,.35)};
+const cloud=Array.from({length:N},(_,i)=>{const v=(i+.5)/N,u=wrapA(i*2.399963);return head(u,v)});
+function proj(p,cx,cy,R,yaw){const c=Math.cos(yaw),s=Math.sin(yaw),x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c,k=3.6/(3.6-z);return[cx+x*R*k,cy+p[1]*R*k,z]}
+
+const P=Array.from({length:N},()=>({x:rnd()*1600,y:rnd()*900,a:0,r:2,c:[120,130,150],d:.03+rnd()*.07,rx:rnd()*1600,ry:rnd()*900,ph:rnd()*6.28,j:rnd()}));
+/* each entry holds until the next one */
+const PK=[['1.1',{m:'head',x:1235,y:455,R:285,a:.95}],['1.3',{m:'head',x:1190,y:450,R:300,a:.45}],['1.5',{m:'head',x:1220,y:450,R:330,a:.8}],
+  ['2.1',{m:'ambient',a:.5}],['2.2',{m:'grid',a:1,t:0}],['2.3',{m:'grid',a:1,t:1}],['2.4',{m:'grid',a:1,t:2}],['2.5',{m:'grid',a:.55,t:2}],['2.6',{m:'ambient',a:.3}],
+  ['3.1',{m:'two',a:.28}],['3.2',{m:'two',a:.8}],['3.4',{m:'ambient',a:.18}],['4.1',{m:'ambient',a:.14}],['6.1',{m:'ambient',a:.2,red:1}],['7.1',{m:'ambient',a:.1,red:0}],
+  ['9.1',{m:'head',x:800,y:450,R:380,a:.16}],['9.2',{m:'ambient',a:.14}],['10.1',{m:'ring',a:.45}],['10.2',{m:'ambient',a:.14}],['15.1',{m:'head',x:1180,y:450,R:310,a:.7}],['15.5',{m:'head',x:1150,y:450,R:340,a:1}]].map(([k,v])=>[at(k),v]);
+const MK=[['1.1',{x:1235,y:455,r:285,hi:0,lo:.35,sem:0}],['1.3',{lo:.15}],['1.5',{x:1220,r:330,lo:.3}],['2.1',{lo:0}],
+  ['3.2',{x:1200,y:430,r:190,hi:.8,lo:0}],['3.4',{hi:0}],['3.6',{x:1180,y:460,r:240,lo:.95}],['3.7',{lo:.12}],['4.1',{lo:0}],
+  ['7.1',{x:1100,y:545,r:265,hi:.9,lo:0}],['7.2',{x:800,y:545,hi:0,lo:1}],['7.3',{hi:.9,lo:0}],['7.4',{x:470,y:520,r:235,hi:.9,twin:1}],
+  ['7.5',{x:1050,y:545,r:265,twin:0,hi:.85}],['7.6',{heat:1}],['7.7',{hi:0,sem:1}],['7.8',{x:800,heat:.6}],['8.1',{sem:0,heat:0}],
+  ['15.1',{x:1180,y:450,r:310,sem:.3,heat:0}],['15.3',{sem:.55,heat:.5}],['15.5',{x:1150,r:340,sem:.7}]].map(([k,v])=>[at(k),v]);
+const stateAt=(list,i)=>list.reduce((s,[k,v])=>k<=i?Object.assign(s,v):s,{});
+const M={x:1170,y:450,r:300,hi:0,lo:0,sem:0,heat:0,twin:0};
+const col={grey:[140,146,158],red:[224,50,43],pink:[244,150,140],blue:[36,87,230],light:[109,147,255],orange:[232,130,12]};
+function target(p,i,S,yaw,dark){
+  let x,y,r=2.1,c=dark?col.light:col.grey,a=S.a;
+  if(S.m==='head'){const q=proj(cloud[i],S.x,S.y,S.R,yaw);x=q[0];y=q[1];a*=.25+.75*Math.max(0,(q[2]+1)/2);r=1.7+Math.max(0,q[2])}
+  else if(S.m==='grid'){const cc=Math.floor(i/30),rr=i%30;x=122+cc*17.6;y=215+rr*18;r=5.6;c=col.grey;
+    if(S.t>=1&&i<1536)c=col.red; if(S.t>=2){c=i<1128?[190,24,20]:i<1536?col.pink:col.grey}}
+  else if(S.m==='two'){const left=i%2===0,ang=p.ph+time*(left?.25:0),rad=Math.sqrt(p.j)*170;
+    if(left){x=400+Math.cos(ang)*rad*1.3+Math.sin(ang*3)*30;y=420+Math.sin(ang)*rad;c=i%6<3?col.orange:col.red;r=3}
+    else{const q=proj(cloud[i],1200,430,190,yaw);x=q[0];y=q[1];c=col.blue;r=1.7;a*=.25+.75*Math.max(0,(q[2]+1)/2)}}
+  else if(S.m==='ring'){const ang=p.ph+time*.12,rad=330+p.j*120;x=800+Math.cos(ang)*rad*1.6;y=450+Math.sin(ang)*rad*.8;c=col.light}
+  else{x=(p.rx+Math.sin(time*.2+p.ph)*30);y=(p.ry+Math.cos(time*.17+p.ph)*30);if(S.red&&p.j<.4)c=col.red}
+  return{x,y,r,c,a}
+}
+function drawMesh(m,cx,cy,R,alpha,yaw,heat,dark){
+  if(alpha<.01)return;const pts=m.map(row=>row.map(p=>proj(p,cx,cy,R,yaw))),base=dark?'109,147,255':'40,50,70';
+  g.lineWidth=1;
+  for(let j=0;j<m.length;j++)for(let i=0;i<m[0].length;i++){
+    for(const[jj,ii]of[[j,i+1],[j+1,i],[j+1,i+1]]){
+      if(jj>=m.length||ii>=m[0].length)continue;const a=pts[j][i],b=pts[jj][ii],z=(a[2]+b[2])/2,m0=m[j][i];
+      const face=m0[2]>.35&&Math.abs(m0[1])<.75;
+      g.strokeStyle=face&&heat>.02?`rgba(232,130,12,${alpha*Math.max(.05,z+.3)*Math.min(1,.4+heat)})`:`rgba(${base},${alpha*(z<0?.07:.18+z*.6)})`;
+      g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+}
+/* UV sphere experiment: vertex dots inside a hand-picked cap; kept share = measured value */
+const ball=[];for(let j=1;j<22;j++)for(let i=0;i<34;i++){const t=j/22*Math.PI,a=i/34*Math.PI*2-Math.PI;const p=[Math.sin(t)*Math.sin(a),-Math.cos(t),Math.sin(t)*Math.cos(a)];ball.push({p,in:p[2]*.92-p[1]*.39>.76})}
+const inside=ball.filter(b=>b.in);inside.map(b=>[rnd(),b]).sort((a,b)=>a[0]-b[0]).forEach(([,b],n)=>b.rank=(n+.5)/inside.length);
+const SPH={a:0,b:0,std:1,sem:1,mark:0};
+function drawSphere(cx,cy,R,alpha,keep,mark){
+  if(alpha<.01)return;const ink=getComputedStyle(document.body).getPropertyValue('--mute').trim();
+  g.globalAlpha=alpha*.5;g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  for(const b of ball){const q=proj(b.p,cx,cy,R*.9,0);if(q[2]<-.05)continue;
+    const kept=b.in?b.rank<keep:((b.p[0]*91+b.p[1]*53+7)%1+1)%1<.22; const hot=b.in&&mark>.5;
+    g.globalAlpha=alpha*(kept?1:.14);g.fillStyle=hot?'#e8820c':ink;g.beginPath();g.arc(q[0],q[1],hot?5.5:3.2,0,7);g.fill()}
+  g.globalAlpha=1;
+}
+const ease=(o,k,t,f)=>o[k]+=(t-o[k])*f;
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+  const f=1-Math.exp(-dt*4),dark=document.body.classList.contains('dark');
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,1600,900);
+  const S=stateAt(PK,cur),yaw=Math.sin(time*.4)*.85;
+  for(let i=0;i<N;i++){const p=P[i],t=target(p,i,S,yaw,dark),k=1-Math.exp(-dt*60*p.d);
+    p.x+=(t.x-p.x)*k;p.y+=(t.y-p.y)*k;p.r+=(t.r-p.r)*k;p.a+=(t.a-p.a)*k;for(let c=0;c<3;c++)p.c[c]+=(t.c[c]-p.c[c])*k;
+    g.fillStyle=`rgba(${p.c[0]|0},${p.c[1]|0},${p.c[2]|0},${p.a})`;g.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+  const T_=stateAt(MK,cur);for(const k in M)ease(M,k,T_[k]??0,f);
+  drawMesh(MESH.hi,M.x,M.y,M.r,M.hi,yaw,M.heat,dark);
+  drawMesh(MESH.lo,M.x,M.y,M.r,M.lo,yaw,M.heat,dark);
+  drawMesh(MESH.sem,M.x,M.y,M.r,M.sem,yaw,M.heat,dark);
+  if(M.twin>.02)drawMesh(MESH.lo,1130,500,120,M.twin,yaw,0,dark);
+  const on=within(cur,'8.5','8.9');
+  ease(SPH,'a',on?1:0,f);ease(SPH,'b',on&&cur>=at('8.7')?1:0,f);
+  ease(SPH,'std',cur>=at('8.6')?.371:1,f*.6);ease(SPH,'sem',cur>=at('8.7')?.828:1,f*.6);
+  const lone=cur===at('8.5');
+  ease(SPH,'mark',on?1:0,f);
+  drawSphere(450,455,205,SPH.a,SPH.std,SPH.mark);
+  if(!lone)drawSphere(1150,455,205,SPH.b,SPH.sem,SPH.mark);
+  requestAnimationFrame(frame);
+}
+
+/* ================= NAVIGATION ================= */
+const rail=document.getElementById('rail'),cap=document.getElementById('cap'),view=document.getElementById('view');
+const DARK=['1','6','15'];
+SLIDES.forEach((n,s)=>{const b=document.createElement('button');b.title=`${s+1}. ${n}`;b.innerHTML='<i></i>';b.onclick=e=>{e.stopPropagation();go(at(s+1))};rail.appendChild(b)});
+let pres=null,t0=0,showCap=false;
+function go(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));const st=STEPS[cur];
+  document.body.classList.toggle('dark',DARK.includes(String(st.s)));
+  apply(cur);
+  [...rail.children].forEach((b,s)=>b.firstChild.style.setProperty('--f',(s+1<st.s?100:s+1>st.s?0:st.k/SCRIPT[s].length*100)+'%'));
+  cap.textContent=st.say;
+  history.replaceState(null,'',`#${st.s}.${st.k}`);
+  if(cur>0){t0=t0||Date.now();document.getElementById('help').style.opacity=0}
+  renderPres();
+}
+function openPres(){
+  pres=window.open('','presenter','width=900,height=700');if(!pres)return;
+  pres.document.open();pres.document.write('<!doctype html><title>Presenter view</title><style>body{font:18px/1.5 system-ui;background:#111;color:#eee;margin:28px}#m{display:flex;justify-content:space-between;color:#999;font-variant-numeric:tabular-nums}#t{font-size:34px;color:#fff}#now{font-size:36px;line-height:1.45;margin:28px 0}#nx{font-size:24px;color:#888;border-top:1px solid #333;padding-top:18px}</style><div id="m"><span id="pos"></span><span id="t">0:00</span></div><div id="now"></div><div id="nx"></div><p style="color:#666">→ / Space: next　← : back　R: reset timer</p>');pres.document.close();
+  pres.addEventListener('keydown',key);renderPres();
+}
+function renderPres(){
+  if(!pres||pres.closed)return;const d=pres.document,st=STEPS[cur],n=STEPS[cur+1];
+  d.getElementById('pos').textContent=`Slide ${st.s}/15 · ${SLIDES[st.s-1]} · ${st.k}/${SCRIPT[st.s-1].length}`;
+  d.getElementById('now').textContent=st.say;d.getElementById('nx').textContent=n?(n.s!==st.s?`[Slide ${n.s}] `:'')+n.say:'— end —';
+}
+setInterval(()=>{if(pres&&!pres.closed){const s=t0?Math.floor((Date.now()-t0)/1000):0;pres.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500);
+function key(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(STEPS.length-1);
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='c'||k==='C'){showCap=!showCap;cap.style.display=showCap?'block':'none'}
+  else if(k==='p'||k==='P')openPres();
+  else if(k==='b'||k==='B'||k==='.'){const b=document.getElementById('black');b.style.display=b.style.display==='block'?'none':'block'}
+  else if(k==='r'||k==='R')t0=Date.now();
+}
+addEventListener('keydown',key);
+/* one scroll gesture = one beat (trackpad inertia is swallowed) */
+let quiet=0,lock=0;
+addEventListener('wheel',e=>{e.preventDefault();const now=Date.now(),fresh=now-quiet>160;quiet=now;if(Math.abs(e.deltaY)<8||(!fresh&&now-lock<900))return;lock=now;go(cur+(e.deltaY>0?1:-1))},{passive:false});
+let ty=null;addEventListener('touchstart',e=>ty=e.touches[0].clientY);
+addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>40){go(cur+(d>0?1:-1));e.preventDefault()}},{passive:false});
+addEventListener('click',e=>{if(!e.target.closest('#rail'))go(cur+(e.clientX<innerWidth*.2?-1:1))});
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);view.style.transform=`scale(${k}) translate(-50%,-50%)`;dpr=Math.min(2.5,(devicePixelRatio||1)*k);cv.width=1600*dpr;cv.height=900*dpr}
+addEventListener('resize',fit);fit();
+addEventListener('hashchange',()=>fromHash());
+function fromHash(){let i=0;try{if(location.hash)i=at(location.hash.slice(1))}catch(e){}go(i)}
+document.fonts.ready.then(()=>{fromHash();requestAnimationFrame(frame)});
+window.deck={go,at,steps:STEPS.length};
+</script>
+</body>
+</html>

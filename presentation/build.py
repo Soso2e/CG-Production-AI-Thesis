@@ -1,0 +1,41 @@
+"""Build presentation/index.html: one offline file with subsetted fonts inlined.
+
+Needs: pip install fonttools brotli, and the Inter / JetBrains Mono fonts (OFL).
+"""
+import base64
+import io
+from pathlib import Path
+
+from fontTools import subset
+
+ROOT = Path(__file__).parent
+FONTS = [
+    ("Inter", 400, "/usr/share/fonts/opentype/inter/Inter-Regular.otf"),
+    ("Inter", 600, "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"),
+    ("InterDisplay", 600, "/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf"),
+    ("InterDisplay", 700, "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"),
+    ("InterDisplay", 800, "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf"),
+    ("JetBrains Mono", 400, "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf"),
+]
+CHARS = [*range(0x20, 0x7F), *range(0xA0, 0x100), 0x2013, 0x2014, 0x2018, 0x2019,
+         0x201C, 0x201D, 0x2022, 0x2026, *range(0x2190, 0x2194), 0x21B6, 0x2212,
+         0x2260, 0x2264, 0x25A0, 0x2713, 0x2715]
+
+
+def face(family, weight, path):
+    options = subset.Options(flavor="woff2", layout_features=["*"])
+    font = subset.load_font(path, options)
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=CHARS)
+    subsetter.subset(font)
+    buffer = io.BytesIO()
+    subset.save_font(font, buffer, options)
+    data = base64.b64encode(buffer.getvalue()).decode()
+    return (f"@font-face{{font-family:'{family}';font-weight:{weight};"
+            f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
+
+
+source = (ROOT / "src/index.html").read_text(encoding="utf-8")
+css = "\n".join(face(*item) for item in FONTS)
+(ROOT / "index.html").write_text(source.replace("/*FONTS*/", css), encoding="utf-8")
+print(f"{(ROOT / 'index.html').stat().st_size / 1024:.0f} KB")
