@@ -10,6 +10,7 @@ Open **offline.html** in desktop Chrome or Edge. No server, CDN, installation, o
 | F | Full screen |
 | O | Slide overview |
 | N | Rehearsal cues (appears over the slide, so avoid while projecting) |
+| P | Open a separate presenter window with script, next cue and 15-minute stopwatch (before full screen) |
 | E | Research facts and caveats, for Q&A |
 | H | Show or hide the on-screen controls |
 | L | Switch between dark and bright projection backgrounds |
@@ -20,6 +21,7 @@ Open **offline.html** in desktop Chrome or Edge. No server, CDN, installation, o
 
 - **slides.js**: 15 slide entries, including titles and speaker cues for each reveal.
 - **scenes.js**: visible headlines, short evidence captions and custom diagrams. SVG in this file is authored illustration rather than an experimental mesh or a screenshot.
+- **presenter.js**: optional second-window presenter view.
 - **app.js**: keyboard and touch control, fullscreen, and navigation state.
 - **style.css**: visual design, responsive layout, and reduced-motion behavior.
 - **index.html**: source entry point. Rebuild the portable version with `python build.py`.
