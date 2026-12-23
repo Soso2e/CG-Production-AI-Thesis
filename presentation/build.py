@@ -38,4 +38,11 @@ def face(family, weight, path):
 source = (ROOT / "src/index.html").read_text(encoding="utf-8")
 css = "\n".join(face(*item) for item in FONTS)
 (ROOT / "index.html").write_text(source.replace("/*FONTS*/", css).replace("/*NOTES*/", (ROOT / "src/notes.js").read_text(encoding="utf-8")).replace("/*CONTROL*/", (ROOT / "src/control.js").read_text(encoding="utf-8")), encoding="utf-8")
+# screenshots are inlined too: {{img:name}} -> assets/name.png
+page = (ROOT / "index.html").read_text(encoding="utf-8")
+for image in sorted((ROOT / "assets").glob("*.png")):
+    uri = "data:image/png;base64," + base64.b64encode(image.read_bytes()).decode()
+    page = page.replace("{{img:" + image.stem + "}}", uri)
+page = page.replace("/*IMAGES*/", ",".join(f"'{i.stem}':'data:image/png;base64,{base64.b64encode(i.read_bytes()).decode()}'" for i in sorted((ROOT / "assets").glob("*.png")) if i.stem.startswith(("jar-", "undo-"))))
+(ROOT / "index.html").write_text(page, encoding="utf-8")
 print(f"{(ROOT / 'index.html').stat().st_size / 1024:.0f} KB")

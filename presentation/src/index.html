@@ -122,6 +122,7 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 <script>
 'use strict';
 /* ================= SCRIPT (one entry = one spoken beat) ================= */
+const SHOT={/*IMAGES*/};
 const SLIDES=['Title','Why Are Players Concerned About AI?','From Creative Generation to Production Support','Research Questions and Approach','Case A: AssetChecker','Discovery 1: False Success','Case B: Intent-Aware LOD Generation','Discovery 2: Where the Detail Goes','Rethinking the Role of AI','MayaAgent: Connecting Artists and Tools','Designing Controlled Assistance','MayaAgent: Working Prototype','MayaAgent: Evaluation Ahead','How My Understanding of AI Changed','Conclusion and Future Work'];
 const SCRIPT=[
 ['Good afternoon, everyone. I\'m Sota Suzuki.','Today, I\'ll talk about how AI can support artists in 3D production.','I started with a simple question: Where can AI help?','After two case studies, I realized another question mattered just as much.','What should we let AI do?'],
@@ -131,7 +132,8 @@ const SCRIPT=[
 ['The first case study was AssetChecker.','Artists often need to check assets against production requirements.','For example, a mesh may have to stay below a fixed triangle count.','I built a tool in Maya that turns a request into a validation rule.','The LLM drafts the rule, and a separate validator checks the scene.','At first, I wanted artists to be able to ask for new checks without writing every rule by hand.','Then I looked at whether the generated rules actually checked what the artist had asked for.'],
 ['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.','A visible error tells the artist something went wrong. With false success, there\'s no obvious warning.','In the ten saved validator definitions I reviewed, four showed false success.','V-02 and V-09 were two examples.','That\'s four of the saved definitions I reviewed, not a failure rate for all generation attempts.','I started out trying to make rule generation more flexible. But this showed me that running without errors isn\'t enough.','We have to check what the rule actually tests, and whether the result answers the original request.'],
 ['The second case study was about LOD, or level of detail.','Using fewer polygons can reduce rendering costs.','But which details should we keep? That depends on how the model will be used.','For a close-up, for example, detail around a character\'s face may matter more than it would for a distant shot.','I designed the system to handle two steps separately.','In the proposed design, the LLM turns the artist\'s request into settings for which areas matter most.','Then a mesh reduction tool uses those settings.','I wanted to see whether those settings could help preserve the areas that matter for a particular use.'],
-['Two comparisons show what the reduction tool and the settings each contribute.','First, I compared Standard QEM, Semantic QEM, and Maya\'s polyReduce at the same target triangle count.','Compared with Standard QEM, Semantic QEM preserved the silhouette slightly better and had slightly lower surface error.','But polyReduce was much faster and had lower overall surface error.','For the second comparison, I used polyReduce on three test models at about 25 and 10 percent of the original triangle counts. Each comparison used exactly the same output count.','Compared with a uniform preset, AI weights reduced error in the priority region by 36 to 71 percent across all six cases.','Whole-mesh error rose by 14 to 32 percent in those same cases. Giving one region more detail moved error elsewhere.','A simple rule that gave extra weight to a known priority region beat the AI on that region in three out of six cases.','These were synthetic models with known regions. We still need a comparison with weights chosen by artists.','For this workflow, the LLM can suggest weights and the existing tool can do the reduction.','We can test the interpretation and the resulting geometry separately.'],
+['Two comparisons show what the reduction tool and the settings each contribute.','First, I compared Standard QEM, Semantic QEM, and Maya\'s polyReduce at the same target triangle count.','Compared with Standard QEM, Semantic QEM preserved the silhouette slightly better and had slightly lower surface error.','But polyReduce was much faster and had lower overall surface error.','For the second comparison, I used polyReduce on three test models at about 25 and 10 percent of the original triangle counts. Each comparison used exactly the same output count.','Compared with a uniform preset, AI weights reduced error in the priority region by 36 to 71 percent across all six cases.','Whole-mesh error rose by 14 to 32 percent in those same cases. Giving one region more detail moved error elsewhere.',
+'Here is one of those six cases, a jar reduced to 280 triangles. With the AI weights, the rim keeps its shape.','A simple rule that gave extra weight to a known priority region beat the AI on that region in three out of six cases.','These were synthetic models with known regions. We still need a comparison with weights chosen by artists.','For this workflow, the LLM can suggest weights and the existing tool can do the reduction.','We can test the interpretation and the resulting geometry separately.'],
 ['These two studies changed how I thought about AI assistance.','I\'d already planned to separate language interpretation from technical execution.','At first, though, I was mainly interested in how flexibly the model could turn requests into settings.','AssetChecker showed that a result can look right even when the check is wrong.','The LOD study showed that the same reduction tool and triangle count can produce different trade-offs when the settings change.','So I made the roles clearer.','The artist decides what matters.','The LLM interprets the request and connects it to the right tool.','Specialized tools do the technical work.','We still have to compare the settings and the result with the original request.','My question changed from where AI could help to what it should be responsible for, and how we keep it under control.'],
 ['I am developing MayaAgent, a working prototype that runs inside Autodesk Maya.','The artist describes a task in their own words.','The language model interprets it and selects a function from the tools the system already has.','For example, it can connect a request to an asset check or a mesh optimization function.','It doesn\'t have to generate a new operation every time.','MayaAgent gives the artist one way to work with several specialized tools.'],
 ['Giving each part a clear job isn\'t enough.','A tool can work exactly as designed and still give the wrong result if it gets the wrong settings.','MayaAgent separates read-only investigation from actions that change the scene.','When an action needs approval, the artist can review the plan before it runs.','The system can check the result afterward.','Supported operations can be undone.','And if required information is missing, the system can stop.','The goal is not to automate everything.','It\'s to give artists useful help while keeping important decisions in their hands.'],
@@ -296,24 +298,28 @@ A('<table class="lod-budget"><caption class="h3">Matched output triangles</capti
     `<tr><th scope="row">${name}</th><td>${a}</td><td>${b}</td></tr>`).join('')+'</tbody></table>',
   'card',{x:220,y:240,w:1160},{'8.5':{o:1},'8.6':{o:0}});
 T('8.5','8.5',800,650,'Maya polyReduce · same settings except for the weights','h3 center');
-T('8.6','8.8',80,120,'What the AI weights changed','h1');
-T('8.6','8.8',80,214,'Surface error compared with a uniform preset','h3 cM');
+for(const[a,b]of[['8.6','8.7'],['8.9','8.9']]){T(a,b,80,120,'What the AI weights changed','h1');T(a,b,80,214,'Surface error compared with a uniform preset','h3 cM')}
 [
   ['Priority region','36–71%','Less error in all 6 cases','cO','8.6'],
   ['Whole mesh','14–32%','More error in all 6 cases','lod-more','8.7'],
 ].forEach(([title,range,detail,tone,step],i)=>A(
   `<div class="h3">${title}</div><div class="num ${tone}" style="font-size:104px;margin:30px 0 24px">${range}</div><div class="h3 cM">${detail}</div>`,
-  'card',{x:80+i*740,y:310,w:700,h:280},{[step]:{o:1},'8.9':{o:0}}));
-T('8.8','8.8',800,670,'Simple priority rule beat AI on local error in {L3} {Lof} {L6} {Lcases.}','h3 center');
-T('8.9','8.9',80,120,'What this comparison covers','h1');
+  'card',{x:80+i*740,y:310,w:700,h:280},{[step]:{o:1},'8.8':{o:0},'8.9':{o:1},'8.10':{o:0}}));
+T('8.8','8.8',80,120,'Same 280 triangles','h1');
+T('8.8','8.8',80,214,'Jar at 10% · one of six cases','h3 cM');
+art('8.8','8.8',[['source','Source · 2,812 triangles','mu'],['fixed','Uniform preset · 280','mu'],['ai','AI weights · 280','']].map(([n,label,tone],i)=>{const x=80+i*500;
+  return`<g class="g" data-in="8.8" style="transition-delay:${i*.15}s"><image href="${SHOT['jar-'+n]}" x="${x}" y="270" width="440" height="440"/><text class="${tone}" x="${x+220}" y="752" text-anchor="middle" font-size="30">${label}</text></g>`}).join(''));
+T('8.8','8.8',800,788,'Priority-region error {L0.578%} {L→} {L0.267%}   ·   whole-mesh error {A0.535%} {A→} {A0.607%}','h3 center');
+T('8.9','8.9',800,670,'Simple priority rule beat AI on local error in {L3} {Lof} {L6} {Lcases.}','h3 center');
+T('8.10','8.10',80,120,'What this comparison covers','h1');
 [
-  ['Measured','Three test models\nwith known regions','8.9'],
-  ['Still to compare','Weights chosen\nby artists','8.9'],
+  ['Measured','Three test models\nwith known regions','8.10'],
+  ['Still to compare','Weights chosen\nby artists','8.10'],
 ].forEach(([title,detail,step],i)=>A(`<div class="k">${title}</div><div class="h2" style="margin-top:24px">${detail.replace('\n','<br>')}</div>`,
-  'card',{x:80+i*740,y:320,w:700,h:218},{[step]:{o:1},'8.10':{o:0}}));
-T('8.10','8.10',800,260,'The LLM suggests weights.\n{LSpecialized} {LTools} reduce the mesh.','h1 center');
-wire('M525 615 H645','8.10','8.10','artist');wire('M955 615 H1075','8.10','8.10','llm');
-T('8.11','8.11',800,150,'Evaluate them {Aseparately}','h1 center');
+  'card',{x:80+i*740,y:320,w:700,h:218},{[step]:{o:1},'8.11':{o:0}}));
+T('8.11','8.11',800,260,'The LLM suggests weights.\n{LSpecialized} {LTools} reduce the mesh.','h1 center');
+wire('M525 615 H645','8.11','8.11','artist');wire('M955 615 H1075','8.11','8.11','llm');
+T('8.12','8.12',800,150,'Evaluate them {Aseparately}','h1 center');
 /* 09 roles */
 T('9.1','9.1',800,370,'My understanding\n{Lchanged.}','h0 center');
 T('9.2','9.3',80,120,'Planned from the start: {Mlanguage} {M≠} {Mexecution}','h2');
@@ -365,7 +371,10 @@ T('12.1','12.5',80,120,'Working in Maya','h1');
   ['Undo','Restore a supported edit','12.4'],
 ].forEach(([title,detail,step],i)=>A(
   `<div class="h2">${title}</div><div class="p" style="margin-top:20px">${detail}</div>`,
-  'card',{x:80+i*490,y:300,w:460,h:190},{[step]:{o:1},'13.1':{o:0}}));
+  'card',{x:80+i*490,y:300,w:460,h:190},{[step]:{o:1},'12.4':{o:0},'12.5':{o:1},'13.1':{o:0}}));
+art('12.4','12.4',[['undo-request',398,190,225,'Request: move every mesh to the origin'],['undo-result',754,189,436,'Done · post-check passed'],['undo-undone',488,149,643,'The last operation was undone']].map(([n,w,h,y,label],i)=>
+  `<g class="g" data-in="12.4" style="transition-delay:${i*.35}s"><image href="${SHOT[n]}" x="${n==='undo-request'?436:80}" y="${y}" width="${w}" height="${h}"/><text x="900" y="${y+h/2+10}" font-size="30">${label}</text></g>`).join('')+
+  '<text class="mu" x="900" y="790" font-size="24">Prototype chat screen · impact not measured</text>');
 T('12.5','12.5',80,615,'Multi-tool workflows are still in development.','h2 cM');
 T('13.1','13.4',80,120,'Does it help artists in practice?','h1');
 T('13.1','13.4',80,220,'Production impact has yet to be measured.','h3 cM');
@@ -544,14 +553,14 @@ const ICON={
   nE:'<svg class="ic" viewBox="0 0 64 64"><g class="gear"><circle cx="32" cy="32" r="9"/><path d="M28 4h8l1.5 8 6 2.5 7-4.5 5.500 5.500-4.500 7 2.500 6 8 1.500v8l-8 1.500-2.500 6 4.500 7-5.500 5.500-7-4.500-6 2.500-1.500 8h-8l-1.500-8-6-2.500-7 4.500-5.500-5.500 4.500-7-2.500-6-8-1.500v-8l8-1.500 2.500-6-4.500-7 5.500-5.500 7 4.500 6-2.500z"/></g></svg>'};
 function role(cls,name,subs,keys){const d=A(ICON[cls]+`<b>${name}</b><span class="sub">${subs.map(([a,b,t])=>`<em data-in="${a}" data-out="${b}">${t}</em>`).join('')}</span>`,'node '+cls,{x:-400,y:300,w:300,h:240},keys);return d}
 const big9={w:300,h:300,y:330};
-role('nA','Artist',[['5.2','7.5','“Under 10,000 triangles”'],['7.5','8.10','“Protect the face”'],['8.10','9.2','what you want'],['9.2','10.2','decides what matters'],['10.2','11.1','“Check this asset.”']],
-  {'5.2':{o:1,x:100,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:1,x:70,y:240,w:300,h:192},'8.1':{o:0},'8.10':{o:1,x:220,y:500,w:300,h:230},'8.11':{o:0},
+role('nA','Artist',[['5.2','7.5','“Under 10,000 triangles”'],['7.5','8.11','“Protect the face”'],['8.11','9.2','what you want'],['9.2','10.2','decides what matters'],['10.2','11.1','“Check this asset.”']],
+  {'5.2':{o:1,x:100,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:1,x:70,y:240,w:300,h:192},'8.1':{o:0},'8.11':{o:1,x:220,y:500,w:300,h:230},'8.12':{o:0},
    '9.2':{o:.45,x:150,...big9},'9.4':{o:0},'9.6':{o:.3},'9.7':{o:1,s:1.1},'9.8':{o:.55,s:1},'9.10':{o:1},'9.11':{o:0},'10.2':{o:1,x:90,y:345,w:280,h:250},'11.1':{o:0}});
-role('nL','LLM',[['5.4','7.5','drafts the rule'],['7.5','8.10','importance settings'],['8.10','8.11','clear instructions'],['8.11','9.2','Did it understand?'],['9.2','10.2','interprets & connects'],['10.2','11.1','selects a function']],
-  {'5.4':{o:1,x:640,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:455,w:300,h:192},'7.6':{o:1,s:1.05},'7.7':{o:.45,s:1},'8.1':{o:0},'8.10':{o:1,x:650,y:500,w:300,h:230},'8.11':{x:330,y:350,w:330,h:340},
+role('nL','LLM',[['5.4','7.5','drafts the rule'],['7.5','8.11','importance settings'],['8.11','8.12','clear instructions'],['8.12','9.2','Did it understand?'],['9.2','10.2','interprets & connects'],['10.2','11.1','selects a function']],
+  {'5.4':{o:1,x:640,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:455,w:300,h:192},'7.6':{o:1,s:1.05},'7.7':{o:.45,s:1},'8.1':{o:0},'8.11':{o:1,x:650,y:500,w:300,h:230},'8.12':{x:330,y:350,w:330,h:340},
    '9.1':{o:0},'9.2':{o:.45,x:650,...big9},'9.4':{o:0},'9.6':{o:.3},'9.8':{o:1,s:1.1},'9.9':{o:.55,s:1},'9.10':{o:1},'9.11':{o:0},'10.3':{o:1,x:610,y:330,w:280,h:280},'11.1':{o:0}});
-role('nE','Specialized Tools',[['5.4','7.5','check the scene'],['7.5','8.10','reduce the mesh'],['8.10','8.11','mesh reduction'],['8.11','9.2','How well do they reduce?'],['9.2','11.1','do the technical work'],['11.2','11.3','work as designed']],
-  {'5.4':{o:1,x:1180,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:670,w:300,h:192},'7.7':{o:1,s:1.05},'8.1':{o:0},'8.10':{o:1,s:1,x:1080,y:500,w:300,h:230},'8.11':{x:940,y:350,w:330,h:340},
+role('nE','Specialized Tools',[['5.4','7.5','check the scene'],['7.5','8.11','reduce the mesh'],['8.11','8.12','mesh reduction'],['8.12','9.2','How well do they reduce?'],['9.2','11.1','do the technical work'],['11.2','11.3','work as designed']],
+  {'5.4':{o:1,x:1180,y:250,w:320,h:240},'6.1':{o:0},'7.5':{o:.3,x:70,y:670,w:300,h:192},'7.7':{o:1,s:1.05},'8.1':{o:0},'8.11':{o:1,s:1,x:1080,y:500,w:300,h:230},'8.12':{x:940,y:350,w:330,h:340},
    '9.1':{o:0},'9.2':{o:.45,x:1150,...big9},'9.4':{o:0},'9.6':{o:.3},'9.9':{o:1,s:1.1},'9.10':{s:1},'9.11':{o:0},'11.2':{o:1,x:660,y:310,w:280,h:270},'11.3':{o:0}});
 
 /* ================= ILLUSTRATIONS ================= */
@@ -617,15 +626,18 @@ art('5.2','5.7',`<g class="g" data-in="5.2">${win(330,520,420,300,'Maya · scene
 
 /* 06 false success: the check is green, a magnifier finds the hole */
 const p6=patch(590,330,62,52,6,6,[4,3]);
-const s6=art('6.2','6.4',`<g class="g" data-in="6.2">${win(80,300,400,250,'the request')}${code(115,420,'“Catch this','6.2',300)}${code(115,462,' problem.”','6.2',800)}</g>
+const s6=art('6.2','6.3',`<g class="g" data-in="6.2">${win(80,300,400,250,'the request')}${code(115,420,'“Catch this','6.2',300)}${code(115,462,' problem.”','6.2',800)}</g>
   <g class="g" data-in="6.2" style="transition-delay:.15s">${win(530,230,540,500,'Maya · scene')}${p6.o}</g>
   <g class="g" data-in="6.3">${win(1120,300,400,250,'the check')}${code(1150,400,'run validator …','6.3',100)}${code(1150,450,'done','6.3',900)}<text class="mono f" data-in="6.3" x="1150" y="510" font-size="26" style="fill:var(--ok);transition-delay:1.5s">✓ 0 problems found</text></g>
-  <g style="opacity:1">${tick(1010,320,'var(--ok)','6.3')}</g>
-  <g class="f" data-in="6.4"><g class="lens" style="transform:translate(-190px,-150px)"><circle cx="${p6.c[0]}" cy="${p6.c[1]}" r="74" stroke="var(--bad)" stroke-width="10"/><path d="M${p6.c[0]+54} ${p6.c[1]+54}l64 64" stroke="var(--bad)" stroke-width="18" stroke-linecap="round"/></g>
-    <circle class="ping" cx="${p6.c[0]}" cy="${p6.c[1]}" r="40" stroke="var(--bad)" stroke-width="5" style="animation-delay:1.3s"/></g>
-  <g class="g" data-in="6.4"><text x="280" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">the problem is still there</text></g>
-  <g class="g" data-in="6.4"><text x="1320" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">a different condition was checked</text></g>`);
-{const lens=s6.querySelector('.lens'),a=at('6.4');hooks.push(i=>lens.style.transform=i>=a?'translate(0,0)':'translate(-190px,-150px)')}
+  <g style="opacity:1">${tick(1010,320,'var(--ok)','6.3')}</g>`);
+art('6.4','6.4',`<g class="g" data-in="6.4"><text class="mu" x="90" y="262" font-size="30">Maya Outliner · the prefixes differ</text>
+    <image href="{{img:outliner}}" x="90" y="300" width="680" height="172"/></g>
+  <g class="pop" data-in="6.4" style="transition-delay:.7s"><ellipse cx="238" cy="358" rx="62" ry="33" stroke="var(--bad)" stroke-width="6"/><ellipse cx="303" cy="438" rx="78" ry="33" stroke="var(--bad)" stroke-width="6"/></g>
+  <g class="g" data-in="6.4" style="transition-delay:.25s"><text class="mu" x="870" y="262" font-size="30">Check result · success, 0 problems</text>
+    <image href="{{img:success-panel}}" x="870" y="300" width="640" height="162"/><image href="{{img:success-row}}" x="870" y="482" width="640" height="66"/>
+    <text x="870" y="596" font-size="28">Name-prefix check · 7 items checked</text></g>
+  <g class="g" data-in="6.4" style="transition-delay:.4s"><text class="mu" x="800" y="720" text-anchor="middle" font-size="26">Screens from the tool</text></g>
+  <g class="g" data-in="6.4" style="transition-delay:.9s"><text x="430" y="560" text-anchor="middle" font-size="36" style="fill:var(--bad)">CHR ≠ CHAR</text></g>`);
 
 /* 10 the Maya window that holds MayaAgent */
 art('10.2','10.6',`<g class="f" data-in="10.2">${win(50,175,1500,570,'Autodesk Maya — MayaAgent')}</g>`);
