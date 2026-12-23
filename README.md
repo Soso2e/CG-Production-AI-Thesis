@@ -8,6 +8,8 @@
 | [AI LOD Generator](maya/ai_lod_generator/) | v0.13.0 | 部位候補、重要度指定、削減、生成後の誤差・部位予算の検証を行う。 |
 | [MayaAgent](maya/MayaAgent/) | v0.2.0 | 許可されたCapabilityの選択、承認、事後検証、停止を扱う。 |
 
+3ツールの画面やLODの形状比較は [スクリーンショット・比較画像一覧](photos/README.md) から確認できる。
+
 ## Mayaで閲覧・起動する
 
 検証対象はWindowsのMaya 2026系。評価用のOSユーザー環境で `maya/install.py` をドラッグ＆ドロップし、3ツールを選択する。インストーラーは共通モジュールを配置し、MayaAgentの依存ライブラリをセットアップする。MayaAgentはPython 3.11以降とpydantic／jsonschemaを使用する。Windowsではインストール先がユーザーの `Documents/maya/modules` になる。 `MAYA_APP_DIR` を変えるだけではこのインストール先は切り替わらない。
