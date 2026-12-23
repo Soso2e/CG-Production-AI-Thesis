@@ -43,4 +43,4 @@ python presentation/build.py   # Inter と JetBrains Mono（OFL）が必要
 ```
 
 台本はNotion「卒研最終発表｜Kokoro練習版」に基づく。
-実験1のグラフは `evidence/lod/reducer-comparison.csv`（残存率25%）の値。球・頭部・AssetCheckerの例は説明用の図で、実験データそのものではない。
+LODの実験1は [削減方式の比較](../evidence/lod/reducer-comparison.csv) の残存率25%の値。実験2は [同一三角形数での追加検証](../validation/reports/lod.md) を参照。頭部とAssetCheckerの図は説明用。
