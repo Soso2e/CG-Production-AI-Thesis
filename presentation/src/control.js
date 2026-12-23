@@ -18,9 +18,21 @@ let edits=store.get(KEY,{}),drafts=store.get(DRAFT,{});
 const idOf=i=>`${STEPS[i].s}.${STEPS[i].k}`;
 const textOf=i=>({say:STEPS[i].say,memo:NOTES[STEPS[i].s-1][STEPS[i].k-1]||'',...edits[idOf(i)]});
 
-/* ---- light / dark: switches with the page, the old page leaves as a solid panel ---- */
-let first=true;
-const theme=dark=>document.body.classList.toggle('dark',dark);
+/* ---- light / dark ----
+   Going dark, a finished disc is only scaled up from the lower right; nothing is repainted. */
+let first=true,discAnim=null;
+function theme(dark){
+  const body=document.body,disc=document.getElementById('disc'),was=body.classList.contains('dark');
+  if(was===dark)return;
+  discAnim?.cancel();discAnim=null;disc.style.display='none';body.style.background='';body.classList.remove('disc-on');
+  body.classList.toggle('dark',dark);
+  if(!dark||first||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const x=innerWidth*.82,y=innerHeight*.88,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  Object.assign(disc.style,{display:'block',left:x-r+'px',top:y-r+'px',width:2*r+'px',height:2*r+'px'});
+  body.style.background='#f4f3ef';body.classList.add('disc-on');
+  const mine=discAnim=disc.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:600,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
+  mine.finished.then(()=>{if(mine!==discAnim)return;body.style.background='';body.classList.remove('disc-on');disc.style.display='none';mine.cancel();discAnim=null}).catch(()=>{});
+}
 
 /* ---- horizontal page change: a copy of the old page leaves as the new one arrives ---- */
 let ghostPage=null,slideAnims=[];

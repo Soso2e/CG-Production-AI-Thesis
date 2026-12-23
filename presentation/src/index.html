@@ -13,6 +13,9 @@ body{font-family:Inter,system-ui,sans-serif;color:var(--ink);user-select:none;to
 body.dark{--ink:#f4f3ef;--mute:#9aa1ad;--line:#2c323c;--paper:#0c0e12;--card:#161a21;--engine:#c6ccd6;--llm:#6d93ff;--ok:#2fc79c;--bad:#ff5a4f;--artist:#ffa033}
 #view{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
 canvas{position:absolute;inset:0;width:1600px;height:900px}
+canvas.dust{pointer-events:none;will-change:transform}
+#disc{position:fixed;border-radius:50%;background:#0c0e12;pointer-events:none;transform:scale(0);z-index:0;display:none}
+body.disc-on .leaving{background:none}   /* let the disc show through the page that is leaving */
 .a{position:absolute;left:0;top:0;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.7,0,.15,1),opacity .7s ease,width 1s cubic-bezier(.7,0,.15,1),height 1s cubic-bezier(.7,0,.15,1),background-color .7s,border-color .7s,color .7s,filter .7s,visibility .7s}
 .t{position:absolute;pointer-events:none;visibility:hidden;transition:visibility 0s .6s}
 .t.on{visibility:visible;transition:none}
@@ -113,7 +116,7 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 </style>
 </head>
 <body class="dark">
-<div id="view"><canvas id="cv"></canvas><div id="stage"></div></div>
+<div id="disc"></div><div id="view"><canvas id="cv"></canvas><canvas class="dust" style="display:none"></canvas><canvas class="dust" style="display:none"></canvas><canvas class="dust" style="display:none"></canvas><div id="stage"></div></div>
 <div id="rail"></div><div id="dots"></div><div id="black"></div>
 <div id="help">← → page · ↑ ↓ / scroll · Space next · P presenter · F fullscreen · B black</div>
 <script>
@@ -420,7 +423,8 @@ const inks=new Map();
 function dot(x,y,r,c,a){const al=Math.round(Math.min(1,a)*12),key=(al<<15)|(c[0]>>3)<<10|(c[1]>>3)<<5|(c[2]>>3);if(!al)return;
   let k=inks.get(key);if(!k)inks.set(key,k={style:`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${al/12})`,path:new Path2D(),n:0});
   k.path.moveTo(x+r,y);k.path.arc(x,y,r,0,6.2832);if(++k.n>=200)paint(k)}
-function paint(k){g.fillStyle=k.style;g.fill(k.path);k.path=new Path2D();k.n=0}
+let pen=g;
+function paint(k){pen.fillStyle=k.style;pen.fill(k.path);k.path=new Path2D();k.n=0}
 function flushDots(){for(const k of inks.values())if(k.n)paint(k);inks.clear()}
 const P=Array.from({length:N},()=>({x:rnd()*1600,y:rnd()*900,a:0,r:2,c:[120,130,150],d:.03+rnd()*.07,rx:rnd()*1600,ry:rnd()*900,ph:rnd()*6.28,j:rnd()}));
 /* each entry holds until the next one */
@@ -436,11 +440,16 @@ const MK=[['1.1',{x:1235,y:455,r:285,hi:0,lo:.35,sem:0}],['1.3',{lo:.15}],['1.5'
 const stateAt=(list,i)=>list.reduce((s,[k,v])=>k<=i?Object.assign(s,v):s,{});
 const M={x:1170,y:450,r:300,hi:0,lo:0,sem:0,heat:0,twin:0};
 const col={grey:[140,146,158],red:[224,50,43],pink:[244,150,140],blue:[36,87,230],light:[109,147,255],orange:[232,130,12]};
+/* survey wave: from the left each column swells, and takes its new colour as it shrinks back */
+const WAVE={t:null,from:0,start:-9,gap:.016,len:.5};
+const waveEnd=()=>WAVE.start+51*1.2*WAVE.gap+WAVE.len;
 function target(p,i,S,yaw,dark){
   let x,y,r=2.1,c=dark?col.light:col.grey,a=S.a;
   if(S.m==='head'){const q=proj(cloud[i],S.x,S.y,S.R,yaw);x=q[0];y=q[1];a*=.25+.75*Math.max(0,(q[2]+1)/2);r=1.7+Math.max(0,q[2])}
-  else if(S.m==='grid'){const cc=Math.floor(i/30),rr=i%30;x=122+cc*17.6;y=215+rr*18;r=5.6;c=col.grey;
-    if(S.t>=1&&i<1536)c=col.red; if(S.t>=2){c=i<1128?[190,24,20]:i<1536?col.pink:col.grey}}
+  else if(S.m==='grid'){const cc=Math.floor(i/30),rr=i%30;x=122+cc*17.6;y=215+rr*18;r=5.6;
+    const u=(time-WAVE.start-(cc+rr*.34*(51/29)*.2)*WAVE.gap)/WAVE.len,tone=u<.5?WAVE.from:S.t;
+    c=tone>=2?(i<1128?[190,24,20]:i<1536?col.pink:col.grey):tone>=1&&i<1536?col.red:col.grey;
+    if(u>0&&u<1){const h=Math.sin(Math.PI*u);r*=1+.85*h;y-=5*h}}
   else if(S.m==='two'){const left=i%2===0,ang=p.ph+time*(left?.25:0),rad=Math.sqrt(p.j)*170;
     if(left){const k=S.focus?.6:1;x=(S.focus?280:400)+Math.cos(ang)*(240+p.j*90)*k;y=(S.focus?460:440)+Math.sin(ang)*(260+p.j*60)*k;c=i%6<3?col.orange:col.red;r=1.6;a*=.35}
     else{const q=S.focus?proj(cloud[i],1080,462,216,yaw):proj(cloud[i],1200,430,190,yaw);x=q[0];y=q[1];c=col.blue;r=1.7;a*=.25+.75*Math.max(0,(q[2]+1)/2)}}
@@ -477,30 +486,54 @@ function drawMesh(m,cx,cy,R,alpha,yaw,heat,dark){
 }
 const ease=(o,k,t,f)=>o[k]+=(t-o[k])*f;
 let last=performance.now();
+/* Background dust floats as three whole layers: moving a layer costs almost nothing,
+   the dots on it are not repainted. Every other layout draws on the main canvas. */
+const dust=[...document.querySelectorAll('canvas.dust')],dustCtx=dust.map(c=>c.getContext('2d'));
+const FLOAT=[[6,19,0],[9,15,2.1],[12,13,4.2]];          /* reach in px, seconds per cycle, phase */
+let sway=0,dusting=false,clock=0,moved=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function drift(now){
+  const step=Math.min(.05,(now-(clock||now))/1000);clock=now;
+  const want=stateAt(PK,cur).m==='ambient'&&!calm.matches?1:0;
+  sway+=(want-sway)*(1-Math.exp(-step*(want?1.2:6)));if(!want&&sway<.02)sway=0;
+  if(sway&&now-moved<80)return;moved=now;        /* a few px per second: 12 moves a second are enough */
+  dust.forEach((c,n)=>{const[r,period,ph]=FLOAT[n],a=now/1000*6.2832/period+ph;
+    c.style.transform=sway?`translate(${Math.round(Math.sin(a)*r*sway)}px,${Math.round(Math.cos(a*.8)*r*.7*sway)}px)`:''});   /* whole pixels: no resampling */
+}
 let idle=false,drawn='',slow=0,frames=0,quality=1;
 /* if this computer cannot keep up, paint the canvas at a lower resolution */
 function adapt(dt){if(document.hidden)return;slow+=dt;if(++frames<60)return;
   if(slow/frames>1/34&&quality>.6){quality=Math.max(.6,quality-.2);fit()}slow=0;frames=0}
 function frame(now){
+  drift(now);
   if(now-last<15){requestAnimationFrame(frame);return}          /* never more than ~60 fps */
   const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   const f=1-Math.exp(-dt*4),dark=document.body.classList.contains('dark');
-  const sig=cur+'|'+dark+'|'+cv.width;
+  /* switch canvases only while the layers are not offset, so nothing jumps */
+  const layered=sway>0||stateAt(PK,cur).m==='ambient'&&!calm.matches;
+  const sig=cur+'|'+dark+'|'+cv.width+'|'+layered;
   if(idle&&sig===drawn){requestAnimationFrame(frame);return}  /* nothing on the canvas is changing */
   adapt(dt);let moving=0;
+  if(dusting||layered)dust.forEach((c,n)=>{if(c.width!==cv.width){c.width=cv.width;c.height=cv.height}const x=dustCtx[n];x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,1600,900)});
+  if(dusting!==layered)dust.forEach(c=>c.style.display=layered?'':'none');   /* an unused layer still costs a composite */
+  dusting=layered;
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,1600,900);
   const S=stateAt(PK,cur),yaw=Math.sin(time*.4)*.85;
+  /* start a wave only when the colouring changes while the dots are already in the grid */
+  const tone=S.m==='grid'?S.t:null;
+  if(tone!==WAVE.t){if(tone!==null&&WAVE.t!==null&&!calm.matches){WAVE.from=WAVE.t;WAVE.start=time}else WAVE.start=-9;WAVE.t=tone}
+  const waving=tone!==null&&time<waveEnd()+.1;
   for(let i=0;i<N;i++){const p=P[i],t=target(p,i,S,yaw,dark),k=1-Math.exp(-dt*60*p.d);
-    const dx=t.x-p.x,dy=t.y-p.y,sw=Math.abs(dx)+Math.abs(dy)>40?(p.j-.3)*.9:0;p.x+=(dx-dy*sw)*k;p.y+=(dy+dx*sw)*k;p.r+=(t.r-p.r)*k;p.a+=(t.a-p.a)*k;for(let c=0;c<3;c++)p.c[c]+=(t.c[c]-p.c[c])*k;
-    moving=Math.max(moving,Math.abs(t.x-p.x),Math.abs(t.y-p.y),Math.abs(t.a-p.a)*200,Math.abs(t.c[0]-p.c[0])+Math.abs(t.c[1]-p.c[1])+Math.abs(t.c[2]-p.c[2]));
-    dot(p.x,p.y,p.r*1.15,p.c,p.a)}
-  flushDots();
+    const dx=t.x-p.x,dy=t.y-p.y,sw=Math.abs(dx)+Math.abs(dy)>40?(p.j-.3)*.9:0;p.x+=(dx-dy*sw)*k;p.y+=(dy+dx*sw)*k;p.r+=(t.r-p.r)*(waving?.6:k);p.a+=(t.a-p.a)*k;for(let c=0;c<3;c++)p.c[c]+=(t.c[c]-p.c[c])*(waving?.35:k);if(waving)p.y+=(t.y-p.y)*.5;
+    moving=Math.max(moving,Math.abs(t.x-p.x),Math.abs(t.y-p.y),Math.abs(t.a-p.a)*200,Math.abs(t.c[0]-p.c[0])+Math.abs(t.c[1]-p.c[1])+Math.abs(t.c[2]-p.c[2]));}
+  if(dusting){for(let n=0;n<3;n++){const c=dustCtx[n];pen=c;for(let i=n;i<N;i+=3){const p=P[i];dot(p.x,p.y,p.r*1.15,p.c,p.a)}flushDots()}pen=g}
+  else{for(const p of P)dot(p.x,p.y,p.r*1.15,p.c,p.a);flushDots()}
   const T_=stateAt(MK,cur);for(const k in M)ease(M,k,T_[k]??0,f);
   drawMain(yaw,dark,dt);
   if(M.twin>.02)drawMesh(MESH.lo,1130,500,120,M.twin,yaw,0,dark);
   const turning=Math.max(M.hi,M.lo,M.sem,M.twin)>.02||['head','two','ring'].includes(S.m)||SW.p<1;
   const settling=Math.max(...Object.keys(M).map(k=>Math.abs(M[k]-(T_[k]??0))*(k.length>1&&k!=='heat'?1:0)));
-  idle=!turning&&moving<.6&&settling<.01;drawn=sig;
+  idle=!turning&&!waving&&moving<.6&&settling<.01;drawn=sig;
   requestAnimationFrame(frame);
 }
 
