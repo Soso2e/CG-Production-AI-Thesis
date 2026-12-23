@@ -1,0 +1,25 @@
+{
+  "api_origin": "https://api.deepseek.com",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "dependencies": {},
+  "experiment_protocol_sha256": "6920509370a5643457cb4efa30d108a59ff2656ad04a8df299ba55b057a33366",
+  "git_head": "fe241daa717d48257c79b5d94d0d2d3b1de83b0e",
+  "logical_cpus": 24,
+  "machine": "AMD64",
+  "maya_api_version": 20260200,
+  "maya_build": "202507081222-4d6919b75c",
+  "maya_version": "2026",
+  "model_requested": "deepseek-flash",
+  "os": "Windows",
+  "os_build": "10.0.26300",
+  "os_release": "10",
+  "python": "3.11.9",
+  "runner_sha256": {
+    "agent_trials.py": "31b9d76535f63bf16accb9e0b2bc05441823ae90153bd61e8d0c74b38aec1854",
+    "asset_trials.py": "b2aeb4b7b6b61cc03bffd413551f2cde16c79c6a3cd0802a457d29e4f2e08970",
+    "common.py": "f9da0dbc6910a5b67e2a36b0607276e7ac8428cb2184ae1856ef11b0debb076e",
+    "lod_trials.py": "bde37cad0afdc6c07df5cbd6614e3a5fe8651207d00c7f4cae8ea8a94dae0fb7",
+    "run.py": "055a4499c7c2c8bc149689bc018638fc3d86a2d79e289fd21e3c0691969efcbd"
+  },
+  "started_utc": "2026-12-23T06:22:50.129756+00:00"
+}

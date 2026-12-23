@@ -1,0 +1,167 @@
+{
+  "ai_replayed": false,
+  "decisions": {
+    "ai": {
+      "api": [
+        {
+          "request": {
+            "max_tokens": 1200,
+            "messages": [
+              {
+                "content": "既知の部位に対するMaya LODの頂点保護重みを決定してください。0は保護なし、1は最大保護です。JSONオブジェクトだけを返し、weightsには与えたID全ての0〜1の数値、reasonには制作意図と非優先部位のトレードオフの短い理由を日本語で書いてください。例: {\"weights\":{\"region_a\":0.9,\"region_b\":0.3},\"reason\":\"理由\"}",
+                "role": "system"
+              },
+              {
+                "content": "{\"budget_fractions\": [0.25, 0.1], \"model_fixture\": \"jar\", \"production_intent\": \"壺の開口部の輪郭を優先し、遠景でも口縁の形が読めるようにする。\", \"regions\": {\"base\": \"底の接地部\", \"body\": \"胴の曲面\", \"rim\": \"口縁と首\"}, \"vertices_per_region\": {\"base\": 256, \"body\": 640, \"rim\": 512}}",
+                "role": "user"
+              }
+            ],
+            "model": "deepseek-flash",
+            "response_format": {
+              "json_schema": {
+                "name": "lod_fixture_weights",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "weights": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "base": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "body": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "rim": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "rim",
+                        "body",
+                        "base"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "weights",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "stream": false,
+            "temperature": 0.0,
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "logprobs": null,
+                "message": {
+                  "content": "{\"weights\":{\"rim\":0.95,\"body\":0.45,\"base\":0.2},\"reason\":\"口縁の輪郭を遠景でも読ませるため最優先で保護し、胴は曲面のシルエット維持に必要な範囲で中程度、底は接地部の形状が崩れにくいよう低めに抑えて頂点予算を口縁へ配分する。\"}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1798006817,
+            "model": "deepseek-flash",
+            "usage": {
+              "completion_tokens": 92,
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 364,
+              "prompt_tokens": 364,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "total_tokens": 456
+            }
+          },
+          "seconds": 1.444081499997992,
+          "started_utc": "2026-12-23T06:20:19.006207+00:00"
+        }
+      ],
+      "reason": "口縁の輪郭を遠景でも読ませるため最優先で保護し、胴は曲面のシルエット維持に必要な範囲で中程度、底は接地部の形状が崩れにくいよう低めに抑えて頂点予算を口縁へ配分する。",
+      "request": {
+        "budget_fractions": [
+          0.25,
+          0.1
+        ],
+        "model_fixture": "jar",
+        "production_intent": "壺の開口部の輪郭を優先し、遠景でも口縁の形が読めるようにする。",
+        "regions": {
+          "base": "底の接地部",
+          "body": "胴の曲面",
+          "rim": "口縁と首"
+        },
+        "vertices_per_region": {
+          "base": 256,
+          "body": 640,
+          "rim": 512
+        }
+      },
+      "seconds": 1.4441490000026533,
+      "status": "ok",
+      "weights": {
+        "base": 0.2,
+        "body": 0.45,
+        "rim": 0.95
+      }
+    },
+    "fixed": {
+      "reason": "uniform neutral vertex weight",
+      "seconds": 0,
+      "status": "ok",
+      "weights": {
+        "base": 0.5,
+        "body": 0.5,
+        "rim": 0.5
+      }
+    },
+    "human": {
+      "reason": "no independent human settings",
+      "seconds": null,
+      "status": "not_run"
+    },
+    "intent_rule": {
+      "reason": "focal 0.9, other 0.3",
+      "seconds": 0,
+      "status": "ok",
+      "weights": {
+        "base": 0.3,
+        "body": 0.3,
+        "rim": 0.9
+      }
+    }
+  },
+  "spec": {
+    "focal": "rim",
+    "intent": "壺の開口部の輪郭を優先し、遠景でも口縁の形が読めるようにする。",
+    "regions": {
+      "base": "底の接地部",
+      "body": "胴の曲面",
+      "rim": "口縁と首"
+    }
+  }
+}

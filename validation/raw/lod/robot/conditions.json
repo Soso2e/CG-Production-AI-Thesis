@@ -1,0 +1,179 @@
+{
+  "ai_replayed": false,
+  "decisions": {
+    "ai": {
+      "api": [
+        {
+          "request": {
+            "max_tokens": 1200,
+            "messages": [
+              {
+                "content": "既知の部位に対するMaya LODの頂点保護重みを決定してください。0は保護なし、1は最大保護です。JSONオブジェクトだけを返し、weightsには与えたID全ての0〜1の数値、reasonには制作意図と非優先部位のトレードオフの短い理由を日本語で書いてください。例: {\"weights\":{\"region_a\":0.9,\"region_b\":0.3},\"reason\":\"理由\"}",
+                "role": "system"
+              },
+              {
+                "content": "{\"budget_fractions\": [0.25, 0.1], \"model_fixture\": \"robot\", \"production_intent\": \"小型ロボットの顔を遠景でも判読できるよう、頭の輪郭と顔の細部を優先する。\", \"regions\": {\"arms\": \"両腕\", \"body\": \"胴\", \"head\": \"頭と前面の目・口\", \"legs\": \"両脚\"}, \"vertices_per_region\": {\"arms\": 964, \"body\": 482, \"head\": 1928, \"legs\": 964}}",
+                "role": "user"
+              }
+            ],
+            "model": "deepseek-flash",
+            "response_format": {
+              "json_schema": {
+                "name": "lod_fixture_weights",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "weights": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arms": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "body": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "head": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "legs": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "head",
+                        "body",
+                        "arms",
+                        "legs"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "weights",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "stream": false,
+            "temperature": 0.0,
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "logprobs": null,
+                "message": {
+                  "content": "{\"weights\":{\"head\":1,\"body\":0.45,\"arms\":0.35,\"legs\":0.3},\"reason\":\"遠景で顔と頭部輪郭を判読させるため頭を最優先し、頂点数も多い頭に保護を集中。胴はシルエット維持に中程度、腕脚は動きの判読に必要な最小限へ抑え、LOD削減の負荷を非優先部位へ配分する。\"}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1798006814,
+            "model": "deepseek-flash",
+            "usage": {
+              "completion_tokens": 104,
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 406,
+              "prompt_tokens": 406,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "total_tokens": 510
+            }
+          },
+          "seconds": 1.799654999995255,
+          "started_utc": "2026-12-23T06:20:15.615949+00:00"
+        }
+      ],
+      "reason": "遠景で顔と頭部輪郭を判読させるため頭を最優先し、頂点数も多い頭に保護を集中。胴はシルエット維持に中程度、腕脚は動きの判読に必要な最小限へ抑え、LOD削減の負荷を非優先部位へ配分する。",
+      "request": {
+        "budget_fractions": [
+          0.25,
+          0.1
+        ],
+        "model_fixture": "robot",
+        "production_intent": "小型ロボットの顔を遠景でも判読できるよう、頭の輪郭と顔の細部を優先する。",
+        "regions": {
+          "arms": "両腕",
+          "body": "胴",
+          "head": "頭と前面の目・口",
+          "legs": "両脚"
+        },
+        "vertices_per_region": {
+          "arms": 964,
+          "body": 482,
+          "head": 1928,
+          "legs": 964
+        }
+      },
+      "seconds": 1.7997633999984828,
+      "status": "ok",
+      "weights": {
+        "arms": 0.35,
+        "body": 0.45,
+        "head": 1,
+        "legs": 0.3
+      }
+    },
+    "fixed": {
+      "reason": "uniform neutral vertex weight",
+      "seconds": 0,
+      "status": "ok",
+      "weights": {
+        "arms": 0.5,
+        "body": 0.5,
+        "head": 0.5,
+        "legs": 0.5
+      }
+    },
+    "human": {
+      "reason": "no independent human settings",
+      "seconds": null,
+      "status": "not_run"
+    },
+    "intent_rule": {
+      "reason": "focal 0.9, other 0.3",
+      "seconds": 0,
+      "status": "ok",
+      "weights": {
+        "arms": 0.3,
+        "body": 0.3,
+        "head": 0.9,
+        "legs": 0.3
+      }
+    }
+  },
+  "spec": {
+    "focal": "head",
+    "intent": "小型ロボットの顔を遠景でも判読できるよう、頭の輪郭と顔の細部を優先する。",
+    "regions": {
+      "arms": "両腕",
+      "body": "胴",
+      "head": "頭と前面の目・口",
+      "legs": "両脚"
+    }
+  }
+}

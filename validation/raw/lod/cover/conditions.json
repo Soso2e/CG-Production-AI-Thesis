@@ -1,0 +1,167 @@
+{
+  "ai_replayed": false,
+  "decisions": {
+    "ai": {
+      "api": [
+        {
+          "request": {
+            "max_tokens": 1200,
+            "messages": [
+              {
+                "content": "既知の部位に対するMaya LODの頂点保護重みを決定してください。0は保護なし、1は最大保護です。JSONオブジェクトだけを返し、weightsには与えたID全ての0〜1の数値、reasonには制作意図と非優先部位のトレードオフの短い理由を日本語で書いてください。例: {\"weights\":{\"region_a\":0.9,\"region_b\":0.3},\"reason\":\"理由\"}",
+                "role": "system"
+              },
+              {
+                "content": "{\"budget_fractions\": [0.25, 0.1], \"model_fixture\": \"cover\", \"production_intent\": \"機械カバーの上に載る部品との接合形状を優先して保つ。\", \"regions\": {\"mount\": \"両端の取付フランジ\", \"sides\": \"側面と底\", \"top\": \"上に部品が載る隆起した天面\"}, \"vertices_per_region\": {\"mount\": 480, \"sides\": 1269, \"top\": 219}}",
+                "role": "user"
+              }
+            ],
+            "model": "deepseek-flash",
+            "response_format": {
+              "json_schema": {
+                "name": "lod_fixture_weights",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "weights": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "mount": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "sides": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "top": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "mount",
+                        "top",
+                        "sides"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "weights",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "stream": false,
+            "temperature": 0.0,
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "logprobs": null,
+                "message": {
+                  "content": "{\"weights\":{\"mount\":0.9,\"top\":0.85,\"sides\":0.25},\"reason\":\"上載部品との接合形状と取付フランジの嵌合精度を優先し、面積が大きく視認性の低い側面・底面は削減を許容する。\"}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1798006819,
+            "model": "deepseek-flash",
+            "usage": {
+              "completion_tokens": 69,
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373,
+              "prompt_tokens": 373,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "total_tokens": 442
+            }
+          },
+          "seconds": 1.2652348999981768,
+          "started_utc": "2026-12-23T06:20:21.016184+00:00"
+        }
+      ],
+      "reason": "上載部品との接合形状と取付フランジの嵌合精度を優先し、面積が大きく視認性の低い側面・底面は削減を許容する。",
+      "request": {
+        "budget_fractions": [
+          0.25,
+          0.1
+        ],
+        "model_fixture": "cover",
+        "production_intent": "機械カバーの上に載る部品との接合形状を優先して保つ。",
+        "regions": {
+          "mount": "両端の取付フランジ",
+          "sides": "側面と底",
+          "top": "上に部品が載る隆起した天面"
+        },
+        "vertices_per_region": {
+          "mount": 480,
+          "sides": 1269,
+          "top": 219
+        }
+      },
+      "seconds": 1.2653040999939549,
+      "status": "ok",
+      "weights": {
+        "mount": 0.9,
+        "sides": 0.25,
+        "top": 0.85
+      }
+    },
+    "fixed": {
+      "reason": "uniform neutral vertex weight",
+      "seconds": 0,
+      "status": "ok",
+      "weights": {
+        "mount": 0.5,
+        "sides": 0.5,
+        "top": 0.5
+      }
+    },
+    "human": {
+      "reason": "no independent human settings",
+      "seconds": null,
+      "status": "not_run"
+    },
+    "intent_rule": {
+      "reason": "focal 0.9, other 0.3",
+      "seconds": 0,
+      "status": "ok",
+      "weights": {
+        "mount": 0.3,
+        "sides": 0.3,
+        "top": 0.9
+      }
+    }
+  },
+  "spec": {
+    "focal": "top",
+    "intent": "機械カバーの上に載る部品との接合形状を優先して保つ。",
+    "regions": {
+      "mount": "両端の取付フランジ",
+      "sides": "側面と底",
+      "top": "上に部品が載る隆起した天面"
+    }
+  }
+}
