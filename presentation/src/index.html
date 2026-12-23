@@ -85,7 +85,15 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 #rail button{flex:1;height:14px;border:0;background:none;cursor:pointer;padding:5px 0}
 #rail button i{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
 #rail button i::after{content:"";display:block;height:100%;width:var(--f,0%);background:var(--ink);transition:width .6s}
-#cap{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);width:min(1100px,90vw);text-align:center;font:400 20px/1.5 Inter,sans-serif;background:#000d;color:#fff;border-radius:12px;padding:14px 22px;display:none;z-index:6}
+#dots{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
+#dots i{width:5px;height:5px;border-radius:5px;background:var(--line);transition:height .4s,background .4s}
+#dots i.seen{background:var(--mute)}#dots i.now{height:18px;background:var(--ink)}
+#view{overflow:hidden}
+#stage{position:absolute;inset:0}
+.leaving{position:absolute;inset:0;pointer-events:none;color:var(--ink)}
+.leaving.was-dark{--ink:#f4f3ef;--mute:#9aa1ad;--line:#2c323c;--card:#161a21;--engine:#c6ccd6;--llm:#6d93ff;--ok:#2fc79c;--bad:#ff5a4f;--artist:#ffa033}
+.leaving.was-light{--ink:#111418;--mute:#6b7280;--line:#d6d8de;--card:#fff;--engine:#3d4450;--llm:#2457e6;--ok:#0d8a6a;--bad:#e0322b;--artist:#e8820c}
+.instant,.instant *{transition:none!important}
 #black{position:fixed;inset:0;background:#000;z-index:9;display:none}
 #help{position:fixed;right:24px;top:20px;font:400 13px Inter,sans-serif;color:var(--mute);z-index:5;transition:opacity 1s}
 @media (prefers-reduced-motion:reduce){.a,.t .w>i,.bar,svg.wires path{transition-duration:.01s!important}}
@@ -93,8 +101,8 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 </head>
 <body class="dark">
 <div id="wipe"></div><div id="view"><canvas id="cv"></canvas><div id="stage"></div></div>
-<div id="rail"></div><div id="cap"></div><div id="black"></div>
-<div id="help">→ / Space / scroll: next · ← back · P presenter view · C captions · F fullscreen · B black</div>
+<div id="rail"></div><div id="dots"></div><div id="black"></div>
+<div id="help">← → page · ↑ ↓ / scroll · Space next · P presenter · F fullscreen · B black</div>
 <script>
 'use strict';
 /* ================= SCRIPT (one entry = one spoken beat) ================= */
@@ -117,12 +125,14 @@ const SCRIPT=[
 ['The next steps are to study player acceptance, measure whether artists benefit, and test complete workflows that use multiple tools.','My conclusion is simple.','AI should help connect what the artist wants to what existing tools can do reliably.','The important decisions should stay with the artist.','Thank you for listening.']
 ];
 const STEPS=[];SCRIPT.forEach((a,s)=>a.forEach((say,k)=>STEPS.push({s:s+1,k:k+1,say})));
+/*NOTES*/
 /* "6.3" -> step index. A bare slide number means its first (from) or last (to) beat. */
 function at(id,end){const[s,k]=String(id).split('.').map(Number);const i=STEPS.findIndex(x=>x.s===s&&x.k===(k||(end?SCRIPT[s-1].length:1)));if(i<0)throw Error('bad step '+id);return i}
 
 /* ================= ENGINE ================= */
 const stage=document.getElementById('stage');
 const actors=[],texts=[],hooks=[];
+let instant=false;
 function el(html,cls){const d=document.createElement('div');d.className=cls||'';d.innerHTML=html||'';stage.appendChild(d);return d}
 /* morphing element: keyframes accumulate, so it keeps its place until told otherwise */
 function A(html,cls,base,keys){const d=el(html,'a '+(cls||''));const a={d,base:Object.assign({x:0,y:0,s:1,o:0,r:0},base),keys:Object.entries(keys).map(([k,v])=>[at(k),v]).sort((p,q)=>p[0]-q[0])};actors.push(a);return d}
@@ -359,7 +369,7 @@ T('15.5','15.5',84,580,'Sota Suzuki — Q&A','h3 cM');
 
 /* ================= CANVAS: particles, head mesh, spheres ================= */
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),N=1799;
-let dpr=1,cur=0,time=0;
+let dpr=1,time=0;
 const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
 /* a low-poly head. u: longitude (0 = face), v: 0 crown .. 1 base of neck.
    Each profile row: [y, half width, front depth, back depth] */
@@ -571,70 +581,12 @@ hooks.push(i=>ghost.firstChild.style.transform=`translateY(${-(STEPS[i].s-1)*250
 /* numbers count up when they arrive */
 function counter(step,text){const a=at(step),node=[...stage.querySelectorAll('.t .w>i')].find(n=>n.textContent===text&&!n.dataset.c);node.dataset.c=1;
   const m=text.match(/[\d,.]+/)[0],val=+m.replace(/,/g,''),dec=(m.split('.')[1]||'').length,fmt=v=>text.replace(m,v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}));let id=0,was=-1;
-  hooks.push(i=>{if(i===a&&was!==a){const t0=performance.now(),me=++id;(function tick(now){if(me!==id)return;const q=Math.min(1,Math.max(0,(now-t0)/1200));node.textContent=fmt(val*(1-(1-q)**3));if(q<1)requestAnimationFrame(tick)})(t0)}else if(i!==a){id++;node.textContent=text}was=i})}
+  hooks.push(i=>{if(instant){id++;was=-1;node.textContent=text;return}if(i===a&&was!==a){const t0=performance.now(),me=++id;(function tick(now){if(me!==id)return;const q=Math.min(1,Math.max(0,(now-t0)/1200));node.textContent=fmt(val*(1-(1-q)**3));if(q<1)requestAnimationFrame(tick)})(t0)}else if(i!==a){id++;node.textContent=text}was=i})}
 counter('2.2','1,799');counter('2.3','85.4%');counter('2.4','62.7%');counter('8.6','37.1%');counter('8.7','82.8%');counter('13.7','179');
 {const list=[...stage.querySelectorAll('[data-in]')].map(n=>{const scope=n.closest('[data-end]');return[n,at(n.dataset.in),n.dataset.out?at(n.dataset.out):scope?at(scope.dataset.end,true)+1:STEPS.length]});
   hooks.push(i=>{for(const[n,a,b]of list)n.classList.toggle('in',i>=a&&i<b)})}
 
-/* ================= NAVIGATION ================= */
-const rail=document.getElementById('rail'),cap=document.getElementById('cap'),view=document.getElementById('view');
-const DARK=['1','6','15'];
-SLIDES.forEach((n,s)=>{const b=document.createElement('button');b.title=`${s+1}. ${n}`;b.innerHTML='<i></i>';b.onclick=e=>{e.stopPropagation();go(at(s+1))};rail.appendChild(b)});
-let pres=null,t0=0,showCap=false,wipeAnim=null,first=true;
-function theme(dark){
-  const body=document.body,w=document.getElementById('wipe');if(body.classList.contains('dark')===dark)return;
-  const old=getComputedStyle(body).backgroundColor;wipeAnim?.cancel();body.classList.toggle('dark',dark);
-  body.style.background='';
-  if(first||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  body.style.background=old;w.style.background=dark?'#0c0e12':'#f4f3ef';
-  wipeAnim=w.animate([{clipPath:'circle(0% at 82% 88%)'},{clipPath:'circle(150% at 82% 88%)'}],{duration:850,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
-  const me=wipeAnim;me.finished.then(()=>{if(me!==wipeAnim)return;body.style.background='';me.cancel()}).catch(()=>{});
-}
-function go(i){
-  cur=Math.max(0,Math.min(STEPS.length-1,i));const st=STEPS[cur];
-  theme(DARK.includes(String(st.s)));
-  apply(cur);first=false;
-  [...rail.children].forEach((b,s)=>b.firstChild.style.setProperty('--f',(s+1<st.s?100:s+1>st.s?0:st.k/SCRIPT[s].length*100)+'%'));
-  cap.textContent=st.say;
-  history.replaceState(null,'',`#${st.s}.${st.k}`);
-  if(cur>0){t0=t0||Date.now();document.getElementById('help').style.opacity=0}
-  renderPres();
-}
-function openPres(){
-  pres=window.open('','presenter','width=900,height=700');if(!pres)return;
-  pres.document.open();pres.document.write('<!doctype html><title>Presenter view</title><style>body{font:18px/1.5 system-ui;background:#111;color:#eee;margin:28px}#m{display:flex;justify-content:space-between;color:#999;font-variant-numeric:tabular-nums}#t{font-size:34px;color:#fff}#now{font-size:36px;line-height:1.45;margin:28px 0}#nx{font-size:24px;color:#888;border-top:1px solid #333;padding-top:18px}</style><div id="m"><span id="pos"></span><span id="t">0:00</span></div><div id="now"></div><div id="nx"></div><p style="color:#666">→ / Space: next　← : back　R: reset timer</p>');pres.document.close();
-  pres.addEventListener('keydown',key);renderPres();
-}
-function renderPres(){
-  if(!pres||pres.closed)return;const d=pres.document,st=STEPS[cur],n=STEPS[cur+1];
-  d.getElementById('pos').textContent=`Slide ${st.s}/15 · ${SLIDES[st.s-1]} · ${st.k}/${SCRIPT[st.s-1].length}`;
-  d.getElementById('now').textContent=st.say;d.getElementById('nx').textContent=n?(n.s!==st.s?`[Slide ${n.s}] `:'')+n.say:'— end —';
-}
-setInterval(()=>{if(pres&&!pres.closed){const s=t0?Math.floor((Date.now()-t0)/1000):0;pres.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500);
-function key(e){
-  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
-  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(cur+1)}
-  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(cur-1)}
-  else if(k==='Home')go(0);else if(k==='End')go(STEPS.length-1);
-  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
-  else if(k==='c'||k==='C'){showCap=!showCap;cap.style.display=showCap?'block':'none'}
-  else if(k==='p'||k==='P')openPres();
-  else if(k==='b'||k==='B'||k==='.'){const b=document.getElementById('black');b.style.display=b.style.display==='block'?'none':'block'}
-  else if(k==='r'||k==='R')t0=Date.now();
-}
-addEventListener('keydown',key);
-/* one scroll gesture = one beat (trackpad inertia is swallowed) */
-let quiet=0,lock=0;
-addEventListener('wheel',e=>{e.preventDefault();const now=Date.now(),fresh=now-quiet>160;quiet=now;if(Math.abs(e.deltaY)<8||(!fresh&&now-lock<900))return;lock=now;go(cur+(e.deltaY>0?1:-1))},{passive:false});
-let ty=null;addEventListener('touchstart',e=>ty=e.touches[0].clientY);
-addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>40){go(cur+(d>0?1:-1));e.preventDefault()}},{passive:false});
-addEventListener('click',e=>{if(!e.target.closest('#rail'))go(cur+(e.clientX<innerWidth*.2?-1:1))});
-function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);view.style.transform=`scale(${k}) translate(-50%,-50%)`;dpr=Math.min(2.5,(devicePixelRatio||1)*k);cv.width=1600*dpr;cv.height=900*dpr}
-addEventListener('resize',fit);fit();
-addEventListener('hashchange',()=>fromHash());
-function fromHash(){let i=0;try{if(location.hash)i=at(location.hash.slice(1))}catch(e){}go(i)}
-document.fonts.ready.then(()=>{fromHash();requestAnimationFrame(frame)});
-window.deck={go,at,steps:STEPS.length};
+/*CONTROL*/
 </script>
 </body>
 </html>

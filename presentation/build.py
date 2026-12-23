@@ -37,5 +37,5 @@ def face(family, weight, path):
 
 source = (ROOT / "src/index.html").read_text(encoding="utf-8")
 css = "\n".join(face(*item) for item in FONTS)
-(ROOT / "index.html").write_text(source.replace("/*FONTS*/", css), encoding="utf-8")
+(ROOT / "index.html").write_text(source.replace("/*FONTS*/", css).replace("/*NOTES*/", (ROOT / "src/notes.js").read_text(encoding="utf-8")).replace("/*CONTROL*/", (ROOT / "src/control.js").read_text(encoding="utf-8")), encoding="utf-8")
 print(f"{(ROOT / 'index.html').stat().st_size / 1024:.0f} KB")

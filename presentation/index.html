@@ -90,7 +90,15 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 #rail button{flex:1;height:14px;border:0;background:none;cursor:pointer;padding:5px 0}
 #rail button i{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
 #rail button i::after{content:"";display:block;height:100%;width:var(--f,0%);background:var(--ink);transition:width .6s}
-#cap{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);width:min(1100px,90vw);text-align:center;font:400 20px/1.5 Inter,sans-serif;background:#000d;color:#fff;border-radius:12px;padding:14px 22px;display:none;z-index:6}
+#dots{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
+#dots i{width:5px;height:5px;border-radius:5px;background:var(--line);transition:height .4s,background .4s}
+#dots i.seen{background:var(--mute)}#dots i.now{height:18px;background:var(--ink)}
+#view{overflow:hidden}
+#stage{position:absolute;inset:0}
+.leaving{position:absolute;inset:0;pointer-events:none;color:var(--ink)}
+.leaving.was-dark{--ink:#f4f3ef;--mute:#9aa1ad;--line:#2c323c;--card:#161a21;--engine:#c6ccd6;--llm:#6d93ff;--ok:#2fc79c;--bad:#ff5a4f;--artist:#ffa033}
+.leaving.was-light{--ink:#111418;--mute:#6b7280;--line:#d6d8de;--card:#fff;--engine:#3d4450;--llm:#2457e6;--ok:#0d8a6a;--bad:#e0322b;--artist:#e8820c}
+.instant,.instant *{transition:none!important}
 #black{position:fixed;inset:0;background:#000;z-index:9;display:none}
 #help{position:fixed;right:24px;top:20px;font:400 13px Inter,sans-serif;color:var(--mute);z-index:5;transition:opacity 1s}
 @media (prefers-reduced-motion:reduce){.a,.t .w>i,.bar,svg.wires path{transition-duration:.01s!important}}
@@ -98,8 +106,8 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 </head>
 <body class="dark">
 <div id="wipe"></div><div id="view"><canvas id="cv"></canvas><div id="stage"></div></div>
-<div id="rail"></div><div id="cap"></div><div id="black"></div>
-<div id="help">→ / Space / scroll: next · ← back · P presenter view · C captions · F fullscreen · B black</div>
+<div id="rail"></div><div id="dots"></div><div id="black"></div>
+<div id="help">← → page · ↑ ↓ / scroll · Space next · P presenter · F fullscreen · B black</div>
 <script>
 'use strict';
 /* ================= SCRIPT (one entry = one spoken beat) ================= */
@@ -122,12 +130,149 @@ const SCRIPT=[
 ['The next steps are to study player acceptance, measure whether artists benefit, and test complete workflows that use multiple tools.','My conclusion is simple.','AI should help connect what the artist wants to what existing tools can do reliably.','The important decisions should stay with the artist.','Thank you for listening.']
 ];
 const STEPS=[];SCRIPT.forEach((a,s)=>a.forEach((say,k)=>STEPS.push({s:s+1,k:k+1,say})));
+/* Default presenter memos (Japanese), one per beat, same shape as SCRIPT.
+   Shown only in the presenter window. Edits made there override these. */
+const NOTES=[
+[
+'挨拶と名前。\n研究題目：CGアセット制作工程における要求適応型AI支援',
+'「3D制作でAIがアーティストをどう支援できるか」を話す。',
+'出発点の問い：AIはどこで役立つのか。',
+'2つのケーススタディを経て、もう一つの問いが同じくらい重要だと分かった。',
+'その問い＝「AIに何を任せるか」。少し間を置く。'
+],[
+'研究の動機：ゲームでの生成AIの広がり。',
+'Quantic Foundryの調査、回答者1,799人。点1つ＝1人。\n※原典との照合を済ませておく。',
+'回答者全体の85.4％が否定的。',
+'うち非常に否定的が62.7％（85.4％の内数）。',
+'特にアートと音楽への懸念。',
+'そこで別の問いを立てた。',
+'AIが作る側になるのではなく、作る人を支援できないか。',
+'調査は動機であり、今回の支援工程が受け入れられるかは分かっていない。\nQ&A：受容性の直接測定はしていない。'
+],[
+'コンテンツを「作る」ことと、制作を「支える」ことを分けた。',
+'例：キャラクター絵の生成と、メッシュが要件を満たすかの検査は別物。\n図は説明用。',
+'後者に注目。創造的な判断はアーティストに残す。',
+'ただし支援でも失敗はあり得る。',
+'AI生成の検査がエラーを見逃すかもしれない。',
+'最適化で重要な形が壊れ、気付かないかもしれない。\n図は説明用で、実験結果ではない。',
+'だから「いつAI支援を信頼できるか」を問う必要があった。'
+],[
+'研究課題は3つ。',
+'RQ1：プレイヤーに受け入れられやすいAI利用はどのようなものか。',
+'RQ2：LLMと専門エンジンの役割分担。',
+'RQ3：アーティストが制御できる1つのシステムに統合できるか。',
+'課題A：アセット検証。正確な判定が必要。',
+'課題B：メッシュ最適化。用途に合った設定が必要。',
+'共通点：日常の言葉の要求を技術的な条件に変換すること。'
+],[
+'ケーススタディ1：AssetChecker。',
+'アセットが制作要件を満たすかの確認作業。',
+'例：三角形数が上限以下であること。\n画面の数値は説明用（実データではない）。',
+'Maya上で、要求を検査ルールに変換するツールを作った。',
+'LLMがルールを下書きし、別のエンジンがシーンを検査する。',
+'当初の狙い：ルールを手書きせずに新しい検査を頼めること。',
+'次に、ルールが本当に要求通りのことを検査しているかを調べた。'
+],[
+'発見：False Success（見かけ上の成功）。ここで一呼吸。',
+'例え話：ある問題を見つけるよう頼むとする。',
+'検査はエラーなく実行され、「問題なし」と出る。',
+'しかし違う条件を見ていたので、本当の問題は残っている。',
+'見えるエラーは気付ける。False Successは警告が出ない。',
+'保存した10件のValidator定義のうち4件がFalse Success。',
+'V-02とV-09はその例。\n画面上の位置は模式図。',
+'重要：調べた保存定義の中の4件であり、全生成試行の失敗率ではない。',
+'当初は柔軟性を重視していたが、エラーなく動くだけでは不十分。',
+'ルールが何を検査しているか、結果が元の要求に答えているかを確認する。'
+],[
+'ケーススタディ2：LOD（Level of Detail）。',
+'ポリゴンを減らすと描画コストを下げられる。',
+'どのディテールを残すかは使い方による。',
+'例：クローズアップでは顔周りが遠景より重要。',
+'2段階を分けて設計した。',
+'提案設計：LLMが要求を「重要な領域の設定」に変換する。',
+'幾何エンジンがその設定でメッシュを削減する。',
+'その設定で大事な領域を保てるかを調べたかった。\n画面の頭部は模式図。'
+],[
+'実験は2つ、別々のもの。',
+'実験1：Standard QEM / Semantic QEM / Maya polyReduceを同じ目標三角形数で比較。\nグラフはCSVの残存率25％の値。Silhouette IoUの軸は0.985始まり。',
+'Semantic QEMはStandardより少し良い（シルエットと表面誤差）。',
+'ただしpolyReduceの方が速く、全体の表面誤差も小さい。',
+'実験2：UV球の重要領域を自分で手動指定。',
+'LOD2でStandard QEMは領域内頂点の37.1％を保持。',
+'Semantic QEMは82.8％を保持。',
+'設定で残るものは変わった。ただし領域は自分で選んだ。',
+'LLMが意図を理解できたことや、一連の自動化は示していない。\nQ&A：削減自体にAIは必要ない。',
+'アルゴリズムの置き換えではなく、既存ツールへ良い指示を渡す方向へ。',
+'LLMと幾何エンジンは分けて評価する必要がある。'
+],[
+'2つの研究でAI支援の考え方が変わった。',
+'言語解釈と技術処理の分離は、最初から考えていた。\nQ&A：実験後に発明したのではなく、深めたもの。',
+'ただ当初は、どれだけ柔軟に設定へ変換できるかに関心があった。',
+'AssetChecker：検査が間違っていても正しく見えることがある。',
+'LOD：既存エンジンに価値がある。良い結果はAIの理解の証明にならない。',
+'そこで役割をより明確にした。',
+'アーティスト：何が重要かを決める。',
+'LLM：要求を解釈し、適切なツールにつなぐ。',
+'専門エンジン：技術的な処理を行う。',
+'それでも、設定と結果を元の要求と照らし合わせる必要がある。',
+'問いは「どこで役立つか」から「何に責任を持たせ、どう制御するか」へ。'
+],[
+'考えを反映したMayaAgent。Maya内で動く。',
+'アーティストは自分の言葉で作業を伝える。',
+'LLMが解釈し、用意されたツールから機能を選ぶ。',
+'例：アセット検査やメッシュ最適化につなぐ。',
+'毎回新しい処理を生成する必要はない。',
+'複数の専門ツールを1つの窓口で扱える。\nQ&A：GUIの置き換えではなく追加のインターフェース。生産性は未評価。'
+],[
+'役割を分けるだけでは不十分。',
+'エンジンが正しく動いても、設定が違えば結果は違う。',
+'読み取り専用の調査と、シーンを変える操作を分離。',
+'承認が必要な操作は、実行前に計画を確認できる。',
+'実行後に結果を確認できる。',
+'対応する操作はUndoできる。',
+'必要な情報がなければ停止できる。',
+'目的は全自動化ではない。',
+'重要な判断を人に残したまま、役立つ支援をする。'
+],[
+'MayaAgentは3種類のシナリオで評価した。',
+'S1：読み取り専用の調査。',
+'S2：承認が必要な単一操作。',
+'S3：複数ツールを使うタスク。',
+'実行できるか、承認・確認・停止・Undoがどう働くかを見た。',
+'生産性や作業時間は測っていない。'
+],[
+'限られた範囲で、S1の調査とS2の承認付き操作を確認。',
+'Undoの記録もある。\n※復元後の値は取得していない。',
+'S3の複数ツールのタスクは完了しなかった。',
+'承認済みの計画に、LOD生成に必要な情報が欠けていた。',
+'情報がないまま続けず、システムは停止した。',
+'意図した停止動作の例であり、一気通貫の成功ではない。',
+'実装の評価には、別に179件の自動テストも使った。',
+'179件はMayaでの実制作タスクの成功数ではない。',
+'設計の一部が動くことは示したが、実運用できるとは言えない。'
+],[
+'3つの研究課題に戻る。',
+'RQ1：既存調査は動機。今回の支援工程の受容性は未検証。',
+'RQ2：設定と結果の両方を確認する、より明確な分担を提案。',
+'RQ3：MayaAgentで設計の一部を限定的に示した。',
+'当初重視していたのは柔軟性。',
+'今は、何をしたか確認でき、制御できることも同じくらい重要だと考えている。'
+],[
+'今後：受容性の調査、アーティストへの効果測定、複数ツールの完全な作業の検証。',
+'結論はシンプル、と一拍置く。',
+'AIは、アーティストの意図を既存ツールの確実な処理につなぐべき。',
+'重要な判断はアーティストに残す。',
+'お礼を言って質疑へ。質疑は5分、日本語可。'
+]
+];
+
 /* "6.3" -> step index. A bare slide number means its first (from) or last (to) beat. */
 function at(id,end){const[s,k]=String(id).split('.').map(Number);const i=STEPS.findIndex(x=>x.s===s&&x.k===(k||(end?SCRIPT[s-1].length:1)));if(i<0)throw Error('bad step '+id);return i}
 
 /* ================= ENGINE ================= */
 const stage=document.getElementById('stage');
 const actors=[],texts=[],hooks=[];
+let instant=false;
 function el(html,cls){const d=document.createElement('div');d.className=cls||'';d.innerHTML=html||'';stage.appendChild(d);return d}
 /* morphing element: keyframes accumulate, so it keeps its place until told otherwise */
 function A(html,cls,base,keys){const d=el(html,'a '+(cls||''));const a={d,base:Object.assign({x:0,y:0,s:1,o:0,r:0},base),keys:Object.entries(keys).map(([k,v])=>[at(k),v]).sort((p,q)=>p[0]-q[0])};actors.push(a);return d}
@@ -364,7 +509,7 @@ T('15.5','15.5',84,580,'Sota Suzuki — Q&A','h3 cM');
 
 /* ================= CANVAS: particles, head mesh, spheres ================= */
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),N=1799;
-let dpr=1,cur=0,time=0;
+let dpr=1,time=0;
 const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
 /* a low-poly head. u: longitude (0 = face), v: 0 crown .. 1 base of neck.
    Each profile row: [y, half width, front depth, back depth] */
@@ -576,70 +721,257 @@ hooks.push(i=>ghost.firstChild.style.transform=`translateY(${-(STEPS[i].s-1)*250
 /* numbers count up when they arrive */
 function counter(step,text){const a=at(step),node=[...stage.querySelectorAll('.t .w>i')].find(n=>n.textContent===text&&!n.dataset.c);node.dataset.c=1;
   const m=text.match(/[\d,.]+/)[0],val=+m.replace(/,/g,''),dec=(m.split('.')[1]||'').length,fmt=v=>text.replace(m,v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}));let id=0,was=-1;
-  hooks.push(i=>{if(i===a&&was!==a){const t0=performance.now(),me=++id;(function tick(now){if(me!==id)return;const q=Math.min(1,Math.max(0,(now-t0)/1200));node.textContent=fmt(val*(1-(1-q)**3));if(q<1)requestAnimationFrame(tick)})(t0)}else if(i!==a){id++;node.textContent=text}was=i})}
+  hooks.push(i=>{if(instant){id++;was=-1;node.textContent=text;return}if(i===a&&was!==a){const t0=performance.now(),me=++id;(function tick(now){if(me!==id)return;const q=Math.min(1,Math.max(0,(now-t0)/1200));node.textContent=fmt(val*(1-(1-q)**3));if(q<1)requestAnimationFrame(tick)})(t0)}else if(i!==a){id++;node.textContent=text}was=i})}
 counter('2.2','1,799');counter('2.3','85.4%');counter('2.4','62.7%');counter('8.6','37.1%');counter('8.7','82.8%');counter('13.7','179');
 {const list=[...stage.querySelectorAll('[data-in]')].map(n=>{const scope=n.closest('[data-end]');return[n,at(n.dataset.in),n.dataset.out?at(n.dataset.out):scope?at(scope.dataset.end,true)+1:STEPS.length]});
   hooks.push(i=>{for(const[n,a,b]of list)n.classList.toggle('in',i>=a&&i<b)})}
 
-/* ================= NAVIGATION ================= */
-const rail=document.getElementById('rail'),cap=document.getElementById('cap'),view=document.getElementById('view');
-const DARK=['1','6','15'];
-SLIDES.forEach((n,s)=>{const b=document.createElement('button');b.title=`${s+1}. ${n}`;b.innerHTML='<i></i>';b.onclick=e=>{e.stopPropagation();go(at(s+1))};rail.appendChild(b)});
-let pres=null,t0=0,showCap=false,wipeAnim=null,first=true;
+/* ================= NAVIGATION =================
+   ← → : previous / next page (slides sideways)
+   ↑ ↓ / scroll : beats inside the page
+   Space : next beat, crossing pages   F : fullscreen   B : black   P : presenter window
+   The audience window owns all state; the presenter window only calls into it. */
+const view=document.getElementById('view'),rail=document.getElementById('rail'),dots=document.getElementById('dots'),black=document.getElementById('black');
+const DARK=[1,6,15];
+const FIRST=SCRIPT.map((_,s)=>at(s+1));
+SLIDES.forEach((n,s)=>{const b=document.createElement('button');b.title=`${s+1}. ${n}`;b.innerHTML='<i></i>';b.onclick=()=>go(FIRST[s]);rail.appendChild(b)});
+
+/* ---- storage (kept across restarts, per browser) ---- */
+const store={
+  get(k,d,area){try{const v=(area||localStorage).getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v,area){try{(area||localStorage).setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+const KEY='thesis-deck:edits',DRAFT='thesis-deck:drafts';
+let edits=store.get(KEY,{}),drafts=store.get(DRAFT,{});
+const idOf=i=>`${STEPS[i].s}.${STEPS[i].k}`;
+const textOf=i=>({say:STEPS[i].say,memo:NOTES[STEPS[i].s-1][STEPS[i].k-1]||'',...edits[idOf(i)]});
+
+/* ---- theme change: an ink circle floods the screen ---- */
+let wipeAnim=null,first=true;
 function theme(dark){
   const body=document.body,w=document.getElementById('wipe');if(body.classList.contains('dark')===dark)return;
-  const old=getComputedStyle(body).backgroundColor;wipeAnim?.cancel();body.classList.toggle('dark',dark);
-  body.style.background='';
+  const old=getComputedStyle(body).backgroundColor;wipeAnim?.cancel();body.classList.toggle('dark',dark);body.style.background='';
   if(first||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   body.style.background=old;w.style.background=dark?'#0c0e12':'#f4f3ef';
-  wipeAnim=w.animate([{clipPath:'circle(0% at 82% 88%)'},{clipPath:'circle(150% at 82% 88%)'}],{duration:850,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
+  wipeAnim=w.animate([{clipPath:'circle(0% at 82% 88%)'},{clipPath:'circle(150% at 82% 88%)'}],{duration:800,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
   const me=wipeAnim;me.finished.then(()=>{if(me!==wipeAnim)return;body.style.background='';me.cancel()}).catch(()=>{});
 }
+
+/* ---- horizontal page change: a copy of the old page leaves as the new one arrives ---- */
+let ghostPage=null,slideAnims=[];
+function endSlide(){slideAnims.forEach(a=>a.cancel());slideAnims=[];ghostPage?.remove();ghostPage=null}
+function slidePage(next,dir){
+  endSlide();
+  ghostPage=document.createElement('div');ghostPage.className='leaving '+(document.body.classList.contains('dark')?'was-dark':'was-light');
+  ghostPage.appendChild(stage.cloneNode(true));
+  /* bring the new page to its resting layout without transitions, then replay only its entrances */
+  stage.classList.add('instant');instant=true;apply(next);
+  stage.querySelectorAll('.t.on').forEach(n=>n.classList.remove('on'));
+  stage.querySelectorAll('[data-in].in').forEach(n=>n.classList.remove('in'));
+  stage.querySelectorAll('svg.wires path.on').forEach(n=>n.classList.remove('on'));
+  void stage.offsetWidth;stage.classList.remove('instant');instant=false;
+  view.appendChild(ghostPage);apply(next);
+  const opt={duration:850,easing:'cubic-bezier(.75,0,.15,1)'};
+  slideAnims=[ghostPage.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-1600*dir}px)`,opacity:.3}],{...opt,fill:'forwards'}),
+              stage.animate([{transform:`translateX(${1600*dir}px)`},{transform:'translateX(0)'}],opt)];
+  const mine=ghostPage;slideAnims[0].finished.then(()=>{if(mine===ghostPage)endSlide()}).catch(()=>{});
+}
+
+/* ---- 15 minute timer ---- */
+const LIMIT=15*60*1000;
+const timer=store.get('thesis-deck:timer',{from:0,held:0},sessionStorage);
+const elapsed=()=>timer.held+(timer.from?Date.now()-timer.from:0);
+const saveTimer=()=>store.set('thesis-deck:timer',timer,sessionStorage);
+function timerToggle(){if(timer.from){timer.held=elapsed();timer.from=0}else timer.from=Date.now();saveTimer();tickPres()}
+function timerReset(){timer.from=0;timer.held=0;saveTimer();tickPres()}
+
+/* ---- moving ---- */
+let cur=0;
 function go(i){
-  cur=Math.max(0,Math.min(STEPS.length-1,i));const st=STEPS[cur];
-  theme(DARK.includes(String(st.s)));
-  apply(cur);first=false;
-  [...rail.children].forEach((b,s)=>b.firstChild.style.setProperty('--f',(s+1<st.s?100:s+1>st.s?0:st.k/SCRIPT[s].length*100)+'%'));
-  cap.textContent=st.say;
-  history.replaceState(null,'',`#${st.s}.${st.k}`);
-  if(cur>0){t0=t0||Date.now();document.getElementById('help').style.opacity=0}
+  const next=Math.max(0,Math.min(STEPS.length-1,i));
+  if(!first&&next===cur)return;
+  const from=STEPS[cur].s,to=STEPS[next].s,moved=!first;
+  const page=moved&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(page){slidePage(next,to>from?1:-1);cur=next}else{cur=next;apply(cur)}
+  theme(DARK.includes(to));first=false;
+  [...rail.children].forEach((b,s)=>b.firstChild.style.setProperty('--f',s+1<=to?'100%':'0%'));
+  const n=SCRIPT[to-1].length;
+  if(dots.childElementCount!==n)dots.innerHTML='<i></i>'.repeat(n);
+  [...dots.children].forEach((d,k)=>d.className=k===STEPS[cur].k-1?'now':k<STEPS[cur].k?'seen':'');
+  history.replaceState(null,'',`#${idOf(cur)}`);
+  if(moved)document.getElementById('help').style.opacity=0;
   renderPres();
 }
-function openPres(){
-  pres=window.open('','presenter','width=900,height=700');if(!pres)return;
-  pres.document.open();pres.document.write('<!doctype html><title>Presenter view</title><style>body{font:18px/1.5 system-ui;background:#111;color:#eee;margin:28px}#m{display:flex;justify-content:space-between;color:#999;font-variant-numeric:tabular-nums}#t{font-size:34px;color:#fff}#now{font-size:36px;line-height:1.45;margin:28px 0}#nx{font-size:24px;color:#888;border-top:1px solid #333;padding-top:18px}</style><div id="m"><span id="pos"></span><span id="t">0:00</span></div><div id="now"></div><div id="nx"></div><p style="color:#666">→ / Space: next　← : back　R: reset timer</p>');pres.document.close();
-  pres.addEventListener('keydown',key);renderPres();
+/* the timer starts on the first forward move of the talk */
+function forward(i){if(!timer.from&&!timer.held&&i>cur)timerToggle();go(i)}
+const nextBeat=()=>forward(cur+1),prevBeat=()=>go(cur-1);
+const down=()=>{const i=cur+1;if(i<STEPS.length&&STEPS[i].s===STEPS[cur].s)forward(i)};
+const up=()=>{const i=cur-1;if(i>=0&&STEPS[i].s===STEPS[cur].s)go(i)};
+const nextPage=()=>{const s=STEPS[cur].s;if(s<SCRIPT.length)forward(FIRST[s])};
+const prevPage=()=>{const s=STEPS[cur].s;if(s>1)go(FIRST[s-2])};
+function toggleBlack(){black.style.display=black.style.display==='block'?'none':'block';renderPres()}
+function fullscreen(doc){
+  if(doc.fullscreenElement)return doc.exitFullscreen();
+  return doc.documentElement.requestFullscreen();
 }
-function renderPres(){
-  if(!pres||pres.closed)return;const d=pres.document,st=STEPS[cur],n=STEPS[cur+1];
-  d.getElementById('pos').textContent=`Slide ${st.s}/15 · ${SLIDES[st.s-1]} · ${st.k}/${SCRIPT[st.s-1].length}`;
-  d.getElementById('now').textContent=st.say;d.getElementById('nx').textContent=n?(n.s!==st.s?`[Slide ${n.s}] `:'')+n.say:'— end —';
-}
-setInterval(()=>{if(pres&&!pres.closed){const s=t0?Math.floor((Date.now()-t0)/1000):0;pres.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500);
+
 function key(e){
-  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
-  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(cur+1)}
-  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(cur-1)}
-  else if(k==='Home')go(0);else if(k==='End')go(STEPS.length-1);
-  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
-  else if(k==='c'||k==='C'){showCap=!showCap;cap.style.display=showCap?'block':'none'}
-  else if(k==='p'||k==='P')openPres();
-  else if(k==='b'||k==='B'||k==='.'){const b=document.getElementById('black');b.style.display=b.style.display==='block'?'none':'block'}
-  else if(k==='r'||k==='R')t0=Date.now();
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  const fromPres=e.view!==window,k=e.key;
+  if(fromPres&&editing!=null)return;           /* typing: presentation keys are off */
+  const act={ArrowRight:nextPage,ArrowLeft:prevPage,ArrowDown:down,ArrowUp:up,
+    ' ':e.shiftKey?prevBeat:nextBeat,Enter:nextBeat,PageDown:nextBeat,PageUp:prevBeat,Backspace:prevBeat,
+    Home:()=>go(0),End:()=>go(STEPS.length-1),b:toggleBlack,'.':toggleBlack,p:openPres,
+    f:()=>{const d=fromPres?pres.document:document;fullscreen(document).catch(()=>fullscreen(d).then(()=>flash('観客画面の全画面は、観客画面をクリックして F')).catch(()=>flash('観客画面をクリックして F を押してください')))},
+    e:fromPres?openEditor:null,r:fromPres?timerReset:null,t:fromPres?timerToggle:null}[k.length===1?k.toLowerCase():k];
+  if(!act)return;
+  e.preventDefault();
+  if(e.repeat)return;
+  act();
 }
 addEventListener('keydown',key);
 /* one scroll gesture = one beat (trackpad inertia is swallowed) */
 let quiet=0,lock=0;
-addEventListener('wheel',e=>{e.preventDefault();const now=Date.now(),fresh=now-quiet>160;quiet=now;if(Math.abs(e.deltaY)<8||(!fresh&&now-lock<900))return;lock=now;go(cur+(e.deltaY>0?1:-1))},{passive:false});
-let ty=null;addEventListener('touchstart',e=>ty=e.touches[0].clientY);
-addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>40){go(cur+(d>0?1:-1));e.preventDefault()}},{passive:false});
-addEventListener('click',e=>{if(!e.target.closest('#rail'))go(cur+(e.clientX<innerWidth*.2?-1:1))});
+function wheel(e){
+  e.preventDefault();if(editing!=null)return;
+  const now=Date.now(),fresh=now-quiet>160;quiet=now;
+  if(Math.abs(e.deltaY)<8||Math.abs(e.deltaY)<Math.abs(e.deltaX)||(!fresh&&now-lock<900))return;
+  lock=now;e.deltaY>0?down():up();
+}
+addEventListener('wheel',wheel,{passive:false});
+let ty=null,tx=null;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx=e.touches[0].clientX});
+addEventListener('touchend',e=>{if(ty==null)return;const dy=ty-e.changedTouches[0].clientY,dx=tx-e.changedTouches[0].clientX;ty=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;Math.abs(dx)>Math.abs(dy)?(dx>0?nextPage():prevPage()):(dy>0?down():up())});
+
+/* ================= PRESENTER WINDOW ================= */
+let pres=null,editing=null,flashUntil=0;
+const $=id=>pres.document.getElementById(id);
+const live=()=>pres&&!pres.closed&&pres.document.getElementById('now');
+const PRES_HTML=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>発表者画面</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1115;color:#eef0f3;font:16px/1.6 Inter,system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;height:100vh;display:flex;flex-direction:column;padding:18px 24px;gap:14px;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#pos{color:#9aa1ad}#pos b{color:#fff;font-size:28px;margin-right:12px}
+#time{font:700 56px/1 Inter,system-ui;font-variant-numeric:tabular-nums}
+#time.warn{color:#ffb020}#time.over{color:#ff5a4f}
+#sub{color:#9aa1ad;font-size:13px;text-align:right}
+button{background:#232833;color:#eef0f3;border:1px solid #343b49;border-radius:8px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+button.primary{background:#2457e6;border-color:#2457e6}
+main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+h2{font-size:12px;letter-spacing:.14em;color:#6d93ff;font-weight:600}
+#now{font-size:34px;line-height:1.45;white-space:pre-wrap}
+#memo{font-size:18px;color:#cfd4dc;background:#171b23;border-radius:10px;padding:12px 16px;white-space:pre-wrap}#memo:empty{display:none}
+#nextbox{border-top:1px solid #2a303b;padding-top:12px}#next{font-size:22px;color:#9aa1ad;white-space:pre-wrap}
+footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#777f8c;font-size:13px}
+#msg{color:#ffb020}
+#ed{position:fixed;inset:0;background:#0f1115;padding:18px 24px;display:none;flex-direction:column;gap:10px}
+#ed.open{display:flex}
+textarea{width:100%;background:#171b23;color:#eef0f3;border:1px solid #343b49;border-radius:10px;padding:12px;font:18px/1.55 Inter,system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;resize:none}
+textarea:focus{outline:2px solid #2457e6}#esay{flex:3}#ememo{flex:4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style></head><body>
+<header><div id="pos"></div><div><div id="time"></div><div id="sub"></div></div></header>
+<main><h2>NOW</h2><div id="now"></div><div id="memo"></div><div id="nextbox"><h2>NEXT</h2><div id="next"></div></div></main>
+<footer>
+<button id="bPrevPage">← ページ</button><button id="bNextPage">ページ →</button><button id="bNext" class="primary">次の説明 (Space)</button>
+<button id="bEdit">編集 (E)</button><button id="bTimer">開始 / 停止 (T)</button><button id="bReset">タイマー戻す (R)</button><button id="bBlack">暗転 (B)</button>
+<span id="msg"></span></footer>
+<div id="ed">
+<div class="row" style="justify-content:space-between"><h2 id="etitle"></h2><span id="estate" style="color:#ffb020;font-size:13px"></span></div>
+<h2>読み上げ原稿</h2><textarea id="esay"></textarea>
+<h2>詳細メモ</h2><textarea id="ememo"></textarea>
+<div class="row"><button id="esave" class="primary">保存 (Ctrl / ⌘ + S)</button><button id="eclose">閉じる (Esc)</button><button id="erevert">この説明を初期状態に戻す</button>
+<span style="flex:1"></span><button id="eexport">全ての編集を書き出す</button><button id="eimport">読み込む</button><input id="efile" type="file" accept=".json,application/json" hidden></div>
+</div></body></html>`;
+
+function openPres(){
+  if(live()){pres.focus();return}
+  pres=window.open('','thesis-presenter','width=1000,height=760');
+  if(!pres){flashUntil=0;alert('ポップアップがブロックされました。このページのポップアップを許可してから、もう一度 P を押してください。');return}
+  pres.document.open();pres.document.write(PRES_HTML);pres.document.close();
+  editing=null;
+  pres.addEventListener('keydown',presKey);
+  pres.addEventListener('wheel',e=>{if(editing==null&&!e.target.closest('main'))wheel(e)},{passive:false});
+  pres.addEventListener('pagehide',()=>{editing=null});
+  const on=(id,fn)=>$(id).addEventListener('click',e=>{fn();if(e.currentTarget.closest('footer'))e.currentTarget.blur()});
+  on('bPrevPage',prevPage);on('bNextPage',nextPage);on('bNext',nextBeat);on('bEdit',openEditor);on('bTimer',timerToggle);on('bReset',timerReset);on('bBlack',toggleBlack);
+  on('esave',saveEdit);on('eclose',closeEditor);on('erevert',revertEdit);on('eexport',exportEdits);on('eimport',()=>$('efile').click());
+  $('esay').addEventListener('input',keepDraft);$('ememo').addEventListener('input',keepDraft);$('efile').addEventListener('change',importEdits);
+  renderPres();tickPres();
+}
+function presKey(e){
+  if(editing==null)return key(e);
+  if(e.isComposing||e.keyCode===229)return;       /* let the IME use Esc */
+  if(e.key==='Escape'){e.preventDefault();closeEditor()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEdit()}
+}
+function flash(msg){if(!live())return;$('msg').textContent=msg;flashUntil=Date.now()+5000}
+function renderPres(){
+  if(!live())return;const st=STEPS[cur],t=textOf(cur),n=cur+1<STEPS.length?STEPS[cur+1]:null;
+  $('pos').innerHTML=`<b>${st.s} / ${SCRIPT.length}</b>説明 ${st.k} / ${SCRIPT[st.s-1].length}${black.style.display==='block'?'　<span style="color:#ff5a4f">● 暗転中</span>':''}<br><span></span>`;
+  $('pos').lastChild.textContent=SLIDES[st.s-1];
+  $('now').textContent=t.say;$('memo').textContent=t.memo;
+  $('next').textContent=n?(n.s!==st.s?`【${n.s}ページ】 `:'')+textOf(cur+1).say:'— 終わり —';
+}
+function tickPres(){
+  if(!live())return;const ms=elapsed(),left=LIMIT-ms,fmt=v=>{const s=Math.floor(Math.abs(v)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  $('time').textContent=(left<0?'+':'')+fmt(left<0?left:Math.ceil(left/1000)*1000);
+  $('time').className=left<0?'over':left<=3*60000?'warn':'';
+  $('sub').textContent=`経過 ${fmt(ms)} / 15:00${timer.from?'':ms?'（停止中）':'（最初に進むと開始）'}`;
+  if(Date.now()>flashUntil)$('msg').textContent='';
+}
+setInterval(tickPres,250);
+
+/* ---- editor (presenter window only; nothing here is ever drawn on the audience screen) ---- */
+const fields=()=>({say:$('esay').value,memo:$('ememo').value});
+function openEditor(){
+  if(!live()||editing!=null)return;
+  editing=cur;const id=idOf(cur),d=drafts[id],t=d||textOf(cur);
+  $('etitle').textContent=`${STEPS[cur].s}ページ・説明${STEPS[cur].k} を編集`;
+  $('esay').value=t.say;$('ememo').value=t.memo;$('estate').textContent=d?'未保存の下書きを復元しました':'';
+  $('ed').classList.add('open');$('esay').focus();
+}
+function closeEditor(){if(editing==null)return;editing=null;if(live()){$('ed').classList.remove('open');pres.document.activeElement?.blur();renderPres()}}
+function keepDraft(){
+  const id=idOf(editing),f=fields(),t=textOf(editing);
+  if(f.say===t.say&&f.memo===t.memo)delete drafts[id];else drafts[id]=f;
+  store.set(DRAFT,drafts);$('estate').textContent=drafts[id]?'未保存の変更があります':'';
+}
+function saveEdit(){
+  const id=idOf(editing);edits[id]=fields();delete drafts[id];
+  const ok=store.set(KEY,edits);store.set(DRAFT,drafts);
+  $('estate').textContent=ok?'保存しました':'保存できませんでした。「書き出す」でファイルに残してください';
+  renderPres();
+}
+function revertEdit(){
+  const id=idOf(editing);if(!pres.confirm('この説明の原稿とメモを初期状態に戻しますか？'))return;
+  delete edits[id];delete drafts[id];store.set(KEY,edits);store.set(DRAFT,drafts);
+  const t=textOf(editing);$('esay').value=t.say;$('ememo').value=t.memo;$('estate').textContent='初期状態に戻しました';renderPres();
+}
+function exportEdits(){
+  const a=pres.document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(edits,null,2)],{type:'application/json'}));
+  a.download='thesis-deck-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function importEdits(e){
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    const data=JSON.parse(await file.text()),ok=Object.entries(data).filter(([id,v])=>/^\d+\.\d+$/.test(id)&&typeof v?.say==='string'&&typeof v?.memo==='string');
+    if(!ok.length)throw 0;
+    for(const[id,v]of ok){edits[id]={say:v.say,memo:v.memo};delete drafts[id]}
+    store.set(KEY,edits);store.set(DRAFT,drafts);
+    const t=textOf(editing);$('esay').value=t.say;$('ememo').value=t.memo;$('estate').textContent=`${ok.length}件を読み込みました`;renderPres();
+  }catch(err){$('estate').textContent='このファイルは読み込めませんでした'}
+}
+addEventListener('pagehide',()=>{if(pres&&!pres.closed)pres.close()});
+
 function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);view.style.transform=`scale(${k}) translate(-50%,-50%)`;dpr=Math.min(2.5,(devicePixelRatio||1)*k);cv.width=1600*dpr;cv.height=900*dpr}
 addEventListener('resize',fit);fit();
 addEventListener('hashchange',()=>fromHash());
 function fromHash(){let i=0;try{if(location.hash)i=at(location.hash.slice(1))}catch(e){}go(i)}
 document.fonts.ready.then(()=>{fromHash();requestAnimationFrame(frame)});
-window.deck={go,at,steps:STEPS.length};
+window.deck={go,at,steps:STEPS.length,get index(){return cur},get presenter(){return pres}};
+
 </script>
 </body>
 </html>
