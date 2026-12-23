@@ -91,3 +91,43 @@ main{overflow-x:clip;overflow-x:hidden;overflow-x:clip}
 #evidenceBody h3{font-size:1.15rem;color:#b6dafa;margin:.25rem 0}
 #evidenceBody p{line-height:1.55;margin:.3rem 0 .65rem}
 @media(max-width:620px){#evidenceBody{grid-template-columns:1fr}}
+.reflectionVis{display:grid;justify-items:center;gap:1rem}
+.reflectionVis p{margin:0;color:var(--fg);text-wrap:balance;letter-spacing:-.045em;font-size:clamp(1.55rem,4.6vw,4.4rem);font-weight:720;line-height:1.1}
+.reflectionVis p:last-child{color:var(--cool);font-size:clamp(1.1rem,2.2vw,2.15rem);letter-spacing:-.02em;font-weight:610}
+.reflectionRule{width:min(55%,27rem);height:1px;background:#587287;position:relative}
+.reflectionRule i{background:var(--mint);position:absolute;top:50%;left:52%;height:.6rem;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px #a8e9a970}
+.cinema #stage[data-slide="15"][data-cue="3"] .sceneTop{display:grid;align-content:end}
+.cinema #stage[data-slide="15"][data-cue="3"] article{grid-template-rows:minmax(38%,1fr) minmax(45%,1fr)}
+.cinema #stage[data-slide="15"][data-cue="3"] h1{font-size:clamp(3.3rem,9vw,8rem)}
+/* Compact displays keep the active scene and its caption above the controls. */
+@media(max-width:760px){
+ .cinema article{height:100svh;grid-template-rows:auto minmax(0,1fr)}
+ .cinema .visual{min-height:0}
+ .cinema .openingCanvas,.cinema .meshScene,.cinema .vectorStage{height:100%;max-height:43svh}
+ .cinema .visual>div:first-child{min-height:0}
+ .cinema .heroFigure{font-size:clamp(3.4rem,min(19vw,19svh),8rem)}
+ .cinema .sceneFoot{min-height:1.25em}
+}
+@media(max-width:390px) and (max-height:650px){
+ .cinema article{padding-top:2.95rem;padding-bottom:7.1rem}
+ .cinema h1{font-size:clamp(1.7rem,8.5vw,2.1rem)}
+ .cinema .sceneFoot{font-size:.8rem}
+ .cinema .typeStatement{font-size:clamp(1.75rem,9.2vw,2.5rem)}
+ .cinema #stage[data-slide="15"][data-cue="3"] h1{font-size:clamp(2.55rem,11vw,4rem)}
+}
+@media(min-width:500px) and (max-width:760px) and (max-height:640px){
+ .cinema article{padding:2.55rem 1.25rem 4.28rem}
+ .cinema h1{font-size:clamp(1.8rem,5vw,2.6rem)}
+ .cinema .sceneFoot{font-size:.85rem}
+ .cinema .falseTimeline .vectorStage,.cinema .visual .vectorStage{max-height:42svh}
+}
+@media(max-width:390px){
+ .cinema footer{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.45rem}
+ .cinema footer #count{min-width:0;font-size:.66rem}
+ .cinema footer nav{justify-content:flex-end;gap:.24rem}
+ .cinema footer button{padding-inline:.46rem}
+ .cinema footer>div:last-child{grid-column:1/-1}
+}
+@media(hover:none) and (pointer:coarse){
+ .cinema header button,.cinema footer nav,.cinema footer>div:last-child{opacity:1}
+}
