@@ -111,6 +111,7 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 .leaving.was-light{--paper:#f4f3ef;--ink:#111418;--mute:#6b7280;--line:#d6d8de;--card:#fff;--engine:#3d4450;--llm:#2457e6;--ok:#0d8a6a;--bad:#e0322b;--artist:#e8820c}
 .instant,.instant *{transition:none!important}
 #black{position:fixed;inset:0;background:#000;z-index:9;display:none}
+#debugBadge{position:fixed;z-index:8;pointer-events:none;top:16px;right:16px;width:clamp(58px,8vw,88px);aspect-ratio:1;display:grid;place-content:center;text-align:center;border-radius:50%;background:#b7192c;color:#fff;font:700 clamp(10px,1.5vw,14px)/1.2 system-ui,sans-serif;box-shadow:0 2px 10px #0005}#debugBadge[hidden]{display:none}.debug-mode #help{visibility:hidden}
 #help{position:fixed;right:24px;top:20px;font:400 13px Inter,sans-serif;color:var(--mute);z-index:5;transition:opacity 1s}
 @media (prefers-reduced-motion:reduce){.a,.t .w>i,.bar,svg.wires path{transition-duration:.01s!important}}
 </style>
@@ -118,6 +119,7 @@ svg.art{position:absolute;inset:0;width:1600px;height:900px;overflow:visible;poi
 <body class="dark">
 <div id="disc"></div><div id="view"><canvas id="cv"></canvas><canvas class="dust" style="display:none"></canvas><canvas class="dust" style="display:none"></canvas><canvas class="dust" style="display:none"></canvas><div id="stage"></div></div>
 <div id="rail"></div><div id="dots"></div><div id="black"></div>
+<div id="debugBadge" hidden aria-label="デバッグモード">デバッグ<br>モード</div>
 <div id="help">← → page · ↑ ↓ / scroll · Space next · P presenter · F fullscreen · B black</div>
 <script>
 'use strict';
@@ -717,6 +719,7 @@ counter('2.2','1,799');counter('2.3','85.4%');counter('2.4','62.7%');
 {const list=[...stage.querySelectorAll('[data-in]')].map(n=>{const scope=n.closest('[data-end]');return[n,at(n.dataset.in),n.dataset.out?at(n.dataset.out):scope?at(scope.dataset.end,true)+1:STEPS.length]});
   hooks.push(i=>{for(const[n,a,b]of list)n.classList.toggle('in',i>=a&&i<b)})}
 
+/*DEBUG*/
 /*CONTROL*/
 </script>
 </body>

@@ -77,6 +77,7 @@ function go(i){
   [...dots.children].forEach((d,k)=>d.className=k===STEPS[cur].k-1?'now':k<STEPS[cur].k?'seen':'');
   history.replaceState(null,'',`#${idOf(cur)}`);
   if(moved)document.getElementById('help').style.opacity=0;
+  if(moved)playDebugStep(cur);
   renderPres();
 }
 /* the timer starts on the first forward move of the talk */
@@ -96,6 +97,7 @@ function key(e){
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
   const fromPres=e.view!==window,k=e.key;
   if(fromPres&&editing!=null)return;           /* typing: presentation keys are off */
+  if(debugKeydown(e))return;
   const act={ArrowRight:nextPage,ArrowLeft:prevPage,ArrowDown:down,ArrowUp:up,
     ' ':e.shiftKey?prevBeat:nextBeat,Enter:nextBeat,PageDown:nextBeat,PageUp:prevBeat,Backspace:prevBeat,
     Home:()=>go(0),End:()=>go(STEPS.length-1),b:toggleBlack,'.':toggleBlack,p:openPres,
@@ -176,6 +178,7 @@ function openPres(){
   pres.document.open();pres.document.write(PRES_HTML);pres.document.close();
   editing=null;
   pres.addEventListener('keydown',presKey);
+  watchDebugKeys(pres);
   pres.addEventListener('wheel',e=>{if(editing==null&&!e.target.closest('main'))wheel(e)},{passive:false});
   pres.addEventListener('pagehide',()=>{editing=null});
   const on=(id,fn)=>$(id).addEventListener('click',e=>{fn();if(e.currentTarget.closest('footer'))e.currentTarget.blur()});
@@ -212,6 +215,7 @@ setInterval(tickPres,250);
 const fields=()=>({say:$('esay').value,memo:$('ememo').value});
 function openEditor(){
   if(!live()||editing!=null)return;
+  debugKeys.clear();
   editing=cur;const id=idOf(cur),d=drafts[id],t=d||textOf(cur);
   $('etitle').textContent=`${STEPS[cur].s}ページ・説明${STEPS[cur].k} を編集`;
   $('esay').value=t.say;$('ememo').value=t.memo;$('estate').textContent=d?'未保存の下書きを復元しました':'';

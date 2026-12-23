@@ -6,7 +6,8 @@ import base64
 import io
 from pathlib import Path
 
-from fontTools import subset
+import json
+import sys
 
 ROOT = Path(__file__).parent
 FONTS = [
@@ -23,6 +24,7 @@ CHARS = [*range(0x20, 0x7F), *range(0xA0, 0x100), 0x2013, 0x2014, 0x2018, 0x2019
 
 
 def face(family, weight, path):
+    from fontTools import subset
     options = subset.Options(flavor="woff2", layout_features=["*"])
     font = subset.load_font(path, options)
     subsetter = subset.Subsetter(options)
@@ -36,7 +38,20 @@ def face(family, weight, path):
 
 
 source = (ROOT / "src/index.html").read_text(encoding="utf-8")
-css = "\n".join(face(*item) for item in FONTS)
+if "--reuse-fonts" in sys.argv:
+    import re
+    old_page = (ROOT / "index.html").read_text(encoding="utf-8")
+    css = "\n".join(re.findall(r"@font-face\{[^}]+}", old_page.split("</style>", 1)[0]))
+    if len(css.splitlines()) != len(FONTS):
+        raise RuntimeError("Existing index.html does not contain the expected embedded fonts")
+else:
+    css = "\n".join(face(*item) for item in FONTS)
+pack = ROOT / "src/debug-audio.json"
+clips = json.loads(pack.read_text(encoding="utf-8")) if pack.is_file() else {}
+if not isinstance(clips, dict):
+    raise ValueError("debug-audio.json must map step IDs to base64 MP3s")
+debug = (ROOT / "src/debug.js").read_text(encoding="utf-8").replace("/*DEBUG_AUDIO*/{}", json.dumps(clips, separators=(",", ":")).replace("<", "\\u003c"))
+source = source.replace("/*DEBUG*/", debug)
 (ROOT / "index.html").write_text(source.replace("/*FONTS*/", css).replace("/*NOTES*/", (ROOT / "src/notes.js").read_text(encoding="utf-8")).replace("/*CONTROL*/", (ROOT / "src/control.js").read_text(encoding="utf-8")), encoding="utf-8")
 # screenshots are inlined too: {{img:name}} -> assets/name.png
 page = (ROOT / "index.html").read_text(encoding="utf-8")
