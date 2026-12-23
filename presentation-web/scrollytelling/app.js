@@ -7,7 +7,7 @@ const svg=(inner,alt)=>'<svg viewBox="0 0 720 530" role="img" aria-label="'+esc(
 const meter=n=>'<div class="meter"><span style="width:'+n+'%"></span></div>';
 const lab=(x,y,s,size=25,color='#13223a')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="750" fill="'+color+'">'+esc(s)+'</text>';
 const parse=()=>{const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/);return m?[Math.min(slides.length-1,Math.max(0,+m[1]-1)),+(m[2]??1)-1]:[0,0];};
-let [p,k]=parse(), previous=-1, lastCue=-1, previousMapped=-1, scroller=null, scrollGuard=0, frame=0;
+let [p,k]=parse(), previous=-1, lastCue=-1, previousMapped=-1, scroller=null, scrollGuard=0, frame=0, layoutPositions=null;
 const pad=n=>String(n).padStart(2,'0');
 const cueHeadline=(i,j)=>sentencePlan[i][j][1];
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,6 +15,7 @@ function sizeStory(){
  if(!scroller)return;
  const h=scroller.clientHeight, mobile=innerWidth<=760;
  if(h<50)return;
+ layoutPositions=null;
  scroller.style.setProperty('--story-width',scroller.clientWidth+'px');
  const pin=Math.round(h*(mobile?.56:1));
  scroller.style.setProperty('--story-window',h+'px');
@@ -24,8 +25,9 @@ function sizeStory(){
  scroller.style.setProperty('--rail-bottom',Math.round(h*(mobile?.52:.48))+'px');
 }
 function beatPositions(){
+ if(layoutPositions)return layoutPositions;
  const root=scroller.getBoundingClientRect(), focus=root.height*(innerWidth<=760?.69:.46);
- return Array.from(scroller.querySelectorAll('.readingStep'),q=>{
+ return layoutPositions=Array.from(scroller.querySelectorAll('.readingStep'),q=>{
    const title=q.querySelector('h2').getBoundingClientRect();
    return title.top-root.top+scroller.scrollTop-focus;
  });
@@ -103,13 +105,16 @@ function draw(source){
  }
  if(source!=='native')syncScroll(k,!changed); 
  const mount=$('.artMount'),v=$('.visual:not(.leaving)');
- const retain=!changed&&[0,5,6].includes(p)&&v.firstChild&&!(p===5&&[8].includes(k)||p===5&&[8].includes(lastCue)||p===6&&[3].includes(k)||p===6&&[3].includes(lastCue));
- if(retain){
+ const markup=visualInk(sentenceArtwork(baseSlides[p],p,k,m));
+ const stableArtwork=!changed&&v.currentMarkup===markup;
+ const sharedShape=!changed&&[0,5,6].includes(p)&&v.firstChild&&!(p===5&&[8].includes(k)||p===5&&[8].includes(lastCue)||p===6&&[3].includes(k)||p===6&&[3].includes(lastCue));
+ if(stableArtwork||sharedShape){
    v.dataset.beat=m;v.dataset.sentence=k;
-   if(m!==previousMapped)v.querySelector('.sceneFoot').textContent=sceneFoot[p][m]||'';
+   if(sharedShape&&m!==previousMapped)v.querySelector('.sceneFoot').textContent=sceneFoot[p][m]||'';
+   v.currentMarkup=markup;
  }else{
    const next=document.createElement('div');next.className='visual '+s[3];next.dataset.beat=m;next.dataset.sentence=k;
-   next.innerHTML=visualInk(sentenceArtwork(baseSlides[p],p,k,m));
+   next.innerHTML=markup;next.currentMarkup=markup;
    mount.querySelectorAll('.leaving').forEach(el=>el.remove());
    if(v.firstChild&&shift&&v.animate&&!reduced()){
      v.classList.add('leaving');v.setAttribute('aria-hidden','true');mount.prepend(next);
@@ -131,12 +136,12 @@ function draw(source){
  $('#count').textContent='Page '+pad(p+1)+' / '+slides.length+'  ·  '+(k+1)+' / '+s[4].length;
  $('#progress').style.width=100*(p+(k+1)/s[4].length)/slides.length+'%';
  for(const [id,disabled] of [['prev',p===0],['next',p===slides.length-1],['up',k===0],['down',k===s[4].length-1]]) $('footer [data-act="'+id+'"]').disabled=disabled;
- history.replaceState(null,'','#'+(p+1)+'.'+(k+1));
+ history[source==='page'?'pushState':'replaceState'](null,'','#'+(p+1)+'.'+(k+1));
  analog(beatPositions(),scroller.scrollTop);
  if(typeof writePresenter==='function')writePresenter();
  document.title=(p+1)+' · '+s[1]+' | CG Production';
 }
-function slide(n,last=false){if(n<0||n>=slides.length)return;p=n;k=last?slides[p][4].length-1:0;draw();}
+function slide(n,last=false){if(n<0||n>=slides.length)return;const changesPage=n!==p;p=n;k=last?slides[p][4].length-1:0;draw(changesPage?'page':'key');}
 function step(d){const n=k+d;if(n<0||n>=slides[p][4].length)return;k=n;draw();}
 function walk(d){if(k+d>=0&&k+d<slides[p][4].length)step(d);else slide(p+d,d<0);}
 function full(){if(document.fullscreenElement){document.exitFullscreen?.();return;}if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}else if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();}}
@@ -151,5 +156,7 @@ function showEvidence(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {act,to,close}=b.dataset;if(close)$('#'+close).close();else if(to!=null){$('#index').close();slide(+to);}else if(act==='prev')slide(p-1);else if(act==='next')slide(p+1);else if(act==='first')slide(0);else if(act==='walk')walk(1);else if(act==='up')step(-1);else if(act==='down')step(1);else if(b.id==='full')full();else if(b.id==='overview')overview();else if(b.id==='notesButton')notes();if(act&&e.detail>0)stage.focus({preventScroll:true});});
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',()=>stage.focus({preventScroll:true}));
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const dialog=$('dialog[open]');if(dialog){if(['o','n','e'].includes(e.key.toLowerCase()))dialog.close();return;}if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;const actions={ArrowRight:()=>slide(p+1),ArrowLeft:()=>slide(p-1),ArrowDown:()=>step(1),ArrowUp:()=>step(-1),' ':()=>walk(e.shiftKey?-1:1),PageDown:()=>walk(1),PageUp:()=>walk(-1),Home:()=>slide(0),End:()=>slide(slides.length-1),f:full,o:overview,n:notes,p:openPresenter,t:()=>document.body.classList.toggle('hideText'),e:showEvidence,h:()=>document.body.classList.toggle('showControls'),l:()=>document.body.classList.toggle('lightStage')};const key=e.key.length===1?e.key.toLowerCase():e.key;if(key===' '&&e.target.closest('button'))return;if(actions[key]){e.preventDefault();actions[key]();}});
-window.addEventListener('hashchange',()=>{[p,k]=parse();draw();});
+function readLocation(){const [page,beat]=parse();if(page===p&&beat===k)return;p=page;k=beat;draw('history');}
+window.addEventListener('hashchange',readLocation);
+window.addEventListener('popstate',readLocation);
 
