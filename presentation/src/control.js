@@ -18,16 +18,9 @@ let edits=store.get(KEY,{}),drafts=store.get(DRAFT,{});
 const idOf=i=>`${STEPS[i].s}.${STEPS[i].k}`;
 const textOf=i=>({say:STEPS[i].say,memo:NOTES[STEPS[i].s-1][STEPS[i].k-1]||'',...edits[idOf(i)]});
 
-/* ---- theme change: an ink circle floods the screen ---- */
-let wipeAnim=null,first=true;
-function theme(dark){
-  const body=document.body,w=document.getElementById('wipe');if(body.classList.contains('dark')===dark)return;
-  const old=getComputedStyle(body).backgroundColor;wipeAnim?.cancel();body.classList.toggle('dark',dark);body.style.background='';
-  if(first||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  body.style.background=old;w.style.background=dark?'#0c0e12':'#f4f3ef';
-  wipeAnim=w.animate([{clipPath:'circle(0% at 82% 88%)'},{clipPath:'circle(150% at 82% 88%)'}],{duration:800,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
-  const me=wipeAnim;me.finished.then(()=>{if(me!==wipeAnim)return;body.style.background='';me.cancel()}).catch(()=>{});
-}
+/* ---- light / dark: switches with the page, the old page leaves as a solid panel ---- */
+let first=true;
+const theme=dark=>document.body.classList.toggle('dark',dark);
 
 /* ---- horizontal page change: a copy of the old page leaves as the new one arrives ---- */
 let ghostPage=null,slideAnims=[];
@@ -44,7 +37,7 @@ function slidePage(next,dir){
   void stage.offsetWidth;stage.classList.remove('instant');instant=false;
   view.appendChild(ghostPage);apply(next);
   const opt={duration:850,easing:'cubic-bezier(.75,0,.15,1)'};
-  slideAnims=[ghostPage.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-1600*dir}px)`,opacity:.3}],{...opt,fill:'forwards'}),
+  slideAnims=[ghostPage.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-1600*dir}px)`,opacity:1}],{...opt,fill:'forwards'}),
               stage.animate([{transform:`translateX(${1600*dir}px)`},{transform:'translateX(0)'}],opt)];
   const mine=ghostPage;slideAnims[0].finished.then(()=>{if(mine===ghostPage)endSlide()}).catch(()=>{});
 }
@@ -237,7 +230,7 @@ async function importEdits(e){
 }
 addEventListener('pagehide',()=>{if(pres&&!pres.closed)pres.close()});
 
-function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);view.style.transform=`scale(${k}) translate(-50%,-50%)`;dpr=Math.min(2.5,(devicePixelRatio||1)*k);cv.width=1600*dpr;cv.height=900*dpr}
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);view.style.transform=`scale(${k}) translate(-50%,-50%)`;dpr=Math.min(1.5,(devicePixelRatio||1)*k)*quality;cv.width=1600*dpr;cv.height=900*dpr}
 addEventListener('resize',fit);fit();
 addEventListener('hashchange',()=>fromHash());
 function fromHash(){let i=0;try{if(location.hash)i=at(location.hash.slice(1))}catch(e){}go(i)}
