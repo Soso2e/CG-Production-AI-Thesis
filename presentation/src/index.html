@@ -130,7 +130,7 @@ const SCRIPT=[
 ['I drew a line between creating content and supporting production.','For example, generating character artwork is very different from checking whether a character mesh meets a production requirement.','I focused on the second kind of task. I wanted creative decisions to stay with the artist.','But production support can go wrong, too.','An AI-generated check might miss an error.','Mesh optimization might damage an important shape, and the artist might not notice.','So I needed to ask when we can trust AI assistance.'],
 ['I organized the research around three questions.','First, what kinds of AI use might players be more willing to accept?','Second, which parts should a large language model, or LLM, handle? Which parts should specialized tools handle?','Third, can we put those roles together in a system the artist can control?','I studied two tasks. Task A is asset validation. It needs accurate checks.','Task B is mesh optimization. It needs settings that reflect what the model will be used for.','In both cases, someone has to turn a request in everyday language into technical conditions.'],
 ['The first case study was AssetChecker.','Artists often need to check assets against production requirements.','For example, a mesh may have to stay below a fixed triangle count.','I built a tool in Maya that turns a request into a validation rule.','The LLM drafts the rule, and a separate validator checks the scene.','At first, I wanted artists to be able to ask for new checks without writing every rule by hand.','Then I looked at whether the generated rules actually checked what the artist had asked for.'],
-['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.',
+['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.','This is my case. The prefixes are different, but the check reported success with no problems.',
 'Here is a concrete example based on V-02, a naming check. I asked for this: every mesh name must start with GEO_.','The AI wrote a rule that only checked whether the name contains GEO_. So a mesh named XGEO_fail passes too.','The check reported success all five times. A fixed start-of-name pattern caught it all five times.',
 'Other checks failed too. A vertex count check reported success without comparing anything. A material check, asked for background assets only, sometimes covered the whole scene. Naming the prefix fixed that. A movement check tried to change the current frame, so its test stopped it. Maya can read that data without changing the scene, but I have not added that yet. And an Unreal readiness check never finished.','A visible error tells the artist something went wrong. With false success, there\'s no obvious warning.','I fixed ten test requests in advance, as ten cases.','Seven of them produced a check. Three did not.','Four worked as expected. V-02 and V-09 showed false success, and one was inconclusive. These are results from my trial notes, not a failure rate.','I started out trying to make rule generation more flexible. But this showed me that running without errors isn\'t enough.','We have to check what the rule actually tests, and whether the result answers the original request.'],
 ['The second case study was about LOD, or level of detail.','Using fewer polygons can reduce rendering costs.','But which details should we keep? That depends on how the model will be used.','For a close-up, for example, detail around a character\'s face may matter more than it would for a distant shot.','I designed the system to handle two steps separately.','In the proposed design, the LLM turns the artist\'s request into settings for which areas matter most.','Then a mesh reduction tool uses those settings.','I wanted to see whether those settings could help preserve the areas that matter for a particular use.'],
@@ -262,31 +262,32 @@ wire('M425 370 H635','5.4','5.7','artist');wire('M965 370 H1175','5.5','5.7','ll
 T('6.1','6.1',800,300,'False\n{BSuccess}','h0 center chars').style.fontSize='170px';
 T('6.3','6.3',800,130,'Runs without errors. “Everything is fine.”','h2 center');
 T('6.4','6.4',800,130,'…but the condition was {Bwrong.}','h2 center');
-A('<div class="h2 cB">✕ Error</div><div class="p" style="margin-top:14px">The artist knows something broke.</div>','card',{x:180,y:320,w:560,h:220},{'6.9':{o:1},'6.10':{o:0}});
-A('<div class="h2 cO">✓ False success</div><div class="p" style="margin-top:14px">No obvious warning.</div>','card',{x:860,y:320,w:560,h:220},{'6.9':{o:1},'6.10':{o:0}});
+T('6.5','6.5',800,130,'This is my case','h2 center');
+A('<div class="h2 cB">✕ Error</div><div class="p" style="margin-top:14px">The artist knows something broke.</div>','card',{x:180,y:320,w:560,h:220},{'6.10':{o:1},'6.11':{o:0}});
+A('<div class="h2 cO">✓ False success</div><div class="p" style="margin-top:14px">No obvious warning.</div>','card',{x:860,y:320,w:560,h:220},{'6.10':{o:1},'6.11':{o:0}});
 /* the ten fixed cases, one click per stage: request fixed → check generated → result as expected */
 const FAILED=[7,8,10],OUTCOME={1:'ok',2:'false',3:'ok',4:'ok',5:'open',6:'ok',7:'none',8:'none',9:'false',10:'none'};
 const LOOK={ok:['✓','ok'],no:['✕','bad'],false:['✓?','bad'],open:['–','mute'],none:['✕','mute']};
 for(let n=1;n<=10;n++){const x=150+((n-1)%5)*270,y=250+Math.floor((n-1)/5)*220,id='V-'+String(n).padStart(2,'0');
-  const stage=[['6.10','ok','request fixed'],['6.11',FAILED.includes(n)?'no':'ok',FAILED.includes(n)?'not generated':'generated'],
-    ['6.12',OUTCOME[n],{ok:'as expected',false:'false success',open:'inconclusive',none:'not generated'}[OUTCOME[n]]]];
-  const keys={'6.13':{o:0,s:.8}};for(const[step,look]of stage)keys[step]={o:look==='none'?.35:1,x,y,s:1,bc:look==='mute'||look==='none'?'var(--line)':`var(--${LOOK[look][1]})`};
+  const stage=[['6.11','ok','request fixed'],['6.12',FAILED.includes(n)?'no':'ok',FAILED.includes(n)?'not generated':'generated'],
+    ['6.13',OUTCOME[n],{ok:'as expected',false:'false success',open:'inconclusive',none:'not generated'}[OUTCOME[n]]]];
+  const keys={'6.14':{o:0,s:.8}};for(const[step,look]of stage)keys[step]={o:look==='none'?.35:1,x,y,s:1,bc:look==='mute'||look==='none'?'var(--line)':`var(--${LOOK[look][1]})`};
   const d=A('','card',{x,y:y+60,w:220,h:170,s:.8},keys);
   hooks.push(i=>{let now=stage[0];for(const st of stage)if(i>=at(st[0]))now=st;const[mark,tone]=LOOK[now[1]];
     d.innerHTML=`<div style="font-size:54px;line-height:1.2;text-align:center;color:var(--${tone})">${mark}</div><div class="h3" style="text-align:center">${id}</div><div class="s" style="text-align:center">${now[2]}</div>`})}
 /* the three stages along the top */
-art('6.10','6.12',[['6.10','① Request fixed','10 / 10'],['6.11','② Check generated','7 / 10'],['6.12','③ Worked as expected','4 / 10']].map(([step,name,count],i)=>{const x=150+i*450;
+art('6.11','6.13',[['6.11','① Request fixed','10 / 10'],['6.12','② Check generated','7 / 10'],['6.13','③ Worked as expected','4 / 10']].map(([step,name,count],i)=>{const x=150+i*450;
   return`<g class="g" data-in="${step}"><rect class="win" x="${x}" y="112" width="400" height="104" rx="22"/><text class="mu" x="${x+200}" y="150" text-anchor="middle" font-size="24">${name}</text><text x="${x+200}" y="196" text-anchor="middle" font-size="40" font-weight="600">${count}</text></g>`}).join(''));
 /* why three of them stopped */
-art('6.11','6.12',[[530,'V-07','Test errors,','stopped'],[800,'V-08','Tried to move','the timeline'],[1340,'V-10','0 of 4 attempts','finished']].map(([x,id,one,two],i)=>
-  `<g class="pop" data-in="6.11" style="transition-delay:${.4+i*.25}s"><path d="M${x-14} 682L${x} 660L${x+14} 682Z" fill="var(--bad)"/><rect x="${x-125}" y="680" width="250" height="88" rx="18" fill="var(--bad)"/><text x="${x}" y="716" text-anchor="middle" font-size="24" style="fill:#fff">${one}</text><text x="${x}" y="748" text-anchor="middle" font-size="24" style="fill:#fff">${two}</text></g>`).join(''));
-T('6.12','6.12',800,792,'{B2} {Bfalse} {Bsuccess} (V-02, V-09) · from trial notes, not a failure rate','h3 center');
-T('6.13','6.13',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
-T('6.14','6.14',800,190,'Verify both','k center');
-A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.14':{o:1},'7.1':{o:0}});
-A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.14':{o:1},'7.1':{o:0}});
-A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.14':{o:1},'7.1':{o:0}});
-wire('M470 455 C470 540 650 520 700 598','6.14','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.14','6','artist');
+art('6.12','6.13',[[530,'V-07','Test errors,','stopped'],[800,'V-08','Tried to move','the timeline'],[1340,'V-10','0 of 4 attempts','finished']].map(([x,id,one,two],i)=>
+  `<g class="pop" data-in="6.12" style="transition-delay:${.4+i*.25}s"><path d="M${x-14} 682L${x} 660L${x+14} 682Z" fill="var(--bad)"/><rect x="${x-125}" y="680" width="250" height="88" rx="18" fill="var(--bad)"/><text x="${x}" y="716" text-anchor="middle" font-size="24" style="fill:#fff">${one}</text><text x="${x}" y="748" text-anchor="middle" font-size="24" style="fill:#fff">${two}</text></g>`).join(''));
+T('6.13','6.13',800,792,'{B2} {Bfalse} {Bsuccess} (V-02, V-09) · from trial notes, not a failure rate','h3 center');
+T('6.14','6.14',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
+T('6.15','6.15',800,190,'Verify both','k center');
+A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.15':{o:1},'7.1':{o:0}});
+A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.15':{o:1},'7.1':{o:0}});
+A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.15':{o:1},'7.1':{o:0}});
+wire('M470 455 C470 540 650 520 700 598','6.15','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.15','6','artist');
 
 /* 07 LOD (the mesh itself is drawn on the canvas) */
 T('7.1','7.1',80,330,'LOD','h0 chars').style.fontSize='220px';
@@ -648,44 +649,49 @@ art('5.2','5.7',`<g class="g" data-in="5.2">${win(330,520,420,300,'Maya · scene
 
 /* 06 false success: the check is green, a magnifier finds the hole */
 const p6=patch(590,330,62,52,6,6,[4,3]);
-const s6=art('6.2','6.3',`<g class="g" data-in="6.2">${win(80,300,400,250,'the request')}${code(115,420,'“Catch this','6.2',300)}${code(115,462,' problem.”','6.2',800)}</g>
+const s6=art('6.2','6.4',`<g class="g" data-in="6.2">${win(80,300,400,250,'the request')}${code(115,420,'“Catch this','6.2',300)}${code(115,462,' problem.”','6.2',800)}</g>
   <g class="g" data-in="6.2" style="transition-delay:.15s">${win(530,230,540,500,'Maya · scene')}${p6.o}</g>
   <g class="g" data-in="6.3">${win(1120,300,400,250,'the check')}${code(1150,400,'run validator …','6.3',100)}${code(1150,450,'done','6.3',900)}<text class="mono f" data-in="6.3" x="1150" y="510" font-size="26" style="fill:var(--ok);transition-delay:1.5s">✓ 0 problems found</text></g>
-  <g style="opacity:1">${tick(1010,320,'var(--ok)','6.3')}</g>`);
-art('6.4','6.4',`<g class="g" data-in="6.4"><text class="mu" x="90" y="262" font-size="30">Maya Outliner · the prefixes differ</text>
+  <g style="opacity:1">${tick(1010,320,'var(--ok)','6.3')}</g>
+  <g class="f" data-in="6.4"><g class="lens" style="transform:translate(-190px,-150px)"><circle cx="${p6.c[0]}" cy="${p6.c[1]}" r="74" stroke="var(--bad)" stroke-width="10"/><path d="M${p6.c[0]+54} ${p6.c[1]+54}l64 64" stroke="var(--bad)" stroke-width="18" stroke-linecap="round"/></g>
+    <circle class="ping" cx="${p6.c[0]}" cy="${p6.c[1]}" r="40" stroke="var(--bad)" stroke-width="5" style="animation-delay:1.3s"/></g>
+  <g class="g" data-in="6.4"><text x="280" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">the problem is still there</text></g>
+  <g class="g" data-in="6.4"><text x="1320" y="630" text-anchor="middle" font-size="30" style="fill:var(--bad)">a different condition was checked</text></g>`);
+{const lens=s6.querySelector('.lens'),a=at('6.4');hooks.push(i=>lens.style.transform=i>=a?'translate(0,0)':'translate(-190px,-150px)')}
+art('6.5','6.5',`<g class="g" data-in="6.5"><text class="mu" x="90" y="262" font-size="30">Maya Outliner · the prefixes differ</text>
     <image href="{{img:outliner}}" x="90" y="300" width="680" height="172"/></g>
-  <g class="pop" data-in="6.4" style="transition-delay:.7s"><ellipse cx="238" cy="358" rx="62" ry="33" stroke="var(--bad)" stroke-width="6"/><ellipse cx="303" cy="438" rx="78" ry="33" stroke="var(--bad)" stroke-width="6"/></g>
-  <g class="g" data-in="6.4" style="transition-delay:.25s"><text class="mu" x="870" y="262" font-size="30">Check result · success, 0 problems</text>
+  <g class="pop" data-in="6.5" style="transition-delay:.7s"><ellipse cx="238" cy="358" rx="62" ry="33" stroke="var(--bad)" stroke-width="6"/><ellipse cx="303" cy="438" rx="78" ry="33" stroke="var(--bad)" stroke-width="6"/></g>
+  <g class="g" data-in="6.5" style="transition-delay:.25s"><text class="mu" x="870" y="262" font-size="30">Check result · success, 0 problems</text>
     <image href="{{img:success-panel}}" x="870" y="300" width="640" height="162"/><image href="{{img:success-row}}" x="870" y="482" width="640" height="66"/>
     <text x="870" y="596" font-size="28">Name-prefix check · 7 items checked</text></g>
-  <g class="g" data-in="6.4" style="transition-delay:.4s"><text class="mu" x="800" y="720" text-anchor="middle" font-size="26">Screens from the tool</text></g>
-  <g class="g" data-in="6.4" style="transition-delay:.9s"><text x="430" y="560" text-anchor="middle" font-size="36" style="fill:var(--bad)">CHR ≠ CHAR</text></g>`);
+  <g class="g" data-in="6.5" style="transition-delay:.4s"><text class="mu" x="800" y="720" text-anchor="middle" font-size="26">Screens from the tool</text></g>
+  <g class="g" data-in="6.5" style="transition-delay:.9s"><text x="430" y="560" text-anchor="middle" font-size="36" style="fill:var(--bad)">CHR ≠ CHAR</text></g>`);
 
 /* 06 a recorded case: "starts with" became "contains" (validation/raw/asset-follow-up) */
 const big=(x,y,t,size,extra)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${extra||''}>${t}</text>`;
 const nameCard=(x,name,mark,tone,d,delay)=>`<g class="g" data-in="${d}" style="transition-delay:${delay}s"><rect class="win" x="${x}" y="500" width="560" height="170" rx="26" style="stroke:var(--${tone});stroke-width:4"/>${big(x+280,578,name,52,'class="mono"')}${big(x+280,638,mark,30,`style="fill:var(--${tone})"`)}</g>`;
-art('6.5','6.7',`<g class="g" data-in="6.5"><text class="mu" x="160" y="200" font-size="28">What I asked for</text>
+art('6.6','6.8',`<g class="g" data-in="6.6"><text class="mu" x="160" y="200" font-size="28">What I asked for</text>
     <rect class="win" x="160" y="222" width="560" height="170" rx="26"/>${big(440,300,'Mesh names must',36)}${big(440,354,'<tspan style="fill:var(--artist)">start with</tspan> GEO_',42)}</g>
-  <g class="g" data-in="6.6"><text class="mu" x="880" y="200" font-size="28">What the AI checked</text>
+  <g class="g" data-in="6.7"><text class="mu" x="880" y="200" font-size="28">What the AI checked</text>
     <rect class="win" x="880" y="222" width="560" height="170" rx="26"/>${big(1160,300,'Mesh names must',36)}${big(1160,354,'<tspan style="fill:var(--bad)">contain</tspan> GEO_',42)}</g>
-  <g class="pop" data-in="6.6" style="transition-delay:.5s">${big(800,328,'≠',76,'style="fill:var(--bad)"')}</g>
-  ${nameCard(160,'GEO_pass','correct name → passes','ok','6.6',.9)}
-  <g class="g" data-in="6.6" style="transition-delay:1.2s"><rect class="win" x="880" y="500" width="560" height="170" rx="26" style="stroke:var(--bad);stroke-width:4"/>${big(1160,578,'<tspan style="fill:var(--bad)">X</tspan>GEO_fail',52,'class="mono"')}${big(1160,638,'wrong name → also passes',30,'style="fill:var(--bad)"')}</g>
-  <g class="pop" data-in="6.7"><rect x="520" y="718" width="560" height="62" rx="31" fill="var(--ok)"/>${big(800,760,'✓ SUCCESS · 0 problems · 5 / 5 runs',30,'style="fill:#fff"')}</g>
-  <g class="g" data-in="6.7" style="transition-delay:.6s">${big(800,832,'A fixed pattern (^GEO_) caught XGEO_fail 5 / 5',28,'class="mu"')}</g>`);
-T('6.5','6.7',800,110,'A concrete example','h2 center');
-T('6.5','6.7',800,66,'V-02 · naming check (follow-up test)','s center');
+  <g class="pop" data-in="6.7" style="transition-delay:.5s">${big(800,328,'≠',76,'style="fill:var(--bad)"')}</g>
+  ${nameCard(160,'GEO_pass','correct name → passes','ok','6.7',.9)}
+  <g class="g" data-in="6.7" style="transition-delay:1.2s"><rect class="win" x="880" y="500" width="560" height="170" rx="26" style="stroke:var(--bad);stroke-width:4"/>${big(1160,578,'<tspan style="fill:var(--bad)">X</tspan>GEO_fail',52,'class="mono"')}${big(1160,638,'wrong name → also passes',30,'style="fill:var(--bad)"')}</g>
+  <g class="pop" data-in="6.8"><rect x="520" y="718" width="560" height="62" rx="31" fill="var(--ok)"/>${big(800,760,'✓ SUCCESS · 0 problems · 5 / 5 runs',30,'style="fill:#fff"')}</g>
+  <g class="g" data-in="6.8" style="transition-delay:.6s">${big(800,832,'A fixed pattern (^GEO_) caught XGEO_fail 5 / 5',28,'class="mu"')}</g>`);
+T('6.6','6.8',800,110,'A concrete example','h2 center');
+T('6.6','6.8',800,66,'V-02 · naming check (follow-up test)','s center');
 
 /* 06 other requests that did not work, from the trial notes on the ten cases */
-art('6.8','6.8',[['V-09','“Report meshes whose vertex count changed.”','Said success. Nothing was compared.','False success','bad'],
+art('6.9','6.9',[['V-09','“Report meshes whose vertex count changed.”','Said success. Nothing was compared.','False success','bad'],
   ['V-05','“Up to 3 materials per background asset.”','Sometimes checked the whole scene. Naming the prefix fixed it.','Wrong scope','artist'],
   ['V-08','“Find a root moving 100 cm in one frame.”','Tried to move the timeline. Read-only fix not added yet.','Stopped by test','mute'],
   ['V-10','“Is this scene ready for Unreal Engine?”','0 of 4 attempts finished.','Not completed','mute']].map(([id,ask,got,kind,tone],i)=>{const y=232+i*142;
-  return`<g class="g" data-in="6.8" style="transition-delay:${i*.18}s"><rect class="win" x="90" y="${y}" width="1420" height="124" rx="22" style="stroke:var(--${tone});stroke-width:3"/>
+  return`<g class="g" data-in="6.9" style="transition-delay:${i*.18}s"><rect class="win" x="90" y="${y}" width="1420" height="124" rx="22" style="stroke:var(--${tone});stroke-width:3"/>
     <text x="130" y="${y+74}" font-size="34" font-weight="600" style="fill:var(--${tone})">${id}</text><text x="270" y="${y+52}" font-size="32">${ask}</text><text class="mu" x="270" y="${y+98}" font-size="28">→ ${got}</text>
     <text x="1470" y="${y+74}" text-anchor="end" font-size="28" style="fill:var(--${tone})">${kind}</text></g>`}).join(''));
-T('6.8','6.8',800,110,'Other checks that did not work','h2 center');
-T('6.8','6.8',800,815,'From the trial notes · requests shortened in English','s center');
+T('6.9','6.9',800,110,'Other checks that did not work','h2 center');
+T('6.9','6.9',800,815,'From the trial notes · requests shortened in English','s center');
 
 /* 10 the Maya window that holds MayaAgent */
 art('10.2','10.6',`<g class="f" data-in="10.2">${win(50,175,1500,570,'Autodesk Maya — MayaAgent')}</g>`);
