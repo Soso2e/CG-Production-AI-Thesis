@@ -44,3 +44,9 @@ python presentation/build.py   # Inter と JetBrains Mono（OFL）が必要
 
 台本はNotion「卒研最終発表｜Kokoro練習版」に基づく。
 LODの実験1は [削減方式の比較](../evidence/lod/reducer-comparison.csv) の残存率25%の値。実験2は [同一三角形数での追加検証](../validation/reports/lod.md) を参照。頭部とAssetCheckerの図は説明用。
+
+### リハーサル用デバッグモード
+
+観客画面または発表者画面で `1` と `2` を同時押しすると、デバッグモードを切り替えられます。オンにすると観客画面の右上に赤い丸が表示され、現在の説明から、移動するたびに対応する音声が再生されます。もう一度同時押しで止まります。通常はオフで、ページを開き直すとオフに戻ります。音声はビルド時の英語原稿に対応し、Eで入力した原稿の編集は収録済み音声には反映されません。
+
+音声を埋め込むには、ステップID（例: `1.1`）からMP3のBase64文字列へのJSONを `src/debug-audio.json` に置いてビルドします。既存の `index.html` に埋め込まれたフォントを再利用する場合は `python presentation/build.py --reuse-fonts` を使用できます。
