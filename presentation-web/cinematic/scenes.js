@@ -93,6 +93,21 @@ function cinematicMesh(){
  '<g class="meshNotes">'+lab(498,416,'Coarser body',22,'#abc8e3')+'</g>',
  'Schematic character mesh: a priority is assigned to the face, then the body is simplified while face detail remains.');
 }
+function questionLenses(k){
+ const tags=[
+  {label:'Scope',x:176,y:246,tint:'#a9ccec'},
+  {label:'Responsibility',x:362,y:246,tint:'#b4e2d4'},
+  {label:'Control',x:548,y:246,tint:'#d3e3ad'},
+ ];
+ const active=k>0&&k<4?k-1:-1;
+ const caption=k===4?'Two cases · validation and optimization':k===0?'Three questions behind the case studies':'';
+ return svg('<path d="M176 202h372" stroke="#728b9e" stroke-opacity=".7" stroke-width="2"/>'+tags.map(({label,x,y,tint},i)=>'<g class="gNode '+(active===i?'gActive':active===-1?'gSeen':'gWait')+'"><circle cx="'+x+'" cy="202" r="65" stroke="'+tint+'" fill="#183346" stroke-width="'+(active===i?3:1.2)+'"/><circle cx="'+x+'" cy="202" r="54" stroke="'+tint+'" opacity=".24" fill="none"/><text x="'+x+'" y="213" text-anchor="middle" font-size="31" font-weight="750" fill="'+tint+'">0'+(i+1)+'</text><text x="'+x+'" y="'+(y+57)+'" text-anchor="middle" font-size="23" font-weight="750" fill="'+tint+'">'+label+'</text></g>').join('')+(caption?'<text x="360" y="407" text-anchor="middle" font-weight="650" font-size="24" fill="#bbd4e7">'+caption+'</text>':''),'Three research questions: scope, technical responsibility and artist control.');
+}
+function reflectionGraphic(k){
+ const a=k===0?'Where?':'What responsibility?';
+ const b=k===0?'Find a place for AI':'Check what happened';
+ return '<div class="reflectionVis"><p>'+esc(a)+'</p><div class="reflectionRule" aria-hidden="true"><i></i></div><p>'+esc(b)+'</p></div>';
+}
 function stageArt(s,j,k){
  const foot=sceneFoot[j]?.[k]||'';
  const fit=(x)=>x+'<div class="sceneFoot">'+esc(foot)+'</div>';
@@ -100,7 +115,9 @@ function stageArt(s,j,k){
  if(j===1)return fit(k===0?
   '<div class="surveyViz"><div class="heroFigure">85.4<span>%</span></div><div class="subfigure">Negative attitude toward generative AI</div><div class="compoundBar"><i></i><i></i><i></i></div><div class="subfigure">Includes 62.7% who were very negative</div></div>':
   '<div class="typeStatement">AI for the <em>artist</em>,<br>not instead of the artist.</div>');
- if(j===2 || j===13){const [a,b]=evidence[j][k];return fit('<div class="compareVis"><div>'+medallion(k===0?'◇':'!','')+'<b>'+esc(a)+'</b></div><span class="divider"></span><div>'+medallion(k===0?'◎':'✓','signal')+'<b>'+esc(b)+'</b></div></div>');}
+ if(j===3)return fit('<div class="vectorStage">'+questionLenses(k)+'</div>');
+ if(j===13)return fit(reflectionGraphic(k));
+ if(j===2){const [a,b]=evidence[j][k];return fit('<div class="compareVis"><div>'+medallion(k===0?'◇':'!','')+'<b>'+esc(a)+'</b></div><span class="divider"></span><div>'+medallion(k===0?'◎':'✓','signal')+'<b>'+esc(b)+'</b></div></div>');}
  if(j===9)return fit('<div class="vectorStage">'+integratedSvg(k)+'</div>');
  if(j===10)return fit('<div class="vectorStage">'+workflowSvg(k)+'</div>');
  if(j===5)return fit('<div class="falseTimeline"><div class="passScreen falseLayer" data-layer="0"><div class="passMark">✓</div><strong>PASS</strong></div><div class="vectorStage falseLayer" data-layer="1">'+validationReveal(k)+'</div><div class="falseStats falseLayer" data-layer="2"><div class="heroFigure">4<span> / 10</span></div>'+dots(10,4,10)+'</div></div>');
