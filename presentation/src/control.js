@@ -30,7 +30,7 @@ function theme(dark){
   const x=innerWidth*.82,y=innerHeight*.88,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   Object.assign(disc.style,{display:'block',left:x-r+'px',top:y-r+'px',width:2*r+'px',height:2*r+'px'});
   body.style.background='#f4f3ef';body.classList.add('disc-on');
-  const mine=discAnim=disc.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:600,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
+  const mine=discAnim=disc.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:1400,easing:'cubic-bezier(.55,0,.35,1)',fill:'forwards'});
   mine.finished.then(()=>{if(mine!==discAnim)return;body.style.background='';body.classList.remove('disc-on');disc.style.display='none';mine.cancel();discAnim=null}).catch(()=>{});
 }
 
