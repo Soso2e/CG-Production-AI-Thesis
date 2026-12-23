@@ -135,7 +135,8 @@ const SCRIPT=[
 ['I drew a line between creating content and supporting production.','For example, generating character artwork is very different from checking whether a character mesh meets a production requirement.','I focused on the second kind of task. I wanted creative decisions to stay with the artist.','But production support can go wrong, too.','An AI-generated check might miss an error.','Mesh optimization might damage an important shape, and the artist might not notice.','So I needed to ask when we can trust AI assistance.'],
 ['I organized the research around three questions.','First, what kinds of AI use might players be more willing to accept?','Second, which parts should a large language model, or LLM, handle? Which parts should specialized tools handle?','Third, can we put those roles together in a system the artist can control?','I studied two tasks. Asset validation needs accurate checks.','Mesh optimization needs settings that reflect what the model will be used for.','In both cases, someone has to turn a request in everyday language into technical conditions.'],
 ['The first case study was AssetChecker.','Artists often need to check assets against production requirements.','For example, a mesh may have to stay below a fixed triangle count.','I built a tool in Maya that turns a request into a validation rule.','The LLM drafts the rule, and a separate validator checks the scene.','At first, I wanted artists to be able to ask for new checks without writing every rule by hand.','Then I looked at whether the generated rules actually checked what the artist had asked for.'],
-['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.','A visible error tells the artist something went wrong. With false success, there\'s no obvious warning.','I ran many checks and grouped them into ten cases. Four of those cases showed false success.','V-02 and V-09 were two examples.','That\'s four of these ten cases, not a failure rate for all generation attempts.','I started out trying to make rule generation more flexible. But this showed me that running without errors isn\'t enough.','We have to check what the rule actually tests, and whether the result answers the original request.'],
+['That\'s where I found what I call false success.','Imagine asking the tool to catch a problem.','The check runs without errors. It says everything is fine.','But it checked the wrong condition, so the real problem is still there.',
+'Here is a concrete example from a follow-up test. I asked for a check: every mesh name must start with GEO_.','The AI wrote a rule that only checked whether the name contains GEO_. So a mesh named XGEO_fail passes too.','The check reported success all five times. A fixed start-of-name pattern caught it all five times.','A visible error tells the artist something went wrong. With false success, there\'s no obvious warning.','I ran many checks and grouped them into ten cases. Four of those cases showed false success.','V-02 and V-09 were two examples.','That\'s four of these ten cases, not a failure rate for all generation attempts.','I started out trying to make rule generation more flexible. But this showed me that running without errors isn\'t enough.','We have to check what the rule actually tests, and whether the result answers the original request.'],
 ['The second case study was about LOD, or level of detail.','Using fewer polygons can reduce rendering costs.','But which details should we keep? That depends on how the model will be used.','For a close-up, for example, detail around a character\'s face may matter more than it would for a distant shot.','I designed the system to handle two steps separately.','In the proposed design, the LLM turns the artist\'s request into settings for which areas matter most.','Then a mesh reduction tool uses those settings.','I wanted to see whether those settings could help preserve the areas that matter for a particular use.'],
 ['Two comparisons show what the reduction tool and the settings each contribute.','First, I compared Standard QEM, Semantic QEM, and Maya\'s polyReduce at the same target triangle count.','Compared with Standard QEM, Semantic QEM preserved the silhouette slightly better and had slightly lower surface error.','But polyReduce was much faster and had lower overall surface error.','For the second comparison, I used polyReduce on three test models at about 25 and 10 percent of the original triangle counts. Each comparison used exactly the same output count.','Compared with a uniform preset, AI weights reduced error in the priority region by 36 to 71 percent across all six cases.','Whole-mesh error rose by 14 to 32 percent in those same cases. Giving one region more detail moved error elsewhere.',
 'Here is one of those six cases, a jar reduced to 280 triangles. With the AI weights, the rim keeps its shape.','A simple rule that gave extra weight to a known priority region beat the AI on that region in three out of six cases.','These were synthetic models with known regions. We still need a comparison with weights chosen by artists.','For this workflow, the LLM can suggest weights and the existing tool can do the reduction.','We can test the interpretation and the resulting geometry separately.'],
@@ -195,6 +196,9 @@ const NOTES=[
 '例え話：ある問題を見つけるよう頼むとする。',
 '検査はエラーなく実行され、「問題なし」と出る。',
 'しかし違う条件を見ていたので、本当の問題は残っている。',
+'具体例（追加対照の記録。10ケースとは別）。\n依頼：メッシュ名はGEO_で始まること。',
+'AIが作った条件は「GEO_を含むか」。\nXGEO_failも合格してしまう。',
+'5回とも成功・0件と表示。\n固定の条件 ^GEO_ なら5回とも検出できた。',
 '見えるエラーは気付ける。False Successは警告が出ない。',
 'たくさん検証した中から10ケースにまとめた。そのうち4ケースがFalse Success。',
 'V-02とV-09はその例。\n画面上の位置は模式図。',
@@ -395,19 +399,19 @@ wire('M425 370 H635','5.4','5.7','artist');wire('M965 370 H1175','5.5','5.7','ll
 T('6.1','6.1',800,300,'False\n{BSuccess}','h0 center chars').style.fontSize='170px';
 T('6.3','6.3',800,130,'Runs without errors. “Everything is fine.”','h2 center');
 T('6.4','6.4',800,130,'…but the condition was {Bwrong.}','h2 center');
-A('<div class="h2 cB">✕ Error</div><div class="p" style="margin-top:14px">The artist knows something broke.</div>','card',{x:180,y:320,w:560,h:220},{'6.5':{o:1},'6.6':{o:0}});
-A('<div class="h2 cO">✓ False success</div><div class="p" style="margin-top:14px">No obvious warning.</div>','card',{x:860,y:320,w:560,h:220},{'6.5':{o:1},'6.6':{o:0}});
+A('<div class="h2 cB">✕ Error</div><div class="p" style="margin-top:14px">The artist knows something broke.</div>','card',{x:180,y:320,w:560,h:220},{'6.8':{o:1},'6.9':{o:0}});
+A('<div class="h2 cO">✓ False success</div><div class="p" style="margin-top:14px">No obvious warning.</div>','card',{x:860,y:320,w:560,h:220},{'6.8':{o:1},'6.9':{o:0}});
 for(let n=0;n<10;n++){const x=150+(n%5)*270,y=260+Math.floor(n/5)*220,bad=[1,3,6,8].includes(n);
-  const keys={'6.6':{o:1,x,y,s:1},'6.9':{o:0,s:.8}};if(bad){keys['6.6']={o:1,x,y,s:1,bc:'var(--bad)'};keys['6.7']={s:[1,8].includes(n)?1.12:.92,o:[1,8].includes(n)?1:.4}}else keys['6.7']={o:.2};keys['6.8']={o:bad?1:.55,s:1};
+  const keys={'6.9':{o:1,x,y,s:1},'6.12':{o:0,s:.8}};if(bad){keys['6.9']={o:1,x,y,s:1,bc:'var(--bad)'};keys['6.10']={s:[1,8].includes(n)?1.12:.92,o:[1,8].includes(n)?1:.4}}else keys['6.10']={o:.2};keys['6.11']={o:bad?1:.55,s:1};
   A(`<div class="mono ${bad?'cB':'cM'}" style="font-size:44px;text-align:center;line-height:1.4">${bad?'✓?':'{ }'}</div><div class="s" style="text-align:center">${n===1?'<b class="cB">V-02</b>':n===8?'<b class="cB">V-09</b>':'case'}</div>`,'card',{x,y:y+60,w:220,h:170,s:.8},keys)}
-T('6.6','6.8',800,130,'Many checks → 10 cases → {B4} {Bwith} {Bfalse} {Bsuccess}','h2 center');
-T('6.8','6.8',800,750,'Among these ten cases — {Mnot} {Ma} {Mfailure} {Mrate} {Mfor} {Mall} {Mgeneration} {Mattempts.}','h3 center');
-T('6.9','6.9',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
-T('6.10','6.10',800,190,'Verify both','k center');
-A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.10':{o:1},'7.1':{o:0}});
-A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.10':{o:1},'7.1':{o:0}});
-A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.10':{o:1},'7.1':{o:0}});
-wire('M470 455 C470 540 650 520 700 598','6.10','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.10','6','artist');
+T('6.9','6.11',800,130,'Many checks → 10 cases → {B4} {Bwith} {Bfalse} {Bsuccess}','h2 center');
+T('6.11','6.11',800,750,'Among these ten cases — {Mnot} {Ma} {Mfailure} {Mrate} {Mfor} {Mall} {Mgeneration} {Mattempts.}','h3 center');
+T('6.12','6.12',800,330,'“Runs without errors”\nis {Bnot} {Benough.}','h0 center');
+T('6.13','6.13',800,190,'Verify both','k center');
+A('<div class="h2">What the rule tests</div>','card',{x:230,y:330,w:480,h:120},{'6.13':{o:1},'7.1':{o:0}});
+A('<div class="h2">What it reports</div>','card',{x:890,y:330,w:480,h:120},{'6.13':{o:1},'7.1':{o:0}});
+A('<div class="h2 cA" style="text-align:center">The original request</div>','card',{x:520,y:600,w:560,h:120,bc:'var(--artist)'},{'6.13':{o:1},'7.1':{o:0}});
+wire('M470 455 C470 540 650 520 700 598','6.13','6','artist');wire('M1130 455 C1130 540 950 520 900 598','6.13','6','artist');
 
 /* 07 LOD (the mesh itself is drawn on the canvas) */
 T('7.1','7.1',80,330,'LOD','h0 chars').style.fontSize='220px';
@@ -720,7 +724,7 @@ function solid(cx,cy,R,nu,nv,yaw,rgb){
   return`<image x="${x}" y="${y}" width="${w}" height="${h}" href="${c.toDataURL()}"/>`}
 const BLUE=[176,190,222],CLAY=[205,205,210];
 /* window chrome */
-const win=(x,y,w,h,title)=>`<rect class="win" x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/><path d="M${x} ${y+46}h${w}" style="stroke:var(--line)"/>`+[0,1,2].map(i=>`<circle cx="${x+24+i*22}" cy="${y+23}" r="6.5" fill="${['#ff5f57','#febc2e','#28c840'][i]}"/>`).join('')+`<text class="mu" x="${x+w/2}" y="${y+30}" text-anchor="middle" font-size="18">${title}</text>`;
+const win=(x,y,w,h,title)=>`<rect class="win" x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/><path d="M${x} ${y+46}h${w}" style="stroke:var(--line)"/>`+[0,1,2].map(i=>`<circle cx="${x+24+i*22}" cy="${y+23}" r="6.8" fill="${['#ff5f57','#febc2e','#28c840'][i]}"/>`).join('')+`<text class="mu" x="${x+w/2}" y="${y+30}" text-anchor="middle" font-size="18">${title}</text>`;
 const tick=(x,y,c,d)=>`<g class="pop" data-in="${d}"><circle cx="${x}" cy="${y}" r="30" fill="${c}"/><path d="M${x-13} ${y+1}l9 10 17-20" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 
 /* 02 artwork & music */
@@ -780,6 +784,21 @@ art('6.4','6.4',`<g class="g" data-in="6.4"><text class="mu" x="90" y="262" font
     <text x="870" y="596" font-size="28">Name-prefix check · 7 items checked</text></g>
   <g class="g" data-in="6.4" style="transition-delay:.4s"><text class="mu" x="800" y="720" text-anchor="middle" font-size="26">Screens from the tool</text></g>
   <g class="g" data-in="6.4" style="transition-delay:.9s"><text x="430" y="560" text-anchor="middle" font-size="36" style="fill:var(--bad)">CHR ≠ CHAR</text></g>`);
+
+/* 06 a recorded case: "starts with" became "contains" (validation/raw/asset-follow-up) */
+const big=(x,y,t,size,extra)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${extra||''}>${t}</text>`;
+const nameCard=(x,name,mark,tone,d,delay)=>`<g class="g" data-in="${d}" style="transition-delay:${delay}s"><rect class="win" x="${x}" y="500" width="560" height="170" rx="26" style="stroke:var(--${tone});stroke-width:4"/>${big(x+280,578,name,52,'class="mono"')}${big(x+280,638,mark,30,`style="fill:var(--${tone})"`)}</g>`;
+art('6.5','6.7',`<g class="g" data-in="6.5"><text class="mu" x="160" y="200" font-size="28">What I asked for</text>
+    <rect class="win" x="160" y="222" width="560" height="170" rx="26"/>${big(440,300,'Mesh names must',36)}${big(440,354,'<tspan style="fill:var(--artist)">start with</tspan> GEO_',42)}</g>
+  <g class="g" data-in="6.6"><text class="mu" x="880" y="200" font-size="28">What the AI checked</text>
+    <rect class="win" x="880" y="222" width="560" height="170" rx="26"/>${big(1160,300,'Mesh names must',36)}${big(1160,354,'<tspan style="fill:var(--bad)">contain</tspan> GEO_',42)}</g>
+  <g class="pop" data-in="6.6" style="transition-delay:.5s">${big(800,328,'≠',76,'style="fill:var(--bad)"')}</g>
+  ${nameCard(160,'GEO_pass','correct name → passes','ok','6.6',.9)}
+  <g class="g" data-in="6.6" style="transition-delay:1.2s"><rect class="win" x="880" y="500" width="560" height="170" rx="26" style="stroke:var(--bad);stroke-width:4"/>${big(1160,578,'<tspan style="fill:var(--bad)">X</tspan>GEO_fail',52,'class="mono"')}${big(1160,638,'wrong name → also passes',30,'style="fill:var(--bad)"')}</g>
+  <g class="pop" data-in="6.7"><rect x="520" y="718" width="560" height="62" rx="31" fill="var(--ok)"/>${big(800,760,'✓ SUCCESS · 0 problems · 5 / 5 runs',30,'style="fill:#fff"')}</g>
+  <g class="g" data-in="6.7" style="transition-delay:.6s">${big(800,832,'A fixed pattern (^GEO_) caught XGEO_fail 5 / 5',28,'class="mu"')}</g>`);
+T('6.5','6.7',800,110,'A concrete example','h2 center');
+T('6.5','6.7',1330,66,'Follow-up test','s');
 
 /* 10 the Maya window that holds MayaAgent */
 art('10.2','10.6',`<g class="f" data-in="10.2">${win(50,175,1500,570,'Autodesk Maya — MayaAgent')}</g>`);
