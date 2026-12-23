@@ -233,7 +233,7 @@ T('3.7','3.7',800,360,'When can we {Ltrust}\nAI assistance?','h0 center');
 /* 04 three research questions + the role trio */
 const RQ=[['RQ1','What kinds of AI use might players be more willing to accept?','Acceptance'],['RQ2','Which parts should the LLM handle — and which should specialized tools handle?','Responsibility'],['RQ3','Can these roles work in one system the artist can control?','Integration']];
 RQ.forEach(([id,q,w],n)=>{const x=80+n*490,fk='4.'+(n+2);
-  const keys={'4.1':{o:1,x,y:250,h:380},'4.5':{o:0,y:110,h:100},'14.1':{o:1,x,y:200,h:420},'15.1':{o:0}};keys[fk]={...keys[fk],bc:'var(--llm)',y:220};if(n<2)keys['4.'+(n+3)]={bc:'',y:250};
+  const keys={'4.1':{o:1,x,y:250,h:380},'4.5':{o:0,y:110,h:100},'14.1':{o:1,x,y:200,h:420,bc:''},'15.1':{o:0}};keys[fk]={...keys[fk],bc:'var(--llm)',y:220};if(n<2)keys['4.'+(n+3)]={bc:'',y:250};
   keys['14.'+(n+2)]={bc:'var(--llm)',y:180};if(n<2)keys['14.'+(n+3)]={bc:'',y:200};keys['14.5']={bc:'',y:120,o:0};
   A(`<div class="h1 cL">${id}</div><div class="k" style="margin-top:20px">${w}</div>`,'card',{x,y:300,w:460,h:380},keys);
   T(fk,'4.4',x+30,420,wrap(q,23),'h3');
@@ -405,9 +405,14 @@ T('13.4','13.4',80,670,'When does the prototype help in a real workflow?','h2 cL
 
 /* 14 answers (RQ cards return from slide 04) */
 T('14.1','14.4',80,100,'Back to the three questions','h1');
-T('14.2','14.4',110,420,wrap('Surveys motivated the focus. Acceptance of these tasks: not tested.',23),'h3');
-T('14.3','14.4',600,420,wrap('Proposed a clearer division: check both settings and results.',23),'h3');
-T('14.4','14.4',1090,420,wrap('Working Maya prototype. Impact on artists: open.',23),'h3');
+/* each card keeps its question in a few words; the answer pops in under it, one beat at a time */
+[['Which AI use is\nacceptable?','Not tested yet','Surveys set the focus'],
+ ['Who does what?','A clearer division','Check settings and results'],
+ ['One system the\nartist controls?','Working prototype','Impact on artists: open']].forEach(([q,answer,detail],n)=>{const x=80+n*490,step='14.'+(n+2);
+  T('14.1','14.4',x+30,358,q,'h3',n*120);
+  const keys={[step]:{o:1,s:1,y:463},'14.5':{o:0}};if(n<2)keys['14.'+(n+3)]={y:474};
+  A(`<div class="h3 cL">→ ${answer}</div><div class="s" style="margin-top:10px;font-size:24px">${detail}</div>`,'card',{x:x+20,y:480,w:420,h:122,s:.6,bc:'var(--llm)'},keys).style.padding='16px 28px';
+});
 T('14.5','14.6',800,280,'Then: {Lflexibility}','h0 center');
 T('14.6','14.6',800,450,'Now: flexibility\n+ {Overifiability} + {Acontrol}','h0 center',200);
 
