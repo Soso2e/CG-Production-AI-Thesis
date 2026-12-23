@@ -304,6 +304,12 @@ function apply(i){
     let st={...a.base},seen=false;
     for(const[k,v]of a.keys){if(k>i)break;Object.assign(st,v);if(st.o>0)seen=true}
     const hidden=st.o===0,dy=hidden?(seen?-40:40):0;
+    /* coming back from hidden: fade in where it now belongs, not travelling from its old place */
+    if(!hidden&&a.hidden!==false&&!instant){const c=a.d.style;c.transition='none';
+      c.transform=`translate(${st.x}px,${st.y+40}px) scale(${a.s??a.base.s}) rotate(${st.r}deg)`;c.opacity=0;c.visibility='hidden';
+      if(st.w!=null)c.width=st.w+'px';if(st.h!=null)c.height=st.h+'px';c.borderColor=st.bc||'';
+      void a.d.offsetWidth;c.transition=''}
+    a.hidden=hidden;a.s=st.s;
     a.d.style.transform=`translate(${st.x}px,${st.y+dy}px) scale(${st.s}) rotate(${st.r}deg)`;
     a.d.style.opacity=st.o;a.d.style.visibility=hidden?'hidden':'visible';
     if(st.w!=null)a.d.style.width=st.w+'px';if(st.h!=null)a.d.style.height=st.h+'px';
