@@ -1006,6 +1006,7 @@ button{background:#232833;color:#eef0f3;border:1px solid #343b49;border-radius:8
 button.primary{background:#2457e6;border-color:#2457e6}
 main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
 h2{font-size:12px;letter-spacing:.14em;color:#6d93ff;font-weight:600}
+u{text-decoration-thickness:.08em;text-underline-offset:.16em;text-decoration-color:#6d93ff}
 #now{font-size:var(--say,68px);line-height:1.3;white-space:pre-wrap;flex:none}
 #memo{flex:none;font-size:18px;color:#cfd4dc;background:#171b23;border-radius:10px;padding:12px 16px;white-space:pre-wrap}#memo:empty{display:none}
 #nextbox{border-top:1px solid #2a303b;padding-top:12px}#next{font-size:calc(var(--say,68px) * .5);line-height:1.4;color:#9aa1ad;white-space:pre-wrap}
@@ -1025,7 +1026,7 @@ textarea:focus{outline:2px solid #2457e6}#esay{flex:3}#ememo{flex:4}
 <span id="msg"></span></footer>
 <div id="ed">
 <div class="row" style="justify-content:space-between"><h2 id="etitle"></h2><span id="estate" style="color:#ffb020;font-size:13px"></span></div>
-<h2>読み上げ原稿</h2><textarea id="esay"></textarea>
+<div class="row"><h2>読み上げ原稿</h2><button id="euline" title="選択した部分の下線を付ける・外す"><u>下線</u> (Ctrl / ⌘ + U)</button></div><textarea id="esay"></textarea>
 <h2>詳細メモ</h2><textarea id="ememo"></textarea>
 <div class="row"><button id="esave" class="primary">保存 (Ctrl / ⌘ + S)</button><button id="eclose">閉じる (Esc)</button><button id="erevert">この説明を初期状態に戻す</button>
 <span style="flex:1"></span><button id="eexport">全ての編集を書き出す</button><button id="eimport">読み込む</button><input id="efile" type="file" accept=".json,application/json" hidden></div>
@@ -1033,7 +1034,15 @@ textarea:focus{outline:2px solid #2457e6}#esay{flex:3}#ememo{flex:4}
 
 /* reading size in the presenter window, kept across restarts */
 let saySize=store.get('deck-say-size',68);
-const sentences=t=>t.replace(/([.?!。]["”’]?)\s+/g,'$1\n');   /* one sentence per line, on screen only */
+const sentences=t=>t.replace(/([.?!。]["”’]?(?:\[\/u\])?)\s+/g,'$1\n');   /* one sentence per line, on screen only */
+/* underline is kept in the script as [u]...[/u]; drawn here without ever parsing the text as HTML */
+const UL=/\[u\]([\s\S]*?)\[\/u\]/g;
+function paintScript(el,text){
+  el.replaceChildren(...text.split(UL).map((part,i)=>{
+    if(!(i%2))return pres.document.createTextNode(part);
+    const u=pres.document.createElement('u');u.textContent=part;return u;
+  }));
+}
 function textSize(d){
   if(!live())return;saySize=Math.max(26,Math.min(116,saySize+d));pres.document.body.style.setProperty('--say',saySize+'px');
   if(d){store.set('deck-say-size',saySize);flash(`原稿の文字 ${saySize}px`)}
@@ -1050,7 +1059,7 @@ function openPres(){
   pres.addEventListener('pagehide',()=>{editing=null});
   const on=(id,fn)=>$(id).addEventListener('click',e=>{fn();if(e.currentTarget.closest('footer'))e.currentTarget.blur()});
   on('bPrevPage',prevPage);on('bNextPage',nextPage);on('bNext',nextBeat);on('bEdit',openEditor);on('bTimer',timerToggle);on('bReset',timerReset);on('bBlack',toggleBlack);on('bSmaller',()=>textSize(-6));on('bBigger',()=>textSize(6));
-  on('esave',saveEdit);on('eclose',closeEditor);on('erevert',revertEdit);on('eexport',exportEdits);on('eimport',()=>$('efile').click());
+  on('euline',toggleUnderline);on('esave',saveEdit);on('eclose',closeEditor);on('erevert',revertEdit);on('eexport',exportEdits);on('eimport',()=>$('efile').click());
   $('esay').addEventListener('input',keepDraft);$('ememo').addEventListener('input',keepDraft);$('efile').addEventListener('change',importEdits);
   textSize(0);renderPres();tickPres();
 }
@@ -1059,6 +1068,7 @@ function presKey(e){
   if(e.isComposing||e.keyCode===229)return;       /* let the IME use Esc */
   if(e.key==='Escape'){e.preventDefault();closeEditor()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEdit()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='u'){e.preventDefault();toggleUnderline()}
 }
 function flash(msg){if(!live())return;$('msg').textContent=msg;flashUntil=Date.now()+5000}
 function renderPres(){
@@ -1066,8 +1076,8 @@ function renderPres(){
   $('pos').innerHTML=`<b>${st.s} / ${SCRIPT.length}</b>説明 ${st.k} / ${SCRIPT[st.s-1].length}${black.style.display==='block'?'　<span style="color:#ff5a4f">● 暗転中</span>':''}<br><span></span>`;
   $('pos').lastChild.textContent=SLIDES[st.s-1];
   if($('now').dataset.step!==String(cur)){$('now').dataset.step=cur;$('now').parentElement.scrollTop=0}
-  $('now').textContent=sentences(t.say);$('memo').textContent=t.memo;
-  $('next').textContent=n?(n.s!==st.s?`【${n.s}ページ】 `:'')+sentences(textOf(cur+1).say):'— 終わり —';
+  paintScript($('now'),sentences(t.say));$('memo').textContent=t.memo;
+  paintScript($('next'),n?(n.s!==st.s?`【${n.s}ページ】 `:'')+sentences(textOf(cur+1).say):'— 終わり —');
 }
 function tickPres(){
   if(!live())return;const ms=elapsed(),left=LIMIT-ms,fmt=v=>{const s=Math.floor(Math.abs(v)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1093,6 +1103,31 @@ function keepDraft(){
   const id=idOf(editing),f=fields(),t=textOf(editing);
   if(f.say===t.say&&f.memo===t.memo)delete drafts[id];else drafts[id]=f;
   store.set(DRAFT,drafts);$('estate').textContent=drafts[id]?'未保存の変更があります':'';
+}
+/* underline the selection, or remove it when the whole selection already has it */
+function toggleUnderline(){
+  const box=$('esay'),raw=box.value,chars=[];
+  let start=box.selectionStart,end=box.selectionEnd,on=false;
+  for(let i=0;i<raw.length;){
+    const tag=raw.startsWith('[u]',i)?'[u]':raw.startsWith('[/u]',i)?'[/u]':'';
+    if(tag){on=tag==='[u]';i+=tag.length}else{chars.push({c:raw[i],u:on,at:i});i++}
+  }
+  const picked=chars.filter(x=>x.at>=start&&x.at<end);
+  while(picked.length&&/\s/.test(picked[0].c))picked.shift();
+  while(picked.length&&/\s/.test(picked[picked.length-1].c))picked.pop();
+  if(!picked.length){$('estate').textContent='下線を付けたい文字を選択してください';box.focus();return}
+  const add=!picked.every(x=>x.u);picked.forEach(x=>x.u=add);
+  let out='',open=false;
+  for(const x of chars){
+    if(x.u!==open){out+=x.u?'[u]':'[/u]';open=x.u}
+    if(x===picked[0])start=out.length;
+    out+=x.c;
+    if(x===picked[picked.length-1])end=out.length;
+  }
+  if(open)out+='[/u]';
+  box.focus();box.select();
+  if(!pres.document.execCommand('insertText',false,out))box.value=out;   /* insertText keeps Ctrl+Z */
+  box.setSelectionRange(start,end);keepDraft();
 }
 function saveEdit(){
   const id=idOf(editing);edits[id]=fields();delete drafts[id];
