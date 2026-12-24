@@ -5,6 +5,11 @@
    The audience window owns all state; the presenter window only calls into it. */
 const view=document.getElementById('view'),rail=document.getElementById('rail'),dots=document.getElementById('dots'),black=document.getElementById('black');
 const DARK=[1,6,13];
+const THUMB=new URLSearchParams(location.search).has('thumb');
+if(THUMB){
+  document.documentElement.classList.add('thumb');
+  addEventListener('message',e=>{if(!Number.isInteger(e.data?.thumbStep))return;black.style.display=e.data.black?'block':'none';go(e.data.thumbStep)});
+}
 const FIRST=SCRIPT.map((_,s)=>at(s+1));
 SLIDES.forEach((n,s)=>{const b=document.createElement('button');b.title=`${s+1}. ${n}`;b.innerHTML='<i></i>';b.onclick=()=>go(FIRST[s]);rail.appendChild(b)});
 
@@ -108,7 +113,7 @@ function key(e){
   if(e.repeat)return;
   act();
 }
-addEventListener('keydown',key);
+if(!THUMB)addEventListener('keydown',key);
 /* one scroll gesture = one beat (trackpad inertia is swallowed) */
 let quiet=0,lock=0;
 function wheel(e){
@@ -143,7 +148,9 @@ u{text-decoration-thickness:.08em;text-underline-offset:.16em;text-decoration-co
 #now{font-size:var(--say,68px);line-height:1.3;white-space:pre-wrap;flex:none}
 #memo{flex:none;font-size:18px;color:#cfd4dc;background:#171b23;border-radius:10px;padding:12px 16px;white-space:pre-wrap}#memo:empty{display:none}
 #nextbox{border-top:1px solid #2a303b;padding-top:12px}#next{font-size:calc(var(--say,68px) * .5);line-height:1.4;color:#9aa1ad;white-space:pre-wrap}
-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#777f8c;font-size:13px}
+#bottom{display:flex;gap:16px;align-items:flex-end}
+footer{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#777f8c;font-size:13px}
+#thumb{flex:none;width:clamp(220px,28vw,340px);aspect-ratio:16/9;border:1px solid #343b49;border-radius:8px;pointer-events:none}
 #msg{color:#ffb020}
 #ed{position:fixed;inset:0;background:#0f1115;padding:18px 24px;display:none;flex-direction:column;gap:10px}
 #ed.open{display:flex}
@@ -153,10 +160,13 @@ textarea:focus{outline:2px solid #2457e6}#esay{flex:3}#ememo{flex:4}
 </style></head><body>
 <header><div id="pos"></div><div><div id="time"></div><div id="sub"></div></div></header>
 <main><h2>NOW</h2><div id="now"></div><div id="memo"></div><div id="nextbox"><h2>NEXT</h2><div id="next"></div></div></main>
+<div id="bottom">
 <footer>
 <button id="bPrevPage">← ページ</button><button id="bNextPage">ページ →</button><button id="bNext" class="primary">次の説明 (Space)</button>
 <button id="bEdit">編集 (E)</button><button id="bTimer">開始 / 停止 (T)</button><button id="bReset">タイマー戻す (R)</button><button id="bSmaller">文字を小さく (−)</button><button id="bBigger">文字を大きく (＋)</button><button id="bBlack">暗転 (B)</button>
 <span id="msg"></span></footer>
+<iframe id="thumb" title="観客画面の縮小表示" tabindex="-1"></iframe>
+</div>
 <div id="ed">
 <div class="row" style="justify-content:space-between"><h2 id="etitle"></h2><span id="estate" style="color:#ffb020;font-size:13px"></span></div>
 <div class="row"><h2>読み上げ原稿</h2><button id="euline" title="選択した部分の下線を付ける・外す"><u>下線</u> (Ctrl / ⌘ + U)</button></div><textarea id="esay"></textarea>
@@ -194,8 +204,13 @@ function openPres(){
   on('bPrevPage',prevPage);on('bNextPage',nextPage);on('bNext',nextBeat);on('bEdit',openEditor);on('bTimer',timerToggle);on('bReset',timerReset);on('bBlack',toggleBlack);on('bSmaller',()=>textSize(-6));on('bBigger',()=>textSize(6));
   on('euline',toggleUnderline);on('esave',saveEdit);on('eclose',closeEditor);on('erevert',revertEdit);on('eexport',exportEdits);on('eimport',()=>$('efile').click());
   $('esay').addEventListener('input',keepDraft);$('ememo').addEventListener('input',keepDraft);$('efile').addEventListener('change',importEdits);
-  textSize(0);renderPres();tickPres();
+  textSize(0);
+  $('thumb').addEventListener('load',syncThumb);
+  $('thumb').src=location.href.split(/[?#]/)[0]+'?thumb#'+idOf(cur);
+  renderPres();tickPres();
 }
+/* the small slide is this same file opened with ?thumb; it only follows what it is told */
+function syncThumb(){$('thumb').contentWindow?.postMessage({thumbStep:cur,black:black.style.display==='block'},'*')}
 function presKey(e){
   if(editing==null)return key(e);
   if(e.isComposing||e.keyCode===229)return;       /* let the IME use Esc */
@@ -205,7 +220,7 @@ function presKey(e){
 }
 function flash(msg){if(!live())return;$('msg').textContent=msg;flashUntil=Date.now()+5000}
 function renderPres(){
-  if(!live())return;const st=STEPS[cur],t=textOf(cur),n=cur+1<STEPS.length?STEPS[cur+1]:null;
+  if(!live())return;syncThumb();const st=STEPS[cur],t=textOf(cur),n=cur+1<STEPS.length?STEPS[cur+1]:null;
   $('pos').innerHTML=`<b>${st.s} / ${SCRIPT.length}</b>説明 ${st.k} / ${SCRIPT[st.s-1].length}${black.style.display==='block'?'　<span style="color:#ff5a4f">● 暗転中</span>':''}<br><span></span>`;
   $('pos').lastChild.textContent=SLIDES[st.s-1];
   if($('now').dataset.step!==String(cur)){$('now').dataset.step=cur;$('now').parentElement.scrollTop=0}
